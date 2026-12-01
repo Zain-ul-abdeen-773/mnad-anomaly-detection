@@ -15,7 +15,7 @@ def test_synthetic_train_checkpoint_and_evaluation(
     config = {
         "dataset": "ped2",
         "variant": "pred",
-        "use_memory": False,
+        "use_memory": True,
         "num_items": 3,
         "fdim": 8,
         "tau": 1.0,
@@ -25,8 +25,8 @@ def test_synthetic_train_checkpoint_and_evaluation(
         "epochs": 1,
         "lr": 1e-3,
         "betas": [0.9, 0.999],
-        "lam_c": 0.0,
-        "lam_s": 0.0,
+        "lam_c": 0.1,
+        "lam_s": 0.1,
         "margin": 1.0,
         "seed": 2020,
         "score_lambda": 0.6,
@@ -58,6 +58,10 @@ def test_synthetic_train_checkpoint_and_evaluation(
         ).read_text(encoding="utf-8")
     )
     assert checkpoint.is_file()
+    import torch
+
+    saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    assert "memory.items" in saved["model"]
     assert run_info["epochs_done"] == 1
     assert run_info["final_loss"] is not None
 

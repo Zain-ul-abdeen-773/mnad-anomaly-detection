@@ -1,0 +1,13 @@
+torch>=2.0
+torchvision
+numpy
+scipy
+scikit-learn
+opencv-python-headless
+pillow
+matplotlib
+pyyaml
+tqdm
+pytest
+pytest-cov
+ruff
