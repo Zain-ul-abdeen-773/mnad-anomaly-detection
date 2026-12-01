@@ -8,9 +8,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-import mlflow
 import torch
-from mlflow import MlflowClient
 
 from src.models.mnad import MNAD
 from src.utils.io import load_checkpoint
@@ -42,6 +40,8 @@ def publish_model(
         raise EnvironmentError(
             "Set MLFLOW_TRACKING_URI to an authorized tracking server before publishing."
         )
+    import mlflow
+    from mlflow import MlflowClient
     checkpoint_path = Path(checkpoint_path)
     metrics_path = Path(metrics_path)
     if not checkpoint_path.is_file():

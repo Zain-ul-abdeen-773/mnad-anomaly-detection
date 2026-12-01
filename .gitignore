@@ -15,7 +15,10 @@ venv/
 mlruns/
 
 # Local datasets and generated artifacts
-dataset/
+dataset/*
+!dataset/*.dvc
+!dataset/.gitignore
+!dataset/.gitkeep
 data/*.npy
 results/*
 !results/.gitkeep

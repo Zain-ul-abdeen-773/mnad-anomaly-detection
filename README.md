@@ -1,33 +1,137 @@
-# MNAD-SA: Video Anomaly Detection
+# MNAD-SA: Memory-Guided Video Anomaly Detection
 
-A modular, reproducible implementation of **Learning Memory-guided Normality for
-Anomaly Detection (MNAD)**, with reconstruction and future-frame prediction
-baselines and the training-free, spatially-aware MNAD-SA scoring extension.
-The core model follows Park, Noh and Ham (CVPR 2020); see `NOTES.md` for
-implementation choices and known deviations.
+[![CI](https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/actions/workflows/ci.yml)
+[![Security](https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/actions/workflows/security.yml/badge.svg)](https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/actions/workflows/security.yml)
 
-> **Status:** code and project scaffolding are prepared. Training, evaluation,
-> dataset downloads, benchmarks and tests have **not** been run. No metric in
-this repository should be treated as an experimental result until it is written
-by the supplied scripts into `results/`.
+A modular reproduction of **Learning Memory-guided Normality for Anomaly
+Detection (MNAD)** with reconstruction and future-frame prediction
+configurations, plus a training-free spatial/temporal extension called
+**MNAD-SA**. The intended benchmarks are UCSD Ped2 and CUHK Avenue.
 
-## Requirements
+> **Experiment status:** implementation and automation are prepared. This
+> workspace has not run GPU inspection, EDA, tests, training, or evaluation.
+> Dataset files are not included. Do not treat any value labeled **paper** as
+> a measurement from this implementation. Our result fields remain **not run**
+> until written from real experiments.
 
-- Python 3.10+ and PyTorch 2.x; see `requirements.txt`.
-- NVIDIA GPU recommended. The 256×256 model is memory-intensive; reduce the
-  batch size only when required and record the deviation.
-- UCSD Ped2 and CUHK Avenue frames and their frame-level label arrays. Dataset
-  files are intentionally not included or committed.
+## What this repository provides
 
-Use the existing system Python environment if desired:
+- MNAD encoder/decoder and explicit non-gradient memory buffer.
+- Prediction and reconstruction baselines; matched memory/no-memory configs.
+- Seeded, resumable training with per-epoch checkpointing and logs.
+- One evaluator with per-video PSNR/distance normalization and aligned labels.
+- E1 local scoring, E2 smoothing/persistence, calibration and localization.
+- Deterministic dataset EDA with CSV tables and annotated plots.
+- DVC data-version pointers and optional MLflow experiment/model registry.
+- Pull-request CI, CodeQL/dependency review, dependency auditing, and manual
+  release/EDA/model-publishing workflows.
+- Unit/integration/GPU test organization and an honest report/viva scaffold.
+
+## Method at a glance
+
+The prediction model consumes four frames (12 RGB channels) and predicts the
+next frame; the reconstruction model consumes and reconstructs one frame.
+Frames are resized to 256x256 and scaled to [-1, 1].
+
+```mermaid
+flowchart LR
+    V["Video frames<br/>RGB, 256 × 256"] --> W["Window builder<br/>4→1 prediction<br/>1→1 reconstruction"]
+    W --> E["CNN encoder<br/>q ∈ R^(B×512×32×32)"]
+    E --> Q["Normalize and flatten<br/>N = B×32×32 queries"]
+    Q --> S["Similarity<br/>sᵢⱼ = qᵢᵀmⱼ"]
+    M[("M = 10 normalized<br/>normality prototypes")] --> S
+    S --> R["Soft memory read<br/>rᵢ = softmax(sᵢ)m"]
+    Q --> C["Concatenate query + read"]
+    R --> C
+    E -. "prediction skips only" .-> D["CNN decoder + tanh"]
+    C --> D
+    D --> O["Predicted / reconstructed frame"]
+    O --> A["PSNR error + feature distance"]
+    S --> A
+    A --> N["Per-video normalized<br/>frame anomaly score"]
+```
+
+### Equations
+
+Let `qᵢ` be a normalized encoder query and `mⱼ` one normalized memory item.
+The query-to-memory similarities and soft retrieval are:
+
+```math
+s_{ij} = q_i^\top m_j,\qquad
+w_{ij} = \operatorname{softmax}_{j}(s_{ij}/\tau),\qquad
+r_i = \sum_{j=1}^{M} w_{ij}m_j .
+```
+
+The decoder receives the concatenation `[qᵢ, rᵢ]` (1024 channels at 32×32 for
+the default 512-dimensional features). With `p(i)` the highest-similarity
+memory item and `n(i)` its runner-up, the training objective is:
+
+```math
+\mathcal{L}
+= \underbrace{\|\hat{x}-x\|_2^2}_{\text{mean reconstruction/prediction MSE}}
++ \lambda_c\underbrace{\frac{1}{N}\sum_i
+  \|q_i-m_{p(i)}\|_2^2}_{\text{compactness}}
++ \lambda_s\underbrace{\frac{1}{N}\sum_i
+  [\,\|q_i-m_{p(i)}\|_2-\|q_i-m_{n(i)}\|_2+\alpha\,]_+}_{\text{separateness}} .
+```
+
+The memory is a saved buffer, not an optimizer parameter. For each item, its
+assigned queries are weighted by a softmax over queries, divided by the maximum
+weight, added to the item, then L2-normalized. Memory losses use pre-update
+items; updates happen outside autograd.
+
+For frame `t` in **one video**, let `Pₜ` be PSNR and `Dₜ` the average
+nearest-item feature distance. The benchmark score is:
+
+```math
+S_t = \lambda\bigl(1-\operatorname{minmax}_{video}(P_t)\bigr)
+      +(1-\lambda)\operatorname{minmax}_{video}(D_t).
+```
+
+The default score weight is `λ=0.6` for prediction and `λ=0.7` for
+reconstruction. For a memory-free model the score is inverse normalized PSNR.
+Prediction drops the first four labels **within every test video**. In the
+online path, min-max is replaced by percentiles calibrated from normal training
+footage; test footage is never used to set live thresholds.
+
+## Project layout
+
+```text
+configs/                 Eight explicit dataset/variant/memory YAML configs
+data/registry.yaml       Dataset lineage/status (no benchmark data committed)
+dataset/                 Local data; DVC-managed and git-ignored
+models/registry.yaml     MLflow registry policy and naming
+src/
+  analysis/              Dataset EDA
+  data/                  Frame loading and windowing
+  eval/                  Score and metric definitions
+  ext/                   Local scoring, calibration, persistence, localization
+  models/                Encoder, decoder, memory and full MNAD
+  utils/                 Seeds, config/checkpoint IO and logging
+  viz/                   Score plots, overlays and memory maps
+scripts/                 Data prep, EDA, training ops, model publishing, export
+tests/
+  unit/                  Small deterministic component tests
+  integration/            Synthetic filesystem/pipeline acceptance tests
+  gpu/                   Optional CUDA acceptance tests
+results/                 Ignored generated metrics, plots and logs
+checkpoints/              Ignored model checkpoints
+reports/generated/        Ignored EDA/report outputs
+```
+
+## Environment and data
+
+- Python 3.10+; PyTorch 2.x. An NVIDIA GPU is strongly recommended for model
+  training. The default accepted baseline budget is 2 epochs.
+- Raw data and model weights are not hosted in this public Git repository.
+  Verify each dataset's access and terms before obtaining or redistributing it.
+- Use the already-installed Python environment if that is your preference:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-## Data layout
-
-Put extracted, zero-padded frames under:
+Expected extracted layout:
 
 ```text
 dataset/
@@ -38,75 +142,179 @@ data/
   frame_labels_avenue.npy
 ```
 
-Use numeric video/frame ordering. For Avenue, use at least four filename digits
-so video frames above 999 remain in order. `scripts/prepare_ped2.py` converts
-the raw TIFF layout; `scripts/prepare_avenue.py` extracts AVI frames. These
-scripts do not download data. Place the official labels in `data/` yourself.
-Then run `python scripts/check_data.py --dataset-root dataset`.
+Frame/video folders are sorted numerically. Avenue names use at least four
+digits. TIFF conversion and AVI extraction are available in
+`scripts/prepare_ped2.py` and `scripts/prepare_avenue.py`; the scripts do not
+download benchmark files.
 
-## Experiments
+## EDA: required before interpreting model results
 
-Each configuration is explicit and each run is independently named. Baseline
-configuration files cover both datasets, both variants and memory on/off.
+Once authorized data is staged, run:
 
 ```powershell
-python -m src.train --config configs/ped2_pred_mem.yaml --run_name ped2_pred_mem_e2_s2020
-python -m src.evaluate --checkpoint checkpoints/ped2_pred_mem_e2_s2020/last.pt `
+python scripts/run_eda.py --dataset all
+```
+
+The default output is `reports/generated/eda/<dataset>/`. It contains a
+`dataset_summary.json`, `video_summary.csv`, sampled per-frame image statistics,
+abnormal-event segments, sampled optical-flow values, and these generated
+figures (labels/event plots appear when labels are supplied):
+
+| Figure | Purpose |
+|---|---|
+| `01_frames_per_video.png` | Split/video frame-count and duration imbalance |
+| `02_abnormal_prevalence.png` | Abnormal-frame prevalence by test video |
+| `03_label_timeline.png` | Label order, event intervals, and video-level skew |
+| `04_event_durations.png` | Ground-truth event-duration distribution |
+| `05_rgb_mean_distributions.png` | Per-frame RGB mean intensity shifts |
+| `06_brightness_trajectories.png` | Sampled luminance changes through videos |
+| `07_optical_flow_magnitude.png` | Training/test motion-magnitude comparison |
+| `08_sampled_frames.png` | Deterministic frame montage for visual QC |
+| `09_luminance_by_video.png` | Per-video brightness spread and outliers |
+| `10_luminance_by_label.png` | Normal/abnormal brightness comparison |
+| `11_motion_by_label.png` | Normal/abnormal motion comparison |
+| `12_source_resolutions.png` | Source-resolution consistency |
+
+Sampling is deterministic (`--seed 2020`) and capped per video
+(`--max-frames-per-video 120`) to bound work. Every table and plot is generated
+from the supplied images/labels; there are no pre-filled EDA findings. Review
+`report/eda_report.md` for an interpretation checklist. EDA has **not** been
+run because the dataset is not present.
+
+## Training and evaluation
+
+Eight baseline configurations cover Ped2/Avenue × prediction/reconstruction ×
+memory/no-memory. Example:
+
+```powershell
+python -m src.train --config configs/ped2_pred_mem.yaml `
+  --run_name ped2_pred_mem_e2_s2020 --keep_epochs "1,2"
+python -m src.evaluate `
+  --checkpoint checkpoints/ped2_pred_mem_e2_s2020/last.pt `
   --dataset-root dataset --labels data/frame_labels_ped2.npy
 ```
 
-`--epochs` overrides the YAML budget. `--resume <checkpoint>` resumes a full
-checkpoint; `--max_iters` is only for a smoke run and is not a reportable
-experiment. Checkpoints include the model (including memory buffers), optimizer,
-scheduler, epoch and configuration. Training only reads
-`<dataset>/<name>/training/frames`; evaluation only reads `testing/frames`.
+`--epochs` overrides a config budget. `--resume` requires a full checkpoint
+with optimizer, scheduler, RNG and data-loader state. `--max_iters` is a
+smoke-only option and is not a reportable experiment. Full checkpoints are
+saved per epoch; the memory is asserted to be in the model state dictionary.
+Training reads only the training split; evaluation reads only the test split.
 
-`scripts/run_all.ps1` runs the eight baseline configurations in sequence on
-Windows. `scripts/run_all.sh` provides the equivalent for Bash. Neither script
-is run automatically.
+`scripts/run_all.ps1` and `scripts/run_all.sh` run the eight Level-A jobs and
+evaluate each checkpoint. They are **not invoked automatically**.
 
-After training, build normal-only online score bounds from training videos (the
-default is the first two training videos) and launch the demo:
+Evaluation writes `metrics.json` and `scores.npz` beside the run's results.
+Paper-protocol scoring normalizes each video independently. A score below 0.5
+AUC is a debugging signal, not a value to silently invert. Use
+`scripts/make_tables.py` to generate a CSV/summary plot from measured run
+folders only.
+
+## MNAD-SA: online scoring and deployment utilities
+
+After training, estimate PSNR/distance bounds and alert percentiles using
+normal training clips only:
 
 ```powershell
-python scripts/calibrate.py --checkpoint checkpoints/ped2_pred_mem_e2_s2020/last.pt `
+python scripts/calibrate.py `
+  --checkpoint checkpoints/ped2_pred_mem_e2_s2020/last.pt `
   --dataset-root dataset --output results/calibration.json
-python -m demo.app
 ```
 
-Never use benchmark test footage to fit online calibration bounds or alert
-thresholds.
+`scripts/run_on_video.py` uses calibrated scores, causal EMA, persistence
+alerts, localization/crops, an annotated video, and a score-curve plot. The
+optional Gradio front-end is intentionally outside this phase:
+`python -m demo.app`. No benchmark test video may be used for online calibration.
 
-## Evaluation and extensions
+Other operations:
 
-The evaluator computes frame-level ROC AUC, per-video AUC, PSNR-only and
-memory-distance-only AUC. PSNR and feature distance are normalized separately
-within each video; prediction labels are aligned by dropping the first four
-labels **of each video**. Test-time memory updates are guarded by the regular
-score and can be disabled or reset per video.
+```powershell
+python scripts/benchmark_speed.py --checkpoint <checkpoint>
+python scripts/export_onnx.py --checkpoint <checkpoint> --output <model.onnx>
+python scripts/eval_checkpoints.py --checkpoint-dir <checkpoint-folder> `
+  --labels <dataset-labels.npy>
+```
 
-Available, independently selectable analysis helpers include:
+Speed/FPS, campus performance, and Jetson claims remain **not measured** until
+the actual target hardware and data are available.
 
-- E1 local/worst-patch PSNR and top-k feature-distance scores (`src/ext/local_score.py`)
-- E2 Gaussian and causal EMA smoothing (`src/ext/persistence.py`)
-- threshold calibration, persistence alerts and localization/crop helpers
-- robustness perturbations, visualization utilities, ONNX export and speed
-  measurement scripts
+## Testing
 
-Experimental sweeps are not silently enabled. Record every test-set sweep and
-label it as such in the report.
+No tests have been executed in this workspace. The test matrix and test levels
+are described in [`tests/README.md`](tests/README.md).
 
-## Tests and generated deliverables
+```powershell
+pytest -m "not gpu and not slow"
+pytest -m "slow and not gpu"
+```
 
-Run `pytest` after implementation when ready, then follow the data/model
-acceptance checklist in `NOTES.md`. No tests have been executed as part of this
-setup. Once experiments are run, `scripts/make_tables.py` rebuilds summary
-tables and figures from `results/`; it does not invent missing values.
+Synthetic tests verify data contracts without claiming benchmark performance.
+Real-dataset and CUDA acceptance checks remain outstanding. CI runs only on
+pull requests or manual dispatch; code pushes do not launch training or tests.
 
-`report/report.md` is an honest report template and `report/viva_notes.md`
-contains concise method answers. Numbers remain `not run` until generated from
-real results. `demo/app.py` uses the shared streaming inference path and requires
-a checkpoint and calibration file for a meaningful live score.
+## Data lineage and model registry
+
+### DVC data versioning
+
+The public repo stores a dataset status manifest, never raw benchmark files.
+After locally obtaining authorized files:
+
+```powershell
+dvc add dataset/ped2
+dvc add dataset/avenue
+dvc add data/frame_labels_ped2.npy
+dvc add data/frame_labels_avenue.npy
+dvc remote add -d storage <your-authorized-private-object-store>
+dvc remote modify --local storage access_key_id <key>
+dvc remote modify --local storage secret_access_key <secret>
+dvc push
+```
+
+Never put credentials, signed URLs, dataset access tokens, or raw benchmark
+frames in GitHub Actions logs. Configure the private remote using local DVC
+configuration or repository secrets and grant access only to authorized users.
+`data/registry.yaml` tracks the dataset's registration status; it intentionally
+contains no invented version, hash or frame-count values.
+
+### MLflow tracking and model registry
+
+`scripts/publish_model.py` publishes **only a checkpoint with measured
+`metrics.json`**. Set `MLFLOW_TRACKING_URI` in the execution environment, then:
+
+```powershell
+python scripts/publish_model.py `
+  --checkpoint checkpoints/<run>/last.pt `
+  --metrics results/<run>/metrics.json --run-name <run>
+```
+
+Registered names default to `mnad-<dataset>-<variant>-<mem|nomem>` and the
+explicitly published version gets the `candidate` alias. Production approval
+is a human action; the workflow never promotes models to production. Registry
+credentials and model artifacts stay outside Git. See
+`models/registry.yaml` and the manually dispatched model-registry workflow.
+
+## GitHub DevOps
+
+- **CI:** Ruff and CPU tests for pull requests; workflow can also be started
+  manually. No push-triggered jobs or training.
+- **Security:** CodeQL, dependency review, and `pip-audit` on pull requests or
+  manual dispatch.
+- **Dependency updates:** Dependabot weekly proposals for Python and Actions.
+- **Release:** a `vMAJOR.MINOR.PATCH` tag publishes source release notes.
+- **EDA/model publishing:** explicit manual workflows on a trusted
+  `self-hosted, mnad-data` runner; they require locally staged authorized data
+  or an MLflow tracking URI secret.
+
+Protect `main` with required CI/security checks and review before enabling
+merges. Workflows are definitions only; none were dispatched during setup.
+
+## Reporting and evidence policy
+
+`report/report.md` contains structured paper/baseline/ablation/extension/
+deployment tables. `report/eda_report.md` guides the dataset analysis and
+`report/viva_notes.md` prepares method explanations. Every “ours” number and
+figure must link to an actual generated `results/` or EDA artifact. Unrun
+experiments remain **not run**; campus metrics without consented footage remain
+**pending data**. Commands and outcomes belong in `EXPERIMENT_LOG.md`.
 
 ## Reference
 

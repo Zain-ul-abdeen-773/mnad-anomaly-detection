@@ -8,7 +8,27 @@ version = "0.1.0"
 description = "Reproducible MNAD video anomaly detection and MNAD-SA analysis tools"
 readme = "README.md"
 requires-python = ">=3.10"
-dynamic = ["dependencies"]
+dependencies = [
+  "torch>=2.0",
+  "torchvision",
+  "numpy",
+  "scipy",
+  "scikit-learn",
+  "opencv-python-headless",
+  "pillow",
+  "matplotlib",
+  "pandas",
+  "pyyaml",
+  "tqdm",
+  "scikit-image",
+  "onnx",
+  "onnxruntime",
+  "gradio",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff"]
+registry = ["mlflow>=2.12", "dvc>=3.50"]
 
 [tool.setuptools]
 packages = [
@@ -23,9 +43,6 @@ packages = [
   "scripts",
   "demo",
 ]
-
-[tool.setuptools.dynamic]
-dependencies = { file = ["requirements.txt"] }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -13,6 +13,12 @@ on:
       - "pytest.ini"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
+    inputs:
+      run_slow_tests:
+        description: Include slow CPU model acceptance tests
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -43,14 +49,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements.txt
-          python -m pip install -e --no-deps .
+          python -m pip install --no-deps -e .
       - name: Lint
         run: ruff check src scripts demo tests
       - name: Run unit and synthetic integration tests
         env:
           OMP_NUM_THREADS: "2"
           MKL_NUM_THREADS: "2"
-        run: pytest -m "not gpu" --cov=src --cov-report=xml --cov-report=term-missing
+        run: pytest -m "not gpu and not slow" --cov=src --cov-report=xml --cov-report=term-missing
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,6 +64,30 @@ jobs:
           name: coverage-python-${{ matrix.python-version }}
           path: coverage.xml
           if-no-files-found: ignore
+
+  slow-model-tests:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_slow_tests
+    name: Slow CPU model acceptance tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install CPU PyTorch and project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Run slow acceptance tests
+        env:
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+        run: pytest -m "slow and not gpu"
 
   dependency-review:
     if: github.event_name == 'pull_request'

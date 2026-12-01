@@ -31,11 +31,17 @@ def _read_rgb(path: Path) -> np.ndarray:
     return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 
-def _sample_indices(length: int, maximum: int) -> np.ndarray:
+def _sample_indices(
+    length: int, maximum: int, rng: np.random.Generator
+) -> np.ndarray:
     if length <= 0:
         return np.empty(0, dtype=np.int64)
-    count = min(length, maximum)
-    return np.unique(np.linspace(0, length - 1, num=count, dtype=np.int64))
+    if length <= maximum:
+        return np.arange(length, dtype=np.int64)
+    if maximum == 2:
+        return np.asarray([0, length - 1], dtype=np.int64)
+    interior = rng.choice(np.arange(1, length - 1), size=maximum - 2, replace=False)
+    return np.sort(np.concatenate(([0, length - 1], interior))).astype(np.int64)
 
 
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -256,13 +262,17 @@ def run_eda(
             frame_paths = list_frames(split_root / video_name)
             if not frame_paths:
                 raise ValueError(f"No frames found in {split_root / video_name}")
-            indices = _sample_indices(len(frame_paths), sample_limit)
+            indices = _sample_indices(len(frame_paths), sample_limit, rng)
             video_labels = None
             if split == "testing" and labels is not None:
                 start = global_label_offset
                 video_labels = labels[start : start + len(frame_paths)]
                 global_label_offset += len(frame_paths)
                 labels_by_video[video_name] = video_labels
+                abnormal_indices = np.flatnonzero(video_labels)
+                if abnormal_indices.size and not np.isin(abnormal_indices, indices).any():
+                    indices[-2] = int(abnormal_indices[0])
+                    indices = np.unique(indices)
             abnormal_count = (
                 int(video_labels.sum()) if video_labels is not None else None
             )
