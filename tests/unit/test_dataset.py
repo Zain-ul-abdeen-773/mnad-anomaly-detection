@@ -1,6 +1,4 @@
 from pathlib import Path
-
-import numpy as np
 import pytest
 
 from src.data.dataset import WindowDataset, list_frames, list_videos, load_frame

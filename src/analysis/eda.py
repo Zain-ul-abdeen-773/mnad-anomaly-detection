@@ -21,8 +21,6 @@ import numpy as np
 
 from src.data.dataset import list_frames, list_videos
 
-IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
-
 
 def _read_rgb(path: Path) -> np.ndarray:
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)

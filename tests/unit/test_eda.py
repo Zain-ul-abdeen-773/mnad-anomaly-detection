@@ -25,8 +25,6 @@ def test_eda_writes_summary_tables_and_figures(mini_dataset, tmp_path):
 
 
 def test_eda_rejects_misaligned_labels(mini_dataset, tmp_path):
-    from pathlib import Path
-
     import numpy as np
     import pytest
 

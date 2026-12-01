@@ -16,7 +16,6 @@ import torch
 
 from src.data.dataset import WindowDataset, list_videos
 from src.evaluate import run_video
-from src.ext.local_score import local_psnr, topk_mean
 from src.ext.persistence import smooth_ema
 from src.models.mnad import MNAD
 from src.utils.io import load_checkpoint
