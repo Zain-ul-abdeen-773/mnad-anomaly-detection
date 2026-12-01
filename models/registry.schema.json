@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MNAD model registry policy",
+  "type": "object",
+  "required": ["schema_version", "registry", "models"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "registry": {
+      "type": "object",
+      "required": [
+        "provider",
+        "tracking_uri_env",
+        "experiment_name",
+        "registered_model_name_template",
+        "aliases"
+      ],
+      "properties": {
+        "provider": {"const": "mlflow"},
+        "tracking_uri_env": {"const": "MLFLOW_TRACKING_URI"},
+        "experiment_name": {"type": "string"},
+        "registered_model_name_template": {"type": "string"},
+        "aliases": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version", "run_id", "dataset", "variant", "metrics_uri"],
+        "properties": {
+          "name": {"type": "string"},
+          "version": {"type": "string"},
+          "run_id": {"type": "string"},
+          "dataset": {"enum": ["ped2", "avenue", "shanghai"]},
+          "variant": {"enum": ["pred", "recon"]},
+          "metrics_uri": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
