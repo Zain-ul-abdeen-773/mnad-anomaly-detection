@@ -88,10 +88,13 @@ framework, seed, data preparation and implementation differences.
 
 Preserve `null` values for undefined AUCs. State the number of scored videos
 and frames, dataset/DVC revision, score mode, smoothing, memory-update policy,
-seed, checkpoint, and run configuration with each result. The current evaluator
-does not calculate PR-AUC, event recall, false-alarm rate, or localization
-IoU; mark these **not implemented/not measured** rather than deriving them
-from frame AUC.
+seed, checkpoint, and run configuration with each result. The benchmark
+evaluator does not emit PR-AUC, event recall, false-alarms/hour, or localization
+IoU. The `alert_metrics` helper can calculate per-video event recall and
+false-alarms/hour from supplied alert intervals and labels, but those values
+must be generated and reported explicitly; they cannot be inferred from frame
+AUC. Localization IoU requires ground-truth boxes, which these frame labels do
+not provide.
 
 | Dataset | Variant | Memory | Scored videos | Scored frames | `auc` | `macro_auc` | Per-video AUC source |
 |---|---|---:|---:|---:|---:|---:|---|

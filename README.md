@@ -68,8 +68,9 @@ memory item and `n(i)` its runner-up, the training objective is:
 
 $$
 \mathcal{L}
-= \underbrace{\|\hat{x}-x\|_2^2}_{\text{mean reconstruction/prediction MSE}}
-+ \lambda_c\underbrace{\frac{1}{N}\sum_i
+= \underbrace{\frac{1}{BCHW}\sum_{b,c,h,w}
+  (\hat{x}_{bchw}-x_{bchw})^2}_{\text{mean reconstruction/prediction MSE}}
++ \lambda_c\underbrace{\frac{1}{ND}\sum_i
   \|q_i-m_{p(i)}\|_2^2}_{\text{compactness}}
 + \lambda_s\underbrace{\frac{1}{N}\sum_i
   [\,\|q_i-m_{p(i)}\|_2-\|q_i-m_{n(i)}\|_2+\alpha\,]_+}_{\text{separateness}} .

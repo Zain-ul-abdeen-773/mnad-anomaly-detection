@@ -119,7 +119,7 @@ def _plot_label_timelines(
     if not labels_by_video:
         return
     figure, axis = plt.subplots(figsize=(12, max(4, len(labels_by_video) * 0.35)))
-    for row, (_name, labels) in enumerate(labels_by_video.items()):
+    for row, labels in enumerate(labels_by_video.values()):
         abnormal = np.flatnonzero(labels)
         axis.scatter(abnormal, np.full(abnormal.shape, row), s=2, marker="|", color="#C0504D")
     axis.set_yticks(range(len(labels_by_video)), list(labels_by_video))

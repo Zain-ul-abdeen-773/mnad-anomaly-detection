@@ -11,18 +11,13 @@ on:
         description: Optional MLflow registered-model name
         required: false
         type: string
-      alias:
-        description: Registry alias to update
-        required: true
-        default: candidate
-        type: string
 
 permissions:
   contents: read
 
 jobs:
   publish:
-    name: Register a measured model from the authorized runner
+    name: Register a measured model from the authorized private remote
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -79,11 +74,10 @@ jobs:
           MLFLOW_EXPERIMENT_NAME: mnad-anomaly-detection
           RUN_NAME: ${{ inputs.run_name }}
           REGISTERED_MODEL_NAME: ${{ inputs.registered_model_name }}
-          MODEL_ALIAS: ${{ inputs.alias }}
         run: |
           python scripts/publish_model.py \
             --checkpoint "checkpoints/${RUN_NAME}/last.pt" \
             --metrics "results/${RUN_NAME}/metrics.json" \
             --run-name "$RUN_NAME" \
             --registered-model-name "$REGISTERED_MODEL_NAME" \
-            --alias "$MODEL_ALIAS"
+            --alias candidate

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -43,8 +44,6 @@ def publish_model(
         raise EnvironmentError(
             "Set MLFLOW_TRACKING_URI to an authorized tracking server before publishing."
         )
-    import mlflow
-    from mlflow import MlflowClient
     checkpoint_path = Path(checkpoint_path)
     metrics_path = Path(metrics_path)
     if not checkpoint_path.is_file():
@@ -52,11 +51,22 @@ def publish_model(
     if not metrics_path.is_file():
         raise FileNotFoundError(f"Measured metrics file not found: {metrics_path}")
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    if not isinstance(metrics, dict):
+        raise ValueError("Measured metrics must be a JSON object.")
     auc = metrics.get("auc")
-    if not isinstance(auc, (int, float)):
+    if isinstance(auc, bool) or not isinstance(auc, (int, float)):
         raise ValueError("Cannot register a model without a measured numeric AUC.")
+    if not 0.0 <= auc <= 1.0:
+        raise ValueError("Measured AUC must be finite and within [0, 1].")
+    for key, value in metrics.items():
+        if isinstance(value, float):
+            if not math.isfinite(value):
+                raise ValueError(f"Metric {key!r} must be finite before publishing.")
     if metrics.get("dataset") is None or metrics.get("variant") is None:
         raise ValueError("Metrics must identify the dataset and model variant.")
+
+    import mlflow
+    from mlflow import MlflowClient
 
     device = torch.device("cpu")
     checkpoint = load_checkpoint(checkpoint_path, device)
@@ -117,7 +127,6 @@ def publish_model(
     version = max(matching, key=lambda item: int(item.version))
     client.set_registered_model_alias(model_name, alias, version.version)
     return {
-        "tracking_uri": tracking_uri,
         "experiment_name": tracking_experiment,
         "run_id": active_run.info.run_id,
         "registered_model_name": model_name,
