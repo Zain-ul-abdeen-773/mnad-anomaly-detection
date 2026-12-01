@@ -38,3 +38,31 @@ def test_eda_rejects_misaligned_labels(mini_dataset, tmp_path):
             bad_labels,
             output_root=tmp_path / "eda",
         )
+
+
+def test_eda_rerun_without_labels_removes_stale_label_figures(
+    mini_dataset, tmp_path, monkeypatch
+):
+    dataset_root, labels = mini_dataset
+    output_root = tmp_path / "eda"
+    monkeypatch.chdir(tmp_path)
+    run_eda(
+        dataset_root,
+        "ped2",
+        labels,
+        output_root=output_root,
+        max_frames_per_video=4,
+    )
+    result = run_eda(
+        dataset_root,
+        "ped2",
+        output_root=output_root,
+        max_frames_per_video=4,
+    )
+    assert not {
+        "02_abnormal_prevalence.png",
+        "03_label_timeline.png",
+        "04_event_durations.png",
+        "10_luminance_by_label.png",
+        "11_motion_by_label.png",
+    } & set(result["available_graphs"])

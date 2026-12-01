@@ -58,6 +58,10 @@ jobs:
           AWS_DEFAULT_REGION: ${{ secrets.DVC_S3_REGION }}
           RUN_NAME: ${{ inputs.run_name }}
         run: |
+          if [[ ! "$RUN_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
+            echo "run_name must be a simple run-folder name."
+            exit 1
+          fi
           if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
             echo "Configure the DVC S3 credential secrets."
             exit 1

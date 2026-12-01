@@ -75,12 +75,48 @@ For each measured row, identify its `results/<run_name>/metrics.json` source.
 Explain any gap against the paper honestly, including training budget,
 framework, seed, data preparation and implementation differences.
 
+### Required metric interpretation
+
+| Output field | Reported meaning |
+|---|---|
+| `auc` | Frame-level ROC AUC over concatenated aligned test-video scores |
+| `macro_auc` | Mean of defined per-video ROC AUC values; single-class videos are excluded |
+| `per_video_auc` | ROC AUC for each video after its own score normalization |
+| `auc_psnr_only` | Frame-level ROC AUC using the PSNR-only score |
+| `auc_dist_only` | Frame-level ROC AUC using the memory-distance-only score |
+| `fps`, `seconds_per_frame` | Evaluation throughput on the recorded device; not a deployment claim |
+
+Preserve `null` values for undefined AUCs. State the number of scored videos
+and frames, dataset/DVC revision, score mode, smoothing, memory-update policy,
+seed, checkpoint, and run configuration with each result. The current evaluator
+does not calculate PR-AUC, event recall, false-alarm rate, or localization
+IoU; mark these **not implemented/not measured** rather than deriving them
+from frame AUC.
+
+| Dataset | Variant | Memory | Scored videos | Scored frames | `auc` | `macro_auc` | Per-video AUC source |
+|---|---|---:|---:|---:|---:|---:|---|
+| Ped2 | Prediction | No | not run | not run | not run | not run | pending |
+| Ped2 | Prediction | Yes | not run | not run | not run | not run | pending |
+| Ped2 | Reconstruction | No | not run | not run | not run | not run | pending |
+| Ped2 | Reconstruction | Yes | not run | not run | not run | not run | pending |
+| Avenue | Prediction | No | not run | not run | not run | not run | pending |
+| Avenue | Prediction | Yes | not run | not run | not run | not run | pending |
+| Avenue | Reconstruction | No | not run | not run | not run | not run | pending |
+| Avenue | Reconstruction | Yes | not run | not run | not run | not run | pending |
+
 ## 7. Ablations
 
-Report A1 memory on/off, A4 score weight, A5 test-time update, A8 seed
-variation, and A9 score decomposition at minimum. Add one finding sentence per
-ablation, with a value and direction taken from the generated result files.
-Until then: **not run**.
+| Ablation | Controlled comparison | Primary measure | Result |
+|---|---|---|---|
+| A1 | Memory on/off, same architecture and seed | AUC; training cost | not run |
+| A4 | Prespecified PSNR/distance score weights | AUC | not run |
+| A5 | Test-time memory update off/on | AUC and per-video drift | not run |
+| A8 | Multiple training seeds, same config | Mean/std AUC | not run |
+| A9 | PSNR-only, distance-only, fused score | AUC | not run |
+
+Add one finding sentence per ablation, with the value and direction taken from
+generated result files. Record every changed config and keep all other factors
+fixed. Until then: **not run**.
 
 ## 8. MNAD-SA extensions
 

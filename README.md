@@ -267,7 +267,8 @@ pull requests or manual dispatch; code pushes do not launch training or tests.
 ### DVC data versioning
 
 The public repo stores a dataset status manifest, never raw benchmark files.
-After locally obtaining authorized files:
+After locally obtaining authorized files, the repository's ignore rules keep
+the data private while allowing DVC pointer files to be committed:
 
 ```powershell
 dvc add -f dataset/ped2
@@ -278,8 +279,15 @@ dvc remote add -d storage <your-authorized-private-object-store>
 dvc remote modify --local storage access_key_id <key>
 dvc remote modify --local storage secret_access_key <secret>
 dvc push
+git add dataset/ped2.dvc dataset/ped2/.gitignore `
+  dataset/avenue.dvc dataset/avenue/.gitignore `
+  data/frame_labels_ped2.npy.dvc data/frame_labels_avenue.npy.dvc data/.gitignore
+git commit -m "Register authorized dataset versions"
+git push
 ```
 
+The credential example is for an S3-compatible remote; use the relevant DVC
+plugin and provider-specific credentials for other storage services.
 Never put credentials, signed URLs, dataset access tokens, or raw benchmark
 frames in GitHub Actions logs. Configure the private remote using local DVC
 configuration or repository secrets and grant access only to authorized users.
@@ -318,7 +326,9 @@ python scripts/publish_model.py `
 
 Registered names default to `mnad-<dataset>-<variant>-<mem|nomem>` and the
 explicitly published version gets the `candidate` alias. Production approval
-is a human action; the workflow never promotes models to production. Registry
+is a human action; the workflow never promotes models to production. For the
+manual workflow, the selected run must have DVC pointer files committed and
+its content pushed to the private remote, as described above. Registry
 credentials and model artifacts stay outside Git. See
 `models/registry.yaml` and the manually dispatched model-registry workflow.
 

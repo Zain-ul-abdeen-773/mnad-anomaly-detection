@@ -21,6 +21,21 @@ import numpy as np
 
 from src.data.dataset import list_frames, list_videos
 
+_FIGURE_NAMES = (
+    "01_frames_per_video.png",
+    "02_abnormal_prevalence.png",
+    "03_label_timeline.png",
+    "04_event_durations.png",
+    "05_rgb_mean_distributions.png",
+    "06_brightness_trajectories.png",
+    "07_optical_flow_magnitude.png",
+    "08_sampled_frames.png",
+    "09_luminance_by_video.png",
+    "10_luminance_by_label.png",
+    "11_motion_by_label.png",
+    "12_source_resolutions.png",
+)
+
 
 def _read_rgb(path: Path) -> np.ndarray:
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
@@ -104,7 +119,7 @@ def _plot_label_timelines(
     if not labels_by_video:
         return
     figure, axis = plt.subplots(figsize=(12, max(4, len(labels_by_video) * 0.35)))
-    for row, (name, labels) in enumerate(labels_by_video.items()):
+    for row, (_name, labels) in enumerate(labels_by_video.items()):
         abnormal = np.flatnonzero(labels)
         axis.scatter(abnormal, np.full(abnormal.shape, row), s=2, marker="|", color="#C0504D")
     axis.set_yticks(range(len(labels_by_video)), list(labels_by_video))
@@ -220,6 +235,9 @@ def run_eda(
     root = Path(dataset_root) / dataset_name
     output = Path(output_root) / dataset_name
     output.mkdir(parents=True, exist_ok=True)
+    for figure_name in _FIGURE_NAMES:
+        (output / figure_name).unlink(missing_ok=True)
+    rng = np.random.default_rng(seed)
     supplied_labels = Path(labels_path) if labels_path is not None else None
     if supplied_labels is None:
         candidate = Path("data") / f"frame_labels_{dataset_name}.npy"

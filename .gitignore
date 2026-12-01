@@ -16,18 +16,26 @@ mlruns/
 
 # Local datasets and generated artifacts
 dataset/*
+!dataset/*/
+dataset/*/*
+!dataset/*/.gitignore
 !dataset/*.dvc
 !dataset/.gitignore
 !dataset/.gitkeep
 data/*.npy
 reports/generated/
 checkpoints/*
+!checkpoints/*/
+checkpoints/*/*
+!checkpoints/*/.gitignore
 !checkpoints/.gitkeep
 !checkpoints/*.dvc
 results/*
+!results/*/
+results/*/*
+!results/*/.gitignore
 !results/.gitkeep
-!results/**/
-!results/**/*.dvc
+!results/*/*.dvc
 demo/crops/
 demo/outputs/
 demo/*.mp4
