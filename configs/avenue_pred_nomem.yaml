@@ -1,0 +1,20 @@
+dataset: avenue
+variant: pred
+use_memory: false
+num_items: 10
+fdim: 512
+tau: 1.0
+t_length: 5
+img_size: 256
+batch_size: 4
+epochs: 2
+lr: 2.0e-4
+betas: [0.9, 0.999]
+lam_c: 0.0
+lam_s: 0.0
+margin: 1.0
+seed: 2020
+score_lambda: 0.6
+gamma: 0.01
+amp: false
+num_workers: 2

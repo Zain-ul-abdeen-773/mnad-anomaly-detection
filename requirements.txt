@@ -1,0 +1,16 @@
+torch>=2.0
+torchvision
+numpy
+scipy
+scikit-learn
+opencv-python-headless
+pillow
+matplotlib
+pandas
+pyyaml
+tqdm
+scikit-image
+onnx
+onnxruntime
+gradio
+pytest
