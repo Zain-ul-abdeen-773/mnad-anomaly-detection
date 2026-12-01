@@ -14,3 +14,7 @@ onnx
 onnxruntime
 gradio
 pytest
+pytest-cov
+ruff
+mlflow>=2.12
+dvc>=3.50

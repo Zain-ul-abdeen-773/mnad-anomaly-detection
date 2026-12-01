@@ -7,12 +7,19 @@ __pycache__/
 htmlcov/
 .venv/
 venv/
+.ruff_cache/
+.mypy_cache/
+.dvc/cache/
+.dvc/tmp/
+.mlruns/
+mlruns/
 
 # Local datasets and generated artifacts
 dataset/
 data/*.npy
 results/*
 !results/.gitkeep
+reports/generated/
 checkpoints/*
 !checkpoints/.gitkeep
 demo/crops/
@@ -20,6 +27,9 @@ demo/outputs/
 demo/*.mp4
 demo/*.gif
 *.onnx
+*.pt
+*.pth
+*.ckpt
 
 # Editor and OS files
 .vscode/

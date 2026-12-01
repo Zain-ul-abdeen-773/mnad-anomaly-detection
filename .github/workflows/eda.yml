@@ -1,0 +1,50 @@
+name: Dataset EDA
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: Dataset folder name under dataset/
+        required: true
+        type: choice
+        options: [ped2, avenue]
+      data_artifact:
+        description: Download URL for an authorized, prepackaged data artifact
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  eda:
+    name: Analyze manually supplied dataset artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Download explicitly supplied dataset artifact
+        env:
+          DATA_URL: ${{ inputs.data_artifact }}
+        run: |
+          python -c "from urllib.request import urlretrieve; import os; urlretrieve(os.environ['DATA_URL'], 'dataset-artifact.zip')"
+          python -c "from zipfile import ZipFile; ZipFile('dataset-artifact.zip').extractall('dataset')"
+      - name: Install EDA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Run dataset EDA
+        run: python scripts/run_eda.py --dataset ${{ inputs.dataset }}
+      - name: Upload generated EDA report and figures
+        uses: actions/upload-artifact@v4
+        with:
+          name: eda-${{ inputs.dataset }}-${{ github.run_id }}
+          path: reports/generated/eda/
+          if-no-files-found: error

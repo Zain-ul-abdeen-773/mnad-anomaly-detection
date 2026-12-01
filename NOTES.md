@@ -6,9 +6,13 @@
   evaluation, benchmark, data download or test suite has been executed.
 - Dataset frames and official label arrays are not present. Results, checkpoints,
   demo media and report measurements are therefore pending.
-- The workspace started without Git metadata. The repository name selected for
-  GitHub setup is `mnad-anomaly-detection`; its visibility should remain private
-  unless the owner later chooses otherwise.
+- The repository is public by user request. Assignment source documents,
+  datasets, credentials, checkpoints and generated result files remain excluded.
+- No NVIDIA-SMI check or GPU training-budget selection has been performed by
+  request. Epochs remain the documented two-epoch baseline until hardware and
+  timing are explicitly measured.
+- EDA tooling and DevOps automation are prepared, but dataset analysis, CI jobs,
+  model registry publishing, and training have not been run.
 
 ## Paper/code choices encoded here
 
