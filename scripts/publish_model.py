@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,8 @@ def publish_model(
     alias: str = "candidate",
 ) -> dict[str, str]:
     """Log a completed run and register its model, refusing unmeasured results."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", run_name):
+        raise ValueError("run_name must be a simple run-folder name.")
     tracking_uri = os.environ.get("MLFLOW_TRACKING_URI")
     if not tracking_uri:
         raise EnvironmentError(

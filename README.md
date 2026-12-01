@@ -56,37 +56,48 @@ flowchart LR
 Let `qᵢ` be a normalized encoder query and `mⱼ` one normalized memory item.
 The query-to-memory similarities and soft retrieval are:
 
-```math
+$$
 s_{ij} = q_i^\top m_j,\qquad
 w_{ij} = \operatorname{softmax}_{j}(s_{ij}/\tau),\qquad
 r_i = \sum_{j=1}^{M} w_{ij}m_j .
-```
+$$
 
 The decoder receives the concatenation `[qᵢ, rᵢ]` (1024 channels at 32×32 for
 the default 512-dimensional features). With `p(i)` the highest-similarity
 memory item and `n(i)` its runner-up, the training objective is:
 
-```math
+$$
 \mathcal{L}
 = \underbrace{\|\hat{x}-x\|_2^2}_{\text{mean reconstruction/prediction MSE}}
 + \lambda_c\underbrace{\frac{1}{N}\sum_i
   \|q_i-m_{p(i)}\|_2^2}_{\text{compactness}}
 + \lambda_s\underbrace{\frac{1}{N}\sum_i
   [\,\|q_i-m_{p(i)}\|_2-\|q_i-m_{n(i)}\|_2+\alpha\,]_+}_{\text{separateness}} .
-```
+$$
 
 The memory is a saved buffer, not an optimizer parameter. For each item, its
 assigned queries are weighted by a softmax over queries, divided by the maximum
 weight, added to the item, then L2-normalized. Memory losses use pre-update
 items; updates happen outside autograd.
 
+With `aᵢⱼ = 1` only when item `j` is the top-1 item for query `i`, the
+non-gradient memory update is:
+
+$$
+u_{ij} =
+\frac{\operatorname{softmax}_{i}(s_{ij})}
+     {\max_k \operatorname{softmax}_{k}(s_{kj})},\qquad
+m_j \leftarrow \operatorname{normalize}
+\left(m_j+\sum_i a_{ij}u_{ij}q_i\right).
+$$
+
 For frame `t` in **one video**, let `Pₜ` be PSNR and `Dₜ` the average
 nearest-item feature distance. The benchmark score is:
 
-```math
+$$
 S_t = \lambda\bigl(1-\operatorname{minmax}_{video}(P_t)\bigr)
       +(1-\lambda)\operatorname{minmax}_{video}(D_t).
-```
+$$
 
 The default score weight is `λ=0.6` for prediction and `λ=0.7` for
 reconstruction. For a memory-free model the score is inverse normalized PSNR.

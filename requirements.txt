@@ -17,4 +17,4 @@ pytest
 pytest-cov
 ruff
 mlflow>=2.12
-dvc>=3.50
+dvc[s3]>=3.50

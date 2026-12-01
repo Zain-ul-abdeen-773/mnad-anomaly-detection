@@ -25,6 +25,11 @@ results/*
 reports/generated/
 checkpoints/*
 !checkpoints/.gitkeep
+!checkpoints/*.dvc
+results/*
+!results/.gitkeep
+!results/**/
+!results/**/*.dvc
 demo/crops/
 demo/outputs/
 demo/*.mp4

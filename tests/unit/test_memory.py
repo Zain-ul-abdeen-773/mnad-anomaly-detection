@@ -24,3 +24,31 @@ def test_memory_items_are_buffers_not_trainable_parameters():
     memory = MemoryModule(num_items=4, dim=8)
     assert not memory.items.requires_grad
     assert "items" in memory.state_dict()
+
+
+def test_memory_retrieval_shape_and_detached_weights():
+    memory = MemoryModule(num_items=4, dim=8)
+    features = torch.randn(2, 8, 3, 3, requires_grad=True)
+    result = memory(features)
+    assert result["z"].shape == (2, 16, 3, 3)
+    assert result["dist_map"].shape == (2, 3, 3)
+    assert result["dist"].shape == (2,)
+    result["z"].sum().backward()
+    assert features.grad is not None
+    assert memory.items.grad is None
+
+
+def test_memory_requires_two_items_and_positive_temperature():
+    import pytest
+
+    with pytest.raises(ValueError, match="At least two"):
+        MemoryModule(num_items=1, dim=8)
+    with pytest.raises(ValueError, match="temperature"):
+        MemoryModule(num_items=2, dim=8, temperature=0)
+
+
+def test_memory_rejects_unknown_feature_distance():
+    import pytest
+
+    with pytest.raises(ValueError, match="distance"):
+        MemoryModule(num_items=2, dim=8, distance="cosine")
