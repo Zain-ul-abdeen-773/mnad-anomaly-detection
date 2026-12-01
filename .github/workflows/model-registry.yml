@@ -62,7 +62,11 @@ jobs:
             echo "Configure the DVC S3 credential secrets."
             exit 1
           fi
-          dvc remote add --local storage "$DVC_REMOTE_URL"
+          if [ -z "$AWS_DEFAULT_REGION" ]; then
+            echo "Configure the DVC_S3_REGION repository secret."
+            exit 1
+          fi
+          dvc remote add --local --default storage "$DVC_REMOTE_URL"
           dvc pull "checkpoints/${RUN_NAME}.dvc"
           dvc pull "results/${RUN_NAME}/metrics.json.dvc"
       - name: Publish checkpoint and measured metrics

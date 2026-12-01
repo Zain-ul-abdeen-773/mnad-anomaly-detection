@@ -24,7 +24,7 @@ configurations, plus a training-free spatial/temporal extension called
 - Deterministic dataset EDA with CSV tables and annotated plots.
 - DVC data-version pointers and optional MLflow experiment/model registry.
 - Pull-request CI, CodeQL/dependency review, dependency auditing, and manual
-  release/EDA/model-publishing workflows.
+  release/model-publishing workflows.
 - Unit/integration/GPU test organization and an honest report/viva scaffold.
 
 ## Method at a glance
@@ -270,10 +270,10 @@ The public repo stores a dataset status manifest, never raw benchmark files.
 After locally obtaining authorized files:
 
 ```powershell
-dvc add dataset/ped2
-dvc add dataset/avenue
-dvc add data/frame_labels_ped2.npy
-dvc add data/frame_labels_avenue.npy
+dvc add -f dataset/ped2
+dvc add -f dataset/avenue
+dvc add -f data/frame_labels_ped2.npy
+dvc add -f data/frame_labels_avenue.npy
 dvc remote add -d storage <your-authorized-private-object-store>
 dvc remote modify --local storage access_key_id <key>
 dvc remote modify --local storage secret_access_key <secret>
@@ -285,6 +285,25 @@ frames in GitHub Actions logs. Configure the private remote using local DVC
 configuration or repository secrets and grant access only to authorized users.
 `data/registry.yaml` tracks the dataset's registration status; it intentionally
 contains no invented version, hash or frame-count values.
+
+The manual model-publishing workflow currently supports an authorized private
+S3-compatible remote. Configure repository secrets `DVC_REMOTE_URL` (an
+`s3://` URL), `DVC_S3_ACCESS_KEY_ID`, `DVC_S3_SECRET_ACCESS_KEY`, and
+`DVC_S3_REGION`. After a measured run, stage its model and metrics privately
+and commit only their DVC pointer files:
+
+```powershell
+dvc add -f checkpoints/<run>
+dvc add -f results/<run>/metrics.json
+dvc push
+git add checkpoints/<run>.dvc checkpoints/<run>/.gitignore `
+  results/<run>/metrics.json.dvc results/<run>/.gitignore
+git commit -m "Track measured run with DVC"
+git push
+```
+
+The registry workflow retrieves only these explicitly versioned pointers;
+the Git repository contains neither model weights nor raw dataset files.
 
 ### MLflow tracking and model registry
 
@@ -311,9 +330,11 @@ credentials and model artifacts stay outside Git. See
   manual dispatch.
 - **Dependency updates:** Dependabot weekly proposals for Python and Actions.
 - **Release:** a `vMAJOR.MINOR.PATCH` tag publishes source release notes.
-- **EDA/model publishing:** explicit manual workflows on a trusted
-  `self-hosted, mnad-data` runner; they require locally staged authorized data
-  or an MLflow tracking URI secret.
+- **Model publishing:** explicit manual workflow; it retrieves the chosen
+  DVC-versioned model/metrics from the configured private S3-compatible remote
+  and requires the `MLFLOW_TRACKING_URI` secret. EDA remains an explicit local
+  command so generated dataset-derived figures are not published as public
+  workflow artifacts.
 
 Protect `main` with required CI/security checks and review before enabling
 merges. Workflows are definitions only; none were dispatched during setup.

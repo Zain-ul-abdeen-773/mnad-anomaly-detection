@@ -3,13 +3,6 @@ name: Security
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "src/**"
-      - "scripts/**"
-      - "demo/**"
-      - "requirements.txt"
-      - "pyproject.toml"
-      - ".github/workflows/security.yml"
   workflow_dispatch:
 
 permissions:

@@ -20,8 +20,6 @@ dataset/*
 !dataset/.gitignore
 !dataset/.gitkeep
 data/*.npy
-results/*
-!results/.gitkeep
 reports/generated/
 checkpoints/*
 !checkpoints/.gitkeep

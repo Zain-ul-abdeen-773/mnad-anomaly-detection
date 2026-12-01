@@ -3,15 +3,6 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "src/**"
-      - "scripts/**"
-      - "demo/**"
-      - "tests/**"
-      - "pyproject.toml"
-      - "requirements.txt"
-      - "pytest.ini"
-      - ".github/workflows/ci.yml"
   workflow_dispatch:
     inputs:
       run_slow_tests:
