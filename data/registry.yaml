@@ -1,0 +1,22 @@
+schema_version: 1
+datasets:
+  ped2:
+    status: not_registered
+    dataset_root: dataset/ped2
+    labels: data/frame_labels_ped2.npy
+    citation: UCSD Anomaly Detection Dataset, Ped2 subset
+    license_review: pending
+    version: null
+    dvc_pointer: dataset/ped2.dvc
+    sha256_manifest: null
+    notes: Add the authorized local dataset with DVC; never commit raw frames.
+  avenue:
+    status: not_registered
+    dataset_root: dataset/avenue
+    labels: data/frame_labels_avenue.npy
+    citation: CUHK Avenue Dataset
+    license_review: pending
+    version: null
+    dvc_pointer: dataset/avenue.dvc
+    sha256_manifest: null
+    notes: Add the authorized local dataset with DVC; never commit raw frames.

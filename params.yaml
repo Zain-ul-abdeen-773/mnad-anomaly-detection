@@ -1,0 +1,9 @@
+dataset:
+  name: ped2
+  root: dataset
+  labels_root: data
+eda:
+  output_root: reports/generated/eda
+  max_frames_per_video: 120
+reproducibility:
+  seed: 2020

@@ -1,0 +1,52 @@
+name: Publish measured model
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_name:
+        description: Existing measured run folder name
+        required: true
+        type: string
+      registered_model_name:
+        description: Optional MLflow registered-model name
+        required: false
+        type: string
+      alias:
+        description: Registry alias to update
+        required: true
+        default: candidate
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Register a measured model from the authorized runner
+    runs-on: [self-hosted, mnad-data]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Require tracking-server configuration
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          if [ -z "$MLFLOW_TRACKING_URI" ]; then
+            echo "Configure the MLFLOW_TRACKING_URI repository secret."
+            exit 1
+          fi
+      - name: Install project registry dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Publish checkpoint and measured metrics
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          MLFLOW_EXPERIMENT_NAME: mnad-anomaly-detection
+        run: |
+          python scripts/publish_model.py \
+            --checkpoint "checkpoints/${{ inputs.run_name }}/last.pt" \
+            --metrics "results/${{ inputs.run_name }}/metrics.json" \
+            --run-name "${{ inputs.run_name }}" \
+            --registered-model-name "${{ inputs.registered_model_name }}" \
+            --alias "${{ inputs.alias }}"

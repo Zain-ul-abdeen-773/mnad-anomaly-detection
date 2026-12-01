@@ -1,0 +1,25 @@
+stages:
+  eda:
+    cmd: >-
+      python scripts/run_eda.py
+      --dataset ${dataset.name}
+      --dataset-root ${dataset.root}
+      --data-dir ${dataset.labels_root}
+      --output-root ${eda.output_root}
+      --max-frames-per-video ${eda.max_frames_per_video}
+      --seed ${reproducibility.seed}
+    deps:
+      - scripts/run_eda.py
+      - src/analysis/eda.py
+      - data/registry.yaml
+      - ${dataset.root}/${dataset.name}
+      - ${dataset.labels_root}/frame_labels_${dataset.name}.npy
+    params:
+      - dataset.name
+      - dataset.root
+      - dataset.labels_root
+      - eda.output_root
+      - eda.max_frames_per_video
+      - reproducibility.seed
+    outs:
+      - ${eda.output_root}/${dataset.name}
