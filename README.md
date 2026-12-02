@@ -58,7 +58,7 @@ The query-to-memory similarities and soft retrieval are:
 
 $$
 s_{ij} = q_i^\top m_j,\qquad
-w_{ij} = \operatorname{softmax}_{j}(s_{ij}/\tau),\qquad
+w_{ij} = \mathrm{softmax}_{j}(s_{ij}/\tau),\qquad
 r_i = \sum_{j=1}^{M} w_{ij}m_j .
 $$
 
@@ -86,9 +86,9 @@ non-gradient memory update is:
 
 $$
 u_{ij} =
-\frac{\operatorname{softmax}_{i}(s_{ij})}
-     {\max_k \operatorname{softmax}_{k}(s_{kj})},\qquad
-m_j \leftarrow \operatorname{normalize}
+\frac{\mathrm{softmax}_{i}(s_{ij})}
+     {\max_k \mathrm{softmax}_{k}(s_{kj})},\qquad
+m_j \leftarrow \mathrm{normalize}
 \left(m_j+\sum_i a_{ij}u_{ij}q_i\right).
 $$
 
@@ -96,8 +96,8 @@ For frame `t` in **one video**, let `Pₜ` be PSNR and `Dₜ` the average
 nearest-item feature distance. The benchmark score is:
 
 $$
-S_t = \lambda\bigl(1-\operatorname{minmax}_{video}(P_t)\bigr)
-      +(1-\lambda)\operatorname{minmax}_{video}(D_t).
+S_t = \lambda\bigl(1-\mathrm{minmax}_{\mathrm{video}}(P_t)\bigr)
+      +(1-\lambda)\mathrm{minmax}_{\mathrm{video}}(D_t).
 $$
 
 The default score weight is `λ=0.6` for prediction and `λ=0.7` for
