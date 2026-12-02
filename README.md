@@ -67,13 +67,16 @@ the default 512-dimensional features). With `p(i)` the highest-similarity
 memory item and `n(i)` its runner-up, the training objective is:
 
 $$
+\begin{aligned}
 \mathcal{L}
-= \underbrace{\frac{1}{BCHW}\sum_{b,c,h,w}
-  (\hat{x}_{bchw}-x_{bchw})^2}_{\text{mean reconstruction/prediction MSE}}
-+ \lambda_c\underbrace{\frac{1}{ND}\sum_i
-  \|q_i-m_{p(i)}\|_2^2}_{\text{compactness}}
-+ \lambda_s\underbrace{\frac{1}{N}\sum_i
-  [\,\|q_i-m_{p(i)}\|_2-\|q_i-m_{n(i)}\|_2+\alpha\,]_+}_{\text{separateness}} .
+&= \underbrace{\frac{1}{BCHW}\sum_{b,c,h,w}
+  (\hat{x}_{bchw}-x_{bchw})^2}_{\text{mean reconstruction/prediction MSE}} \\
+&\quad + \lambda_c\underbrace{\frac{1}{ND}\sum_i
+  \left\lVert q_i-m_{p(i)}\right\rVert_2^2}_{\text{compactness}} \\
+&\quad + \lambda_s\underbrace{\frac{1}{N}\sum_i
+  \left[\,\left\lVert q_i-m_{p(i)}\right\rVert_2
+  -\left\lVert q_i-m_{n(i)}\right\rVert_2+\alpha\,\right]_+}_{\text{separateness}} .
+\end{aligned}
 $$
 
 The memory is a saved buffer, not an optimizer parameter. For each item, its
