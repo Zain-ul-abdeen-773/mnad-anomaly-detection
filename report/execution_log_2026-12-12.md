@@ -9,10 +9,10 @@ step ran on the GPU. The test integration exercises synthetic training,
 checkpointing, and evaluation contracts; it does not produce benchmark
 results.
 
-**Not run:** real-data EDA, benchmark training, benchmark evaluation, registry
-publishing, and GitHub Actions workflows. The Ped2/Avenue frames, official label
-arrays, and trained checkpoints are not present. No benchmark metric, training
-time, or epoch-budget recommendation is claimed.
+**Not run yet:** real-data EDA, benchmark training, benchmark evaluation,
+registry publishing, and GitHub Actions workflows. The raw archive downloads are
+in progress; the original MNAD label arrays are now present locally. No benchmark
+metric or epoch-budget recommendation is claimed.
 
 ## Environment observed
 
@@ -23,8 +23,9 @@ time, or epoch-budget recommendation is claimed.
 - OpenCV imports as `cv2` 4.13.0 via the installed `opencv-python` distribution.
   The separately declared `opencv-python-headless` distribution was not
   installed; this did not prevent the tested imports or suite from passing.
-- No `dataset/ped2`, `dataset/avenue`, official label `.npy` files, or `.pt`
-  checkpoints were found.
+- At the initial environment check, no `dataset/ped2`, `dataset/avenue`, label
+  arrays, or `.pt` checkpoints were found. The downloaded labels and raw source
+  archives are local-only; the extracted frame trees are not ready yet.
 
 The full local environment capture is in the ignored
 `reports/run_logs/2026-12-12/environment.txt`. Console logs are kept locally in
@@ -34,6 +35,57 @@ paths. Important captures include:
 - `ruff.log`, `ruff-after-fixes.log`
 - `pytest-cpu.log`, `pytest-cpu-after-fixes.log`, `pytest-cpu-final.log`
 - `pytest-slow-cpu.log`, `pytest-gpu.log`, `gpu-model-smoke.log`
+
+## Original data acquisition
+
+The raw benchmark files are being fetched from their academic source pages,
+not third-party dataset mirrors:
+
+- UCSD source page and its linked `UCSD_Anomaly_Dataset.tar.gz`:
+  <http://www.svcl.ucsd.edu/projects/anomaly/dataset.html>. The source page
+  advertises a 707 MB archive and MD5 `5006421b89885f45a6f93b041145f2eb`.
+- CUHK Avenue source page and `Avenue_Dataset.zip`:
+  <https://www.cse.cuhk.edu.hk/~leojia/projects/detectabnormal/dataset.html>.
+  The archive is 813,227,845 bytes according to its HTTP headers.
+- CUHK's linked `ground_truth_demo.zip` is also being fetched for the original
+  frame masks. Its MATLAB demo says the code/algorithm is for non-commercial
+  use; this is being used locally for the academic project and will not be
+  redistributed.
+- Raw files are under the ignored `dataset/raw/`; extracted frames will remain
+  under the ignored `dataset/`. Nothing is being added to Git or DVC.
+
+The official MNAD repository provides the frame-label arrays that its own
+`Evaluate.py` loads. They were fetched at source commit
+`4e108a898605d1fef2dec42a1bbd407cd5062e25` and validated as binary arrays:
+
+| Labels | Shape | Positive frames | SHA-256 |
+|---|---:|---:|---|
+| Ped2 | 1×2,010 | 1,648 | `229b1561a7b45f6dd694bae837820e92171c97e18243ec8d9693518bc0f33c22` |
+| Avenue | 1×15,324 | 3,867 | `72df559ad321e9a06892cd41f4e6731031d9a8a51c06685f0497bc6b9d3ef5c6` |
+
+Ped2's downloaded MNAD labels exactly match the project's documented fallback
+ranges. The CUHK masks contain 15,324 frames and yield 3,712 nonempty-mask
+labels, which differ from the MNAD array in 441 frame positions (143 CUHK-only
+positive labels and 298 MNAD-only positive labels). A separate
+ignored `data/frame_labels_avenue_cuhk_mask.npy` (SHA-256
+`3eacd0a2ad842f8a3c82983c370bccc789c8cb2e101fde509d9f4e559731d815`) was
+preserved for a possible sensitivity evaluation. Main MNAD comparisons will use
+the exact labels loaded by the original MNAD evaluator; the mask-derived
+difference will be called out rather than silently substituted.
+
+## Resource profile and epoch budget
+
+One full-configuration synthetic GPU training step (prediction MNAD, batch 4,
+256×256, feature dimension 512, full precision) completed in 1.369 seconds with
+1,533.9 MiB peak allocated VRAM. It is only a hardware/step profile, not a
+benchmark training result.
+
+The original MNAD `Train.py` defaults to 60 epochs. At the observed step time,
+one Avenue prediction epoch is approximately 87 minutes before real-image
+loading overhead; 60 epochs across all eight project configurations would take
+many days. The final per-configuration budget will be chosen after extraction,
+data validation, EDA, and a complete real-data epoch timing—not from model
+complexity alone.
 
 ## Verification stages
 
