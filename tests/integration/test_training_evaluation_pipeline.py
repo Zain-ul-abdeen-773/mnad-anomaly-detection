@@ -1,6 +1,7 @@
 import json
 
 import numpy as np
+import torch
 import yaml
 
 from src.evaluate import evaluate_checkpoint
@@ -12,6 +13,7 @@ def test_synthetic_train_checkpoint_and_evaluation(
 ):
     dataset_root, labels_path = mini_dataset
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     config = {
         "dataset": "ped2",
         "variant": "pred",
@@ -39,27 +41,25 @@ def test_synthetic_train_checkpoint_and_evaluation(
 
     train(
         config_path,
-        run_name="synthetic_pred_nomem_e1_s2020",
+        run_name="synthetic_pred_mem_e1_s2020",
         dataset_root=dataset_root,
         max_iters=1,
     )
     checkpoint = (
         tmp_path
         / "checkpoints"
-        / "synthetic_pred_nomem_e1_s2020"
+        / "synthetic_pred_mem_e1_s2020"
         / "last.pt"
     )
     run_info = json.loads(
         (
             tmp_path
             / "results"
-            / "synthetic_pred_nomem_e1_s2020"
+            / "synthetic_pred_mem_e1_s2020"
             / "run_info.json"
         ).read_text(encoding="utf-8")
     )
     assert checkpoint.is_file()
-    import torch
-
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     assert "memory.items" in saved["model"]
     assert run_info["epochs_done"] == 1
@@ -75,7 +75,7 @@ def test_synthetic_train_checkpoint_and_evaluation(
     scores = np.load(
         tmp_path
         / "results"
-        / "synthetic_pred_nomem_e1_s2020"
+        / "synthetic_pred_mem_e1_s2020"
         / "scores.npz"
     )
     assert len(scores["scores"]) == metrics["scored_frames"]

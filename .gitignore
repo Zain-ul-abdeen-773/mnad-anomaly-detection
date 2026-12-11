@@ -24,6 +24,7 @@ dataset/*/*
 !dataset/.gitkeep
 data/*.npy
 reports/generated/
+reports/run_logs/
 checkpoints/*
 !checkpoints/*/
 checkpoints/*/*

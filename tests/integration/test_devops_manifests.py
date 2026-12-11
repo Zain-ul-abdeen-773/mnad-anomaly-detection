@@ -14,7 +14,10 @@ def test_workflows_do_not_launch_project_jobs_on_push():
     for path in (ROOT / ".github" / "workflows").glob("*.yml"):
         workflow = _read_yaml(path)
         triggers = workflow.get("on", workflow.get(True, {}))
-        assert "push" not in triggers
+        if "push" in triggers:
+            assert path.name == "release.yml"
+            assert triggers["push"].get("tags") == ["v*.*.*"]
+            assert "branches" not in triggers["push"]
         assert "workflow_dispatch" in triggers or "pull_request" in triggers
 
 

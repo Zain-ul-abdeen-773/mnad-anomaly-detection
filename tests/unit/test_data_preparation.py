@@ -17,7 +17,8 @@ def test_ped2_fallback_label_length_and_range_boundaries():
     assert len(labels) == sum(PED2_FALLBACK_LENGTHS) == 2010
     assert labels[0] == 0
     assert labels[60] == 1
-    assert labels[180] == 1
+    assert labels[180 + 93] == 0
+    assert labels[180 + 94] == 1
 
 
 def test_ped2_conversion_uses_numeric_video_and_frame_order(tmp_path: Path):

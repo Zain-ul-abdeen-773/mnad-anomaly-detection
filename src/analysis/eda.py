@@ -184,6 +184,15 @@ def _plot_video_brightness(video_brightness: dict[str, list[float]], output: Pat
     plt.close(figure)
 
 
+def _boxplot_with_labels(
+    axis: Any, values: list[list[float]], labels: list[str]
+) -> None:
+    axis.boxplot(values, showfliers=False)
+    positions = np.arange(1, len(labels) + 1)
+    axis.set_xticks(positions)
+    axis.set_xticklabels(labels)
+
+
 def _plot_flow(flow_rows: list[dict[str, Any]], output: Path) -> None:
     if not flow_rows:
         return
@@ -192,7 +201,7 @@ def _plot_flow(flow_rows: list[dict[str, Any]], output: Path) -> None:
     testing = [row["mean_flow_px"] for row in flow_rows if row["split"] == "testing"]
     values = [value for value in (training, testing) if value]
     labels = [label for label, value in zip(("Training", "Testing"), (training, testing)) if value]
-    axis.boxplot(values, labels=labels, showfliers=False)
+    _boxplot_with_labels(axis, values, labels)
     axis.set_xlabel("Dataset split")
     axis.set_ylabel("Optical-flow magnitude (pixels/sample interval)")
     axis.set_title("Sampled motion magnitude by split")
@@ -473,7 +482,7 @@ def _plot_luminance_boxes(frame_stats: list[dict[str, Any]], output: Path) -> No
         return
     labels = list(groups)
     figure, axis = plt.subplots(figsize=(max(10, len(labels) * 0.35), 5))
-    axis.boxplot([groups[label] for label in labels], labels=labels, showfliers=False)
+    _boxplot_with_labels(axis, [groups[label] for label in labels], labels)
     axis.set_xlabel("Video (split/name)")
     axis.set_ylabel("Sampled mean luminance (0-255 scale)")
     axis.set_title("Per-video sampled brightness spread")
@@ -499,7 +508,7 @@ def _plot_luminance_label_comparison(
     if not normal or not abnormal:
         return
     figure, axis = plt.subplots(figsize=(7, 4))
-    axis.boxplot([normal, abnormal], labels=["Normal", "Abnormal"], showfliers=False)
+    _boxplot_with_labels(axis, [normal, abnormal], ["Normal", "Abnormal"])
     axis.set_xlabel("Ground-truth frame label")
     axis.set_ylabel("Sampled mean luminance (0-255 scale)")
     axis.set_title("Test-frame brightness by label")
@@ -524,7 +533,7 @@ def _plot_flow_label_comparison(
     if not normal or not abnormal:
         return
     figure, axis = plt.subplots(figsize=(7, 4))
-    axis.boxplot([normal, abnormal], labels=["Normal", "Abnormal"], showfliers=False)
+    _boxplot_with_labels(axis, [normal, abnormal], ["Normal", "Abnormal"])
     axis.set_xlabel("Ground-truth motion-pair label")
     axis.set_ylabel("Optical-flow magnitude (pixels/sample interval)")
     axis.set_title("Sampled motion by abnormal-frame label")

@@ -1,7 +1,10 @@
 # Test strategy and coverage map
 
-No test command has been run while preparing this suite. Tests are grouped by
-purpose; synthetic fixtures use tiny generated images and do not download data.
+Tests are grouped by purpose; synthetic fixtures use tiny generated images and
+do not download data. On 2026-12-12, all 62 CPU-accessible tests passed with 82%
+source coverage, and the dedicated CUDA acceptance test passed. See
+[`../report/execution_log_2026-12-12.md`](../report/execution_log_2026-12-12.md)
+for the staged results. These checks do not substitute for benchmark validation.
 
 ## Test levels
 
@@ -10,7 +13,7 @@ purpose; synthetic fixtures use tiny generated images and do not download data.
   pipeline contracts using temporary synthetic fixtures.
 - `tests/gpu/`: optional CUDA-only acceptance checks.
 
-Run all CPU-accessible tests when execution is approved:
+Run all CPU-accessible tests:
 
 ```powershell
 pytest -m "not gpu"
@@ -39,6 +42,7 @@ pytest -m "slow and not gpu"
 | Deployment | causal first-four-frame warmup, online calibration bounds, alert output schema, score strip, crop and annotated-video dimensions |
 | Registries/DevOps | DVC manifest and params consistency, MLflow required-credential behavior, YAML parsing, workflow permission and manual-trigger policy |
 
-Real-dataset acceptance checks require the authorized Ped2/Avenue data. GPU
-acceptance checks require a CUDA machine. They must be reported as pending until
-run; synthetic tests are not substitutes for benchmark results.
+Real-dataset acceptance checks require the authorized Ped2/Avenue data and have
+not yet run. GPU acceptance checks require a CUDA machine; the CUDA acceptance
+test has passed in the current environment. Synthetic tests are not substitutes
+for benchmark results.

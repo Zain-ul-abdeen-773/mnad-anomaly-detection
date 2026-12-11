@@ -41,7 +41,7 @@ def test_memory_distance_increases_anomaly_score_and_checks_input_lengths():
     import pytest
 
     psnr = np.array([4.0, 4.0, 4.0])
-    score = video_anomaly_score(psnr, np.array([0.0, 1.0, 2.0]), lam=0.5)
+    score = video_anomaly_score(psnr, np.array([0.0, 1.0, 2.0]), lam=0.0)
     np.testing.assert_allclose(score, [0.0, 0.5, 1.0], atol=1e-8)
     with pytest.raises(ValueError, match="equal length"):
         video_anomaly_score(psnr, np.array([1.0]), lam=0.5)

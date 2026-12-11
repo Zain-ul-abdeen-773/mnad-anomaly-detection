@@ -61,7 +61,7 @@ def test_normal_only_threshold_and_online_calibrated_score():
     values = np.array([0.0, 0.1, 0.2, 0.3])
     assert threshold_from_normal(values, percentile=100) == 0.3
     calibration = ScoreCalibration(0.0, 10.0, 0.0, 2.0, score_lambda=0.5)
-    assert calibration.score(psnr=0.0, distance=2.0) == 0.5
+    assert calibration.score(psnr=10.0, distance=2.0) == 0.5
     with pytest.raises(ValueError, match="upper bound"):
         ScoreCalibration(2.0, 2.0, 0.0, 1.0).score(2.0, 0.5)
 

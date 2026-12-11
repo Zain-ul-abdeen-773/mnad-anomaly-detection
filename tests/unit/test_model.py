@@ -3,7 +3,6 @@ import torch
 import torch.nn.functional as F
 
 from src.models.mnad import MNAD
-from src.models.memory import MemoryModule
 from src.utils.seed import set_seed
 
 
@@ -41,7 +40,7 @@ def test_memory_losses_and_encoder_decoder_gradients():
     )
     loss.backward()
     assert model.encoder.block1[0].weight.grad is not None
-    assert model.decoder.head[2].weight.grad is not None
+    assert model.decoder.head[6].weight.grad is not None
     assert not model.memory.items.requires_grad
 
 

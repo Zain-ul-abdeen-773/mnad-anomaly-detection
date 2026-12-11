@@ -8,11 +8,12 @@ Detection (MNAD)** with reconstruction and future-frame prediction
 configurations, plus a training-free spatial/temporal extension called
 **MNAD-SA**. The intended benchmarks are UCSD Ped2 and CUHK Avenue.
 
-> **Experiment status:** implementation and automation are prepared. This
-> workspace has not run GPU inspection, EDA, tests, training, or evaluation.
-> Dataset files are not included. Do not treat any value labeled **paper** as
-> a measurement from this implementation. Our result fields remain **not run**
-> until written from real experiments.
+> **Experiment status (2026-12-12):** GPU capability was inspected; Ruff,
+> synthetic CPU tests, and CUDA smoke/acceptance checks pass. Benchmark EDA,
+> training, and evaluation have **not** run because dataset frames and official
+> labels are not included. Do not treat any value labeled **paper** as a
+> measurement from this implementation. Benchmark results remain **not run**
+> until produced from real experiments.
 
 ## What this repository provides
 
@@ -254,17 +255,19 @@ the actual target hardware and data are available.
 
 ## Testing
 
-No tests have been executed in this workspace. The test matrix and test levels
-are described in [`tests/README.md`](tests/README.md).
-
 ```powershell
-pytest -m "not gpu and not slow"
-pytest -m "slow and not gpu"
+python -m pytest -m "not gpu" --cov=src --cov-report=term-missing
+python -m pytest tests/gpu -m gpu
 ```
 
-Synthetic tests verify data contracts without claiming benchmark performance.
-Real-dataset and CUDA acceptance checks remain outstanding. CI runs only on
-pull requests or manual dispatch; code pushes do not launch training or tests.
+Latest staged run: **62 CPU-accessible tests passed** (including the slow model
+checks), with **82% source coverage**; the dedicated CUDA acceptance test and a
+small synthetic GPU forward/backward check also passed. Synthetic tests verify
+contracts, not benchmark performance. Real-dataset EDA, training, and evaluation
+remain pending until the authorized data and official labels are staged. See
+[`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md) for
+the commands, outcomes, fixes, and limitations. CI runs only on pull requests
+or manual dispatch; code pushes do not launch training or tests.
 
 ## Data lineage and model registry
 

@@ -2,17 +2,21 @@
 
 ## Current status
 
-- Implementation and project scaffolding only; no project script, training run,
-  evaluation, benchmark, data download or test suite has been executed.
+- Synthetic CPU training/checkpoint/evaluation integration, all 62
+  CPU-accessible tests, Ruff, CUDA acceptance, and a small GPU model
+  forward/backward check have run successfully. No benchmark experiment has run.
 - Dataset frames and official label arrays are not present. Results, checkpoints,
   demo media and report measurements are therefore pending.
 - The repository is public by user request. Assignment source documents,
   datasets, credentials, checkpoints and generated result files remain excluded.
-- No NVIDIA-SMI check or GPU training-budget selection has been performed by
-  request. Epochs remain the documented two-epoch baseline until hardware and
-  timing are explicitly measured.
-- EDA tooling and DevOps automation are prepared, but dataset analysis, CI jobs,
-  model registry publishing, and training have not been run.
+- The NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9) and CUDA
+  environment were inspected. No benchmark training-time measurement was made;
+  epochs remain at the documented two-epoch baseline.
+- EDA unit tests used synthetic fixtures, but dataset analysis, CI jobs, model
+  registry publishing, benchmark training, and benchmark evaluation have not
+  been run.
+- Detailed staged execution and local console-log locations are recorded in
+  [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md).
 
 ## Paper/code choices encoded here
 
@@ -36,8 +40,8 @@
 
 1. Compare frame counts, ordering, label alignment, and Ped2 fallback labels
    against the official arrays; trust official labels if they disagree.
-2. Run the model and evaluator unit tests before any training; verify the
-   decoder shapes on the installed PyTorch version.
+2. Before benchmark training, validate real-data frame/label alignment and
+   repeat the model/evaluator checks against the staged benchmark inputs.
 3. Measure iteration/epoch timing and available GPU memory before choosing
    extended budgets.
 4. Check official-code details against the paper and record any change here.

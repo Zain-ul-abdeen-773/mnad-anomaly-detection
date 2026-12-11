@@ -1,8 +1,8 @@
 # Experiment log
 
-Chronological record of commands, outcomes, run names and commits. This setup was intentionally limited to writing implementation files; no
-project script, test, experiment, data download or training run has been
-executed.
+Chronological record of commands, outcomes, run names and commits. The initial
+setup was limited to implementation; staged synthetic and environment
+verification began on 2026-12-12. No benchmark data was downloaded or used.
 
 | Date | Command | Commit | Outcome |
 |---|---|---|---|
@@ -13,7 +13,17 @@ executed.
 | 2026-12-02 | GitHub repository visibility and DevOps/EDA/test/report implementation updates | history rewritten | Repository visibility is public. Workflow, DVC, MLflow, EDA, test and report changes are committed; no workflow was dispatched and no project code or tests were run. |
 | 2026-12-02 | `git push origin main` | history rewritten | Pushed the implementation and registry-safety updates to the public `main` branch. The original commit IDs were later replaced when removing Copilot attribution. |
 | 2026-12-02 | Recreate public GitHub repository after approved contributor cleanup | 1db53be | Replaced the repository to remove stale contributor attribution retained by closed pull-request refs. Pushed the clean main history; restored repository features and Actions policy. The old issues, pull requests, stars, watchers and history were deleted; no repository secrets or variables were configured to restore. Dependabot auto-opened five update PRs and triggered CI/security workflows; the PRs were closed and their branches deleted. Unit/integration test steps were skipped after lint failed; CodeQL completed and dependency-audit steps failed. No EDA, training, or evaluation ran. The live repository now shows one contributor. |
-| 2026-12-02 | Project execution | no-git at setup | Not run by request. No datasets are present; training, evaluation and tests remain pending. |
+| 2026-12-02 | Project execution | no-git at setup | Not run by request at that time. Dataset files were absent; benchmark training and evaluation remained pending. |
+| 2026-12-12 | Environment and data availability inspection | working tree | Global Python 3.11.9, PyTorch 2.5.1+cu121, CUDA 12.1, and RTX 4050 Laptop GPU (compute capability 8.9) confirmed. No virtual environment created. Ped2/Avenue frames, official labels, and checkpoints were absent. |
+| 2026-12-12 | `ruff check src scripts demo tests` | working tree | First run found one unused import; fixed. Rerun passed. Logs: `reports/run_logs/2026-12-12/ruff.log`, `ruff-after-fixes.log`. |
+| 2026-12-12 | Initial `pytest -m "not gpu and not slow"` | working tree | 9 failed, 49 passed, 5 deselected. Failures identified an outdated Matplotlib call, zero-sigma smoothing edge case, device-dependent integration test, stale assertions, and a release-workflow trigger expectation. Fixed the causes and reran successfully: 58 passed, 5 deselected, 81% coverage. |
+| 2026-12-12 | `pytest -m "slow and not gpu"` | working tree | 4 passed, 59 deselected in 31.97s. |
+| 2026-12-12 | `pytest -m "not gpu" --cov=src --cov-report=term-missing` | working tree | Final CPU-accessible suite: 62 passed, 1 GPU test deselected, 82% source coverage, in 52.92s. One PyTorch `GradScaler` deprecation warning remains. |
+| 2026-12-12 | `pytest tests/gpu -m gpu` | working tree | CUDA acceptance test passed in 4.35s. |
+| 2026-12-12 | Small synthetic MNAD GPU forward/backward smoke check | working tree | Passed on the RTX 4050; output shape 2×3×32×32, finite loss, normalized memory items, no memory-buffer gradient, peak allocation 77.43 MiB. This is not a benchmark or epoch timing. |
+| 2026-12-12 | Real-data EDA, benchmark training, and benchmark evaluation | not run | Blocked because no Ped2/Avenue data, official labels, or checkpoints are staged. No benchmark metrics are reported. |
 
-Add one row per command/experiment when work begins. Record failures as well as
-successes. Do not copy paper metrics into the “ours” results.
+See [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md)
+for the full stage-by-stage report and log filenames. Add one row per
+command/experiment as work continues. Record failures as well as successes. Do
+not copy paper metrics into the “ours” results.

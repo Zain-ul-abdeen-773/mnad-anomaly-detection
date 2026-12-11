@@ -11,6 +11,8 @@ def smooth_gaussian(scores: np.ndarray, sigma: float = 2.0) -> np.ndarray:
     values = np.asarray(scores, dtype=np.float64)
     if sigma < 0:
         raise ValueError("sigma must be non-negative.")
+    if sigma == 0:
+        return values.copy()
     return gaussian_filter1d(values, sigma=sigma, mode="nearest")
 
 
