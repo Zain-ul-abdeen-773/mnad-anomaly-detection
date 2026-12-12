@@ -6,6 +6,11 @@ import argparse
 import csv
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
 from src.evaluate import evaluate_checkpoint
 
 
@@ -39,6 +44,14 @@ def evaluate_epochs(
         writer = csv.DictWriter(handle, fieldnames=["epoch", "auc", "checkpoint"])
         writer.writeheader()
         writer.writerows(rows)
+    figure, axis = plt.subplots(figsize=(6, 4))
+    axis.plot([row["epoch"] for row in rows], [row["auc"] for row in rows],
+              marker="o", color="#4472C4")
+    axis.set(xlabel="Training epoch", ylabel="Ped2 frame AUC", ylim=(0, 1),
+             title=f"Checkpoint AUC by epoch: {checkpoint_dir.name}")
+    figure.tight_layout()
+    figure.savefig(output_csv.with_suffix(".png"), dpi=160)
+    plt.close(figure)
 
 
 def main() -> None:
