@@ -3,16 +3,17 @@
 ## Summary
 
 Local verification was completed in stages without creating a virtual
-environment or downloading benchmark data. Ruff passed, all 62 CPU-accessible
-tests passed, the CUDA acceptance test passed, and a small synthetic MNAD model
-step ran on the GPU. The test integration exercises synthetic training,
-checkpointing, and evaluation contracts; it does not produce benchmark
-results.
+environment. Ruff passed, all 62 CPU-accessible tests passed, the CUDA
+acceptance test passed, and a small synthetic MNAD model step ran on the GPU.
+After the benchmark frame trees became available, real-data EDA ran on Ped2 and
+Avenue, followed by all eight two-epoch Level A training/evaluation runs.
+Measured results are in `results/summary.csv`; the split ShanghaiTech archive
+remains incomplete and was not used.
 
-**Not run yet:** real-data EDA, benchmark training, benchmark evaluation,
-registry publishing, and GitHub Actions workflows. The raw archive downloads are
-in progress; the original MNAD label arrays are now present locally. No benchmark
-metric or epoch-budget recommendation is claimed.
+**Still not run:** Level B training, additional seeds, extended score/update,
+robustness and online-alert experiments, registry publishing, and GitHub
+Actions workflows. The initial environment and acquisition observations below
+are historical and are kept to document how the data became available.
 
 ## Environment observed
 
@@ -120,16 +121,34 @@ test failure.
   `tests/unit/test_scores.py`: align assertions with the score formula, actual
   decoder layer, and selected score weight.
 
-## What can run next
+## Real-data EDA and baseline runs
 
-1. Stage authorized Ped2/Avenue files in the documented directory layout and
-   provide the official label arrays. Do not publish those private files.
-2. Validate frame counts, ordering, and label alignment before interpreting
-   anything; then run the documented EDA command and inspect its tables and
-   plots.
-3. Only after data validation, run the intended baseline configs and evaluation.
-   The documented two-epoch budget remains a starting baseline, not a measured
-   recommendation; no benchmark timing has been collected.
+The available local frame trees were validated by EDA: Ped2 has 16 training
+videos/2,550 frames and 12 test videos/2,010 frames; Avenue has 16 training
+videos/15,328 frames and 21 test videos/15,324 frames. The binary label arrays
+match each numerically ordered test-frame total. EDA outputs are in
+`reports/generated/eda/<dataset>/`, and the deterministic command was
+`python -m scripts.run_eda --dataset all --seed 2020`.
+
+All eight Level A configs completed for two epochs with seed 2020 and batch size
+4. Each run saved `run_info.json`, `train_log.csv`, and best/last/epoch
+checkpoints. Each best checkpoint was evaluated on the matching official MNAD
+label array with global scoring, no smoothing, and default memory-update
+behavior. The per-run logs are `reports/run_logs/2026-12-12/train-<run>.log`
+and `eval-<run>.log`. The initial one-epoch Ped2 pilot is separate and was not
+used in the baseline table. Consolidated outputs are `results/summary.csv` and
+`results/summary_auc.png`; metric and frame-score details are saved per run.
+
+ShanghaiTech could not be included: the supplied split archive is missing parts
+`ae` and `ag`, and `dataset/shanghaitech` is absent. No other dataset source was
+used.
+
+## Next work
+
+Run longer budgets and additional seeds, Avenue mask-label sensitivity, the
+prespecified score/update and robustness ablations, and causal online-alert
+calibration after choosing which extensions are required for the submission.
+Review data licensing/registration before publishing data-derived artifacts.
 
 See [`../EXPERIMENT_LOG.md`](../EXPERIMENT_LOG.md) for the chronological
 summary and [`../README.md`](../README.md) for data layout and project commands.

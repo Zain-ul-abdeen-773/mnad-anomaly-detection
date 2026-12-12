@@ -23,6 +23,8 @@ dataset/*/*
 !dataset/.gitignore
 !dataset/.gitkeep
 data/*.npy
+data/*.zip
+data/*.tar.gz*
 reports/generated/
 reports/run_logs/
 checkpoints/*

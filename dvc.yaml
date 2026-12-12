@@ -1,7 +1,7 @@
 stages:
   eda:
     cmd: >-
-      python scripts/run_eda.py
+      python -m scripts.run_eda
       --dataset ${dataset.name}
       --dataset-root ${dataset.root}
       --data-dir ${dataset.labels_root}

@@ -255,6 +255,8 @@ def evaluate_checkpoint(
         "dataset": config["dataset"],
         "use_memory": bool(config["use_memory"]),
         "seed": int(config["seed"]),
+        "checkpoint_epoch": checkpoint.get("epoch"),
+        "configured_epochs": config.get("epochs"),
         "score_mode": score_mode,
         "smoothing": smoothing,
         "smoothing_sigma": smoothing_sigma if smoothing == "gaussian" else None,

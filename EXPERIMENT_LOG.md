@@ -1,8 +1,10 @@
 # Experiment log
 
 Chronological record of commands, outcomes, run names and commits. The initial
-setup was limited to implementation; staged synthetic and environment
-verification began on 2026-12-12. No benchmark data was downloaded or used.
+setup was limited to implementation; synthetic/environment verification began
+on 2026-12-12. Local benchmark files became available in the workspace and were
+used for EDA and the baseline experiments recorded below; this continuation did
+not fetch additional data.
 
 | Date | Command | Commit | Outcome |
 |---|---|---|---|
@@ -25,7 +27,10 @@ verification began on 2026-12-12. No benchmark data was downloaded or used.
 | 2026-12-12 | Fetch and validate original MNAD frame-label arrays | working tree | Ped2 (1×2,010) and Avenue (1×15,324) arrays from official MNAD commit `4e108a898605d1fef2dec42a1bbd407cd5062e25`; both are binary and length-valid. Ped2 exactly matches the documented fallback. |
 | 2026-12-12 | Compare Avenue mask labels with MNAD evaluator labels | working tree | CUHK mask archive has 15,324 frames and 3,712 nonempty-mask frames; MNAD's bundled array has 3,867 positive frames and differs in 355 positions. Preserved a separate ignored mask-derived array for sensitivity analysis; do not silently substitute labels. |
 | 2026-12-12 | Full-size synthetic GPU training-step profile | working tree | Prediction MNAD, batch 4, 256×256, feature dimension 512: 1.369 s/step, 1,533.9 MiB peak allocated. Not a real-data training run. |
-| 2026-12-12 | Real-data EDA, benchmark training, and benchmark evaluation | not run | Blocked because no Ped2/Avenue data, official labels, or checkpoints are staged. No benchmark metrics are reported. |
+| 2026-12-12 | Real-data EDA | working tree | Ran `python -m scripts.run_eda --dataset all --seed 2020`. Completed for Ped2 and Avenue with official labels, 12 plots per dataset, CSV tables and dataset summaries under `reports/generated/eda/`. ShanghaiTech was excluded because the split archive is incomplete (`ae` and `ag` missing). |
+| 2026-12-12 | Eight Level A benchmark trainings | `23420f7` | Trained all Ped2/Avenue × prediction/reconstruction × memory/no-memory configurations for two epochs, seed 2020, batch size 4. Logs are `reports/run_logs/2026-12-12/train-<run_name>.log`; each `results/<run_name>/run_info.json`, `train_log.csv`, and `checkpoints/<run_name>/` records the run. The earlier one-epoch Ped2 prediction pilot is retained separately and excluded from the baseline table. |
+| 2026-12-12 | Eight benchmark evaluations | `23420f7` | Evaluated each baseline's `best.pt` checkpoint on its matching official label array with the default global score, no smoothing, test-time memory update enabled for memory models, and carry-over across videos. Outputs are `results/<run_name>/metrics.json` and `scores.npz`; evaluation logs are `reports/run_logs/2026-12-12/eval-<run_name>.log`. |
+| 2026-12-12 | Consolidated baseline results | `23420f7` | Ran `python -m scripts.make_tables`; generated `results/summary.csv` and `results/summary_auc.png` from the eight measured metrics files. Report and dataset-status notes updated. Level B, extended score/update/seed ablations, and online alert experiments remain not run. |
 
 See [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md)
 for the full stage-by-stage report and log filenames. Add one row per

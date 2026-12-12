@@ -2,19 +2,24 @@
 
 ## Current status
 
-- Synthetic CPU training/checkpoint/evaluation integration, all 62
-  CPU-accessible tests, Ruff, CUDA acceptance, and a small GPU model
-  forward/backward check have run successfully. No benchmark experiment has run.
-- Dataset frames and official label arrays are not present. Results, checkpoints,
-  demo media and report measurements are therefore pending.
+- The eight two-epoch Level A baselines (Ped2/Avenue × prediction/reconstruction
+  × memory/no-memory) have trained and evaluated successfully. Metrics and
+  score arrays are in each `results/<run_name>/`; `results/summary.csv` and
+  `results/summary_auc.png` consolidate the measured baselines.
+- Real-data EDA ran for Ped2 and Avenue and verified counts/label lengths.
+  ShanghaiTech remains unavailable because the supplied archive is missing
+  parts `ae` and `ag`; no extracted tree exists.
+- The one-epoch Ped2 prediction pilot remains separate. Level B, additional
+  seeds, score/update ablations, robustness, causal alert calibration and the
+  demo remain pending.
 - The repository is public by user request. Assignment source documents,
   datasets, credentials, checkpoints and generated result files remain excluded.
-- The NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9) and CUDA
-  environment were inspected. No benchmark training-time measurement was made;
-  epochs remain at the documented two-epoch baseline.
-- EDA unit tests used synthetic fixtures, but dataset analysis, CI jobs, model
-  registry publishing, benchmark training, and benchmark evaluation have not
-  been run.
+- The NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9) ran the
+  baseline trainings and evaluations. Per-run timing is recorded in
+  `results/<run_name>/run_info.json` and `metrics.json`.
+- The separate Avenue mask-derived labels disagree with the MNAD evaluator
+  labels; the baseline uses the bundled MNAD label array consistently. A
+  mask-label sensitivity evaluation has not been run.
 - Detailed staged execution and local console-log locations are recorded in
   [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md).
 

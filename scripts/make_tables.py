@@ -19,6 +19,8 @@ FIELDS = [
     "variant",
     "use_memory",
     "seed",
+    "checkpoint_epoch",
+    "configured_epochs",
     "auc",
     "auc_psnr_only",
     "auc_dist_only",
@@ -36,6 +38,16 @@ def collect_metrics(results_dir: Path) -> list[dict[str, Any]]:
         with path.open(encoding="utf-8") as handle:
             metrics = json.load(handle)
         row = {field: metrics.get(field) for field in FIELDS if field != "run_name"}
+        run_info_path = path.parent / "run_info.json"
+        if run_info_path.is_file():
+            with run_info_path.open(encoding="utf-8") as handle:
+                run_info = json.load(handle)
+            row["checkpoint_epoch"] = row["checkpoint_epoch"] or run_info.get(
+                "epochs_done"
+            )
+            row["configured_epochs"] = row["configured_epochs"] or run_info.get(
+                "config", {}
+            ).get("epochs")
         row["run_name"] = path.parent.name
         rows.append(row)
     return rows
@@ -53,13 +65,19 @@ def write_summary(results_dir: Path) -> Path:
     measured = [row for row in rows if isinstance(row.get("auc"), (int, float))]
     if measured:
         figure, axis = plt.subplots(figsize=(max(8, len(measured) * 0.8), 5))
-        names = [row["run_name"] for row in measured]
+        names = [
+            f"{row['dataset'].title()} {row['variant'].title()} "
+            f"{'Mem' if row['use_memory'] else 'NoMem'}"
+            for row in measured
+        ]
         aucs = [100.0 * row["auc"] for row in measured]
         axis.bar(names, aucs, color="#4472C4")
         axis.set_ylabel("Frame-level ROC AUC (%)")
         axis.set_xlabel("Experiment run")
         axis.set_title("Measured experiment AUC (from results/metrics.json)")
-        axis.tick_params(axis="x", labelrotation=45)
+        axis.tick_params(axis="x", labelrotation=30, labelsize=9)
+        for label in axis.get_xticklabels():
+            label.set_horizontalalignment("right")
         axis.set_ylim(0, 100)
         figure.tight_layout()
         figure.savefig(results_dir / "summary_auc.png", dpi=160)

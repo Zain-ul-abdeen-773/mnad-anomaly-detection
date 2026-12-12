@@ -9,7 +9,7 @@ datasets:
     version: null
     dvc_pointer: dataset/ped2.dvc
     sha256_manifest: null
-    notes: Add the authorized local dataset with DVC; never commit raw frames.
+    notes: Frames and labels are staged locally and evaluated; DVC registration is still pending. Never commit raw frames.
   avenue:
     status: not_registered
     dataset_root: dataset/avenue
@@ -19,4 +19,4 @@ datasets:
     version: null
     dvc_pointer: dataset/avenue.dvc
     sha256_manifest: null
-    notes: Add the authorized local dataset with DVC; never commit raw frames.
+    notes: Frames and labels are staged locally and evaluated; DVC registration is still pending. Avenue mask-label sensitivity remains unrun. Never commit raw frames.

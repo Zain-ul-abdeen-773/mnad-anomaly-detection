@@ -8,12 +8,12 @@ Detection (MNAD)** with reconstruction and future-frame prediction
 configurations, plus a training-free spatial/temporal extension called
 **MNAD-SA**. The intended benchmarks are UCSD Ped2 and CUHK Avenue.
 
-> **Experiment status (2026-12-12):** GPU capability was inspected; Ruff,
-> synthetic CPU tests, and CUDA smoke/acceptance checks pass. Benchmark EDA,
-> training, and evaluation have **not** run because dataset frames and official
-> labels are not included. Do not treat any value labeled **paper** as a
-> measurement from this implementation. Benchmark results remain **not run**
-> until produced from real experiments.
+> **Experiment status (2026-12-12):** the eight two-epoch Ped2/Avenue Level A
+> baselines have trained and evaluated. Metrics, score arrays, logs, and a
+> consolidated table are in `results/`. The split ShanghaiTech archive is
+> incomplete and was not used. EDA and baseline results are summarized in
+> `report/eda_report.md` and `report/report.md`; paper values remain separate
+> from measurements by this implementation.
 
 ## What this repository provides
 
@@ -168,7 +168,7 @@ download benchmark files.
 Once authorized data is staged, run:
 
 ```powershell
-python scripts/run_eda.py --dataset all
+python -m scripts.run_eda --dataset all
 ```
 
 The default output is `reports/generated/eda/<dataset>/`. It contains a
@@ -194,8 +194,8 @@ figures (labels/event plots appear when labels are supplied):
 Sampling is deterministic (`--seed 2020`) and capped per video
 (`--max-frames-per-video 120`) to bound work. Every table and plot is generated
 from the supplied images/labels; there are no pre-filled EDA findings. Review
-`report/eda_report.md` for an interpretation checklist. EDA has **not** been
-run because the dataset is not present.
+`report/eda_report.md` for the measured findings. EDA ran on the staged Ped2
+and Avenue frames; its outputs are under `reports/generated/eda/`.
 
 ## Training and evaluation
 
@@ -263,8 +263,9 @@ python -m pytest tests/gpu -m gpu
 Latest staged run: **62 CPU-accessible tests passed** (including the slow model
 checks), with **82% source coverage**; the dedicated CUDA acceptance test and a
 small synthetic GPU forward/backward check also passed. Synthetic tests verify
-contracts, not benchmark performance. Real-dataset EDA, training, and evaluation
-remain pending until the authorized data and official labels are staged. See
+contracts, not benchmark performance. The real-dataset EDA and eight Level A
+training/evaluation runs have now completed; Level B and extension experiments
+remain pending. See
 [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md) for
 the commands, outcomes, fixes, and limitations. CI runs only on pull requests
 or manual dispatch; code pushes do not launch training or tests.
