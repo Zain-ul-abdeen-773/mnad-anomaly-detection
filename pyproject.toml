@@ -42,6 +42,7 @@ packages = [
   "src.viz",
   "scripts",
   "demo",
+  "serve",
 ]
 
 [tool.pytest.ini_options]

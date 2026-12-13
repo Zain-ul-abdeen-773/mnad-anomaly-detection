@@ -253,14 +253,14 @@ def job_status(job_id: str) -> dict[str, Any]:
         return {"job": job_id, **job, "queued_ahead": queued_ahead}
 
 
-@app.get("/api/jobs/{job_id}/files/{name}")
+@app.api_route("/api/jobs/{job_id}/files/{name}", methods=["GET", "HEAD"])
 def job_file(job_id: str, name: str) -> FileResponse:
     if name not in JOB_FILES:
         raise HTTPException(404, "no such file")
     return job_asset(job_id, name)
 
 
-@app.get("/api/jobs/{job_id}/files/crops/{name}")
+@app.api_route("/api/jobs/{job_id}/files/crops/{name}", methods=["GET", "HEAD"])
 def job_crop(job_id: str, name: str) -> FileResponse:
     if not CROP.match(name):
         raise HTTPException(404, "no such crop")

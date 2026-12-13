@@ -81,7 +81,9 @@ jobs:
           print(f"scored {result['frames']} frames at {result['fps_processing']:.2f} frames/s; "
                 f"H.264 video: {result['video_h264']}")
           EOF
-          curl -fsI "http://127.0.0.1:7860$(python3 -c "import json; print(json.load(open('job.json'))['result']['video_url'])")"
+          video=$(python3 -c "import json; print(json.load(open('job.json'))['result']['video_url'])")
+          curl -fs -o annotated.mp4 "http://127.0.0.1:7860$video" && ls -l annotated.mp4
+          curl -fsI "http://127.0.0.1:7860$video" | head -1
 
       - name: Container log
         if: always()

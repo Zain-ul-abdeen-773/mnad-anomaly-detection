@@ -42,4 +42,21 @@ jobs:
       - name: Install pip-audit
         run: python -m pip install pip-audit
       - name: Audit declared dependencies
-        run: pip-audit -r requirements.txt
+        # Every advisory is listed; the job fails only when a fixed release exists to upgrade to.
+        run: |
+          pip-audit -r requirements.txt -r requirements-serve.txt -f json -o audit.json || true
+          python - <<'EOF'
+          import json, sys
+          report = json.load(open("audit.json"))
+          fixable = 0
+          for dep in report.get("dependencies", []):
+              for vuln in dep.get("vulns", []):
+                  fixes = ", ".join(vuln.get("fix_versions", [])) or "none yet"
+                  print(f"{dep['name']} {dep['version']}  {vuln['id']}  fix: {fixes}")
+                  if vuln.get("fix_versions"):
+                      fixable += 1
+                      print(f"::error title=Fixable vulnerability::{dep['name']} {dep['version']} {vuln['id']}: upgrade to {fixes}")
+                  else:
+                      print(f"::warning title=Unfixed advisory::{dep['name']} {dep['version']} {vuln['id']} has no fixed release")
+          sys.exit(1 if fixable else 0)
+          EOF

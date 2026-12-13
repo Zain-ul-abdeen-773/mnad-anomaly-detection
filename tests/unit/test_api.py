@@ -125,6 +125,7 @@ def test_a_clip_is_scored_as_a_job_with_one_score_per_predicted_frame(client, tm
     assert all(0.0 <= s <= 1.0 for s in result["scores"])
     for url in (result["video_url"], result["curve_url"], result["alerts_url"]):
         assert client.get(url).status_code == 200
+        assert client.head(url).status_code == 200          # video players probe with HEAD
     for alert in result["alerts"]:
         assert client.get(alert["crop_url"]).status_code == 200
     assert not (api.JOBS / reply.json()["job"] / "frames").exists()     # decoded frames are cleaned up
