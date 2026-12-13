@@ -357,11 +357,27 @@ a margin further away, so items stay distinct and do not all merge into one. Wit
 paper; we follow the code because the published hyper-parameters were tuned with it.}
 {Equation 3; Table~\ref*{R-tab:deviations}.}
 
-\QA{Why $M=10$ items?}
-{It is the paper's setting and we kept it. We did not run the memory-size ablation (A2) because it needs new training
-runs. Our E3 result says only \memItemsUsed{} of the \memItemsTotal{} items are used on Ped2, so ten is more than the
-model needed here. A smaller memory would probably not hurt, but that is untested.}
-{Report Section 5.3 ``Ablations not run''; Figure~\ref*{R-fig:memoryspace}.}
+\QA{Why $M=10$ items? Did you try others?}
+{It is the paper's setting. We retrained with $M=5$, 20 and 50 (A2): \retrainMFive, \retrainMTwenty{} and \retrainMFifty{}
+against \retrainMTen{} for $M=10$. A five-item memory hurts (its distance is at chance, \retrainMFiveDist); twenty is best
+and uses \useMTwentyItems{} of its items, against \usePaperItems{} of ten. Every difference is smaller than the A8 seed spread
+(\seedBandWidth{} points), so the honest claim is ``$M=10$ is not obviously wrong, $M=5$ is too small''.
+\Push Across A2, A3 and A6 the PSNR-only AUC barely moves (\retrainPsnrMin--\retrainPsnrMax): the memory settings act only
+through the distance term.}
+{A2 (Table~\ref*{R-tab:a2}, Figures~\ref*{R-fig:retraining} and~\ref*{R-fig:memory-usage-ablations}).}
+
+\QA{What do the memory-loss weights and the temperature do?}
+{A3: a smaller weight than the paper's is better ($\lambda_c=\lambda_s=0.01$: \retrainLamHundredth), and $\lambda=1$ pushes
+\useLamOneBusiest\,\% of queries onto one item, past the brief's 90\,\% collapse warning. With no memory losses all items
+are used but stop being distinct (mean cosine \useLamZeroCos), and the distance alone is at its best (\retrainLamZeroDist).
+A6: a sharp read ($\tau=0.1$) costs about two points (\retrainTauTenth); $\tau=0.5$ and 1 tie.}
+{A3, A6 (Tables~\ref*{R-tab:a3} and~\ref*{R-tab:a6}).}
+
+\QA{The brief says $2\times10^{-5}$ may be too low for reconstruction at two epochs. Did you check?}
+{Yes, both models at both rates. At $2\times10^{-4}$ the no-memory model gains \reconLrNomemChange{} points and the memory
+model loses \reconLrMemChange{}, so the reconstruction memory gain flips from \reconLrGainSlow{} to \reconLrGainFast.
+$2\times10^{-4}$ is a deviation and is reported as one.}
+{Table~\ref*{R-tab:reconlr}.}
 
 \QA{Why are the read weights detached, and what is the order inside one training step?}
 {The official code detaches the read weights, so the gradient flows into the query through the concatenation but not
@@ -468,6 +484,15 @@ budget''.
 configurations, not a single-parameter intervention.}
 {A1 (Table~\ref*{R-tab:a1}), A8 (Table~\ref*{R-tab:a8}, Figure~\ref*{R-fig:seeds}).}
 
+\QA{How do you know a difference of two AUC points is not noise?}
+{We bootstrap over test videos (\bootResamples{} resamples, the same videos for both models of a pair) and report a
+95\,\% interval for each AUC and for each memory gain. Ped2 intervals are \bootPedWidthMin{} to \bootPedWidthMax{} points
+wide. Of \bootPairs{} memory/no-memory pairs, \bootSignificant{} have an interval that excludes zero, and only
+\bootSignificantPositive{} of them favours memory, so the evaluation set alone is as uncertain as the effect.
+\Push We resample videos, not frames, because neighbouring frames are strongly correlated; a frame bootstrap
+would give falsely narrow intervals.}
+{Table~\ref*{R-tab:bootstrap}, Figure~\ref*{R-fig:bootstrap}.}
+
 \QA{Why is the 20-epoch memory model worse than the 2-epoch one?}
 {The no-memory model improves almost monotonically with training; the memory model oscillates between
 \epochTwoOfTwentyMem{} and \epochFiveMem{} over its saved checkpoints. Its training loss is noisier, and the memory
@@ -478,12 +503,15 @@ optimisation unstable at this learning rate. That is a hypothesis: we have one 2
 \QA{What does the memory actually store?}
 {\label{q:memory-store}A spatial layout code. Only \memItemsUsed{} of \memItemsTotal{} items are used (\memTopShare\,\% and
 \memSecondShare\,\% of positions), in identical proportions for normal and abnormal frames; the nearest-item map splits
-the image into walkway and background. Queries sit almost exactly on their items (median distance \memMedianNormal{}
-normal, \memMedianAbnormal{} abnormal), so the distance cannot separate the classes. That explains the weak
-distance-only AUC on Ped2 prediction and the missing memory gain.
+the image into walkway and background, and the read weights are almost uniform (\mqAttnMin{} to \mqAttnMax{} against
+0.1). Over whole frames, queries sit almost exactly on their items (median distance \memMedianNormal{} normal,
+\memMedianAbnormal{} abnormal), which explains the weak distance-only AUC on Ped2 prediction.
+\Push But at the anomaly itself the signal exists: queries inside the ground-truth mask sit \mqRatio{} times further
+from their item than queries at the same positions in normal frames (AUC \mqNearestAuc; a linear probe reaches
+\mqProbeAuc). It is local and tiny, so the frame-wide mean dilutes it.
 \Push The memory did not collapse to a single item: the busiest-item share settles at \itemShareLast, under the
 0.9 warning level, and items are mutually dissimilar (mean off-diagonal cosine \memOffDiagTwo).}
-{E3 (Figures~\ref*{R-fig:memoryspace}--\ref*{R-fig:localisation}); \file{results/analysis/memory\_stats.json}.}
+{E3 (Figures~\ref*{R-fig:memoryspace}--\ref*{R-fig:memory-query}); \file{results/analysis/memory\_query\_space.json}.}
 
 \QA{Which score component carries the result?}
 {For prediction, PSNR. Ped2 prediction: PSNR alone \lambdaOneAuc, distance alone \lambdaZeroAuc, fused \lambdaDefaultAuc.
@@ -505,10 +533,20 @@ but is inconclusive at 2 epochs, where only a post-hoc setting beats global.}
 {E2 (Table~\ref*{R-tab:e2}), E1 (Tables~\ref*{R-tab:e1}--\ref*{R-tab:e1sweep}).}
 
 \QA{Is the memory model more robust to camera problems?}
-{No. Under blur the memory model loses \robustBlurMem{} points against \robustBlurNomem{} for the no-memory
-model, and \robustBrightMem{} under brightness. Under noise and JPEG it slightly gains. The hypothesis that prototypes
-add robustness is not supported.}
+{No. Over the full grid of \robustCells{} corruptions the 20-epoch memory model loses more than the no-memory
+model in \robustMemWorseCells{} cells; under blur 5 it loses \robustBlurMem{} points against \robustBlurNomem, and
+under brightness $\times1.5$ \robustBrightMem{} against \robustBrightNomem. Only strong noise favours it. Brightening is
+the one corruption that hurts every model badly; darkening, JPEG and mild noise cost a few points at most.}
 {E4 (Table~\ref*{R-tab:e4}, Figure~\ref*{R-fig:robustness}).}
+
+\QA{Did training with brightness and noise augmentation fix that?}
+{No, it made it worse. The augmented model costs \augCleanCost{} points of clean AUC and its mean change under
+corruption is \robustMeanAug{} against \robustMeanMemTwo{} for the same model trained without augmentation. At
+brightness $\times1.2$, inside its own training range, it drops to \brightMidAugAuc; at $\times1.5$ to
+\brightHighAugAuc. There its PSNR-only AUC is \brightHighAugPsnrAuc, below chance, so the abnormal frames are predicted
+better than the normal ones and the ranking inverts. We report it as measured; the cause is not isolated, and it is one
+run.}
+{E13 (Table~\ref*{R-tab:e4}, last column).}
 
 \QA{Your failure figure shows ``missed'' cyclists with a score of zero. Is the model blind to them?}
 {No. Those frames come from videos 09--11, which are entirely abnormal. Per-video min-max maps the least abnormal
@@ -540,9 +578,13 @@ Avenue fixed bounds are a fairer common scale.
 
 \QA{How is an alert raised, and how fast?}
 {An alert starts when the smoothed score stays above the threshold for a persistence window (0.3, 0.5 or 1\,s). It
-detects an event if it overlaps a ground-truth interval; otherwise it is a false alarm. Latency is the persistence delay
-plus about \msEndToEnd\,ms of processing per frame, so about half a second at the default.}
-{Section 7.2; Table~\ref*{R-tab:operating} ``Latency''.}
+detects an event if it overlaps a ground-truth interval; otherwise it is a false alarm. The alert rule itself adds the
+persistence window plus about \msEndToEnd\,ms of processing per frame. Measured from the event's first abnormal frame,
+the delay is longer: a median \latPedMedian\,s on Ped2 and \latAvenueMedian\,s on Avenue at the default, because the
+causal score crosses the strict P99.5 threshold well after onset.
+\Push Persistence is worth that delay: on Avenue, reaching 80\,\% event recall costs \persistNoneFa{} false alarms
+without it, \persistHalfFa{} at 0.5\,s and \persistOneFa{} at 1\,s.}
+{Section 7.2; Figures~\ref*{R-fig:operating-log} and~\ref*{R-fig:latency}, Table~\ref*{R-tab:persistence}.}
 
 \QA{Which threshold would you deploy?}
 {Not the current default. P99.5 at 0.5\,s raises no false alarm but catches only \opPedDefaultDetected/\opPedEvents{}
@@ -576,8 +618,12 @@ connected region becomes the box; its crop goes to the FYP's super-resolution st
 memory distance, because Figure~\ref*{R-fig:localisation} shows the distance fires on borders and the walkway edge.
 \Push Measured on Ped2 against its pixel masks: at the default the box centre is on the anomaly in \locHit\,\% of the
 \locFrames{} alert frames and IoU$\ge$0.3 in \locIou\,\%; the cropped peak frame is a hit in \locPeakHits{} of \locPeakFrames{} alerts.
-Misses happen when the anomaly is at the frame edge and the error peaks on a pedestrian. Avenue is \notrun.}
-{Section 7.3; Table~\ref*{R-tab:localisation}, Figures~\ref*{R-fig:localisation} and~\ref*{R-fig:localisation-alerts}.}
+Misses happen when the anomaly is at the frame edge and the error peaks on a pedestrian.
+\Push On Avenue the centre is still on the anomaly (\locAvHit\,\% of alert frames) but IoU$\ge$0.3 drops to
+\locAvIou\,\%: the box covers the fastest-moving part of a large, close person, while the mask covers the whole
+person. The box says where to look, not the object's extent.}
+{Section 7.3; Table~\ref*{R-tab:localisation}, Figures~\ref*{R-fig:localisation}, \ref*{R-fig:localisation-alerts}
+and~\ref*{R-fig:localisation-alerts-avenue}.}
 
 \subsection{Engineering and honesty}
 
@@ -604,10 +650,10 @@ with a visible notice.}
 {Section 7.5, Figure~\ref*{R-fig:console}; \file{demo/app.py}, \file{demo/console\_data.py}.}
 
 \QA{Which results needed no training, and what was not run?}
-{\label{q:notrun}Training-free (on existing checkpoints): A4, A5, A7, A9, E1, E2, E3, E4, E12, fp16, online price, operating curve,
-speed. Not run, each needing training or data we do not have: A2 (memory size), A3 (loss weights), A6 (temperature),
-reconstruction at $2\times10^{-4}$, ShanghaiTech (archive incomplete), Avenue localisation (masks not converted), campus footage, Jetson.}
-{Section 9; Section 5.3 ``Ablations not run''.}
+{\label{q:notrun}Training-free (on existing checkpoints): A4, A5, A7, A9, E1, E2, E3, E4, E12, fp16, the bootstrap, online
+price, operating curve, latency, localisation, speed. Retrained: A1, A2, A3, A6, A8, A10, E13 and reconstruction at
+$2\times10^{-4}$. Not run, for lack of data or hardware: ShanghaiTech (the archive lacks two parts), campus footage, Jetson.}
+{Section 9 (Limitations).}
 
 \QA{Did you use AI tools?}
 {Yes, disclosed in the report's appendix: an AI assistant helped with code review and refactoring, the analysis and

@@ -1,0 +1,165 @@
+# Every trained run: its configuration, budget, saved epochs and the checkpoint
+# that was evaluated. scripts/make_pipeline.py turns this into dvc.yaml.
+runs:
+  avenue_pred_mem_e2_s2020:
+    dataset: avenue
+    config: configs/avenue_pred_mem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  avenue_pred_nomem_e2_s2020:
+    dataset: avenue
+    config: configs/avenue_pred_nomem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  avenue_recon_mem_e2_s2020:
+    dataset: avenue
+    config: configs/avenue_recon_mem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  avenue_recon_nomem_e2_s2020:
+    dataset: avenue
+    config: configs/avenue_recon_nomem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_pred_mem_aug_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_aug.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_e20_s2020:
+    dataset: ped2
+    config: configs/ped2_pred_mem.yaml
+    epochs: 20
+    keep: 1,2,3,5,10,20
+    evaluate: epoch_20.pt
+  ped2_pred_mem_e2_s2020:
+    dataset: ped2
+    config: configs/ped2_pred_mem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_pred_mem_lam001_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_lam001.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_lam0_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_lam0.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_lam1_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_lam1.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_m20_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_m20.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_m50_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_m50.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_m5_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_m5.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_s2021:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_s2021.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_pred_mem_s2022:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_s2022.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_pred_mem_tau01_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_tau01.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_tau05_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_mem_tau05.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_nomem_e20_s2020:
+    dataset: ped2
+    config: configs/ped2_pred_nomem.yaml
+    epochs: 20
+    keep: 1,2,3,5,10,20
+    evaluate: epoch_20.pt
+  ped2_pred_nomem_e2_s2020:
+    dataset: ped2
+    config: configs/ped2_pred_nomem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_pred_nomem_s2021:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_nomem_s2021.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_pred_nomem_s2022:
+    dataset: ped2
+    config: configs/ablations/ped2_pred_nomem_s2022.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_recon_mem_e2_s2020:
+    dataset: ped2
+    config: configs/ped2_recon_mem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_recon_mem_lr2e4_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_recon_mem_lr2e4.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_recon_nomem_e2_s2020:
+    dataset: ped2
+    config: configs/ped2_recon_nomem.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: best.pt
+  ped2_recon_nomem_lr2e4_s2020:
+    dataset: ped2
+    config: configs/ablations/ped2_recon_nomem_lr2e4.yaml
+    epochs: 2
+    keep: 1,2
+    evaluate: last.pt
+  ped2_pred_mem_e60_s2020:
+    dataset: ped2
+    config: configs/ped2_pred_mem.yaml
+    epochs: 60
+    keep: 1,2,3,5,10,15,20,25,30,40,50,60
+    evaluate: epoch_60.pt
+  ped2_pred_nomem_e60_s2020:
+    dataset: ped2
+    config: configs/ped2_pred_nomem.yaml
+    epochs: 60
+    keep: 1,2,3,5,10,15,20,25,30,40,50,60
+    evaluate: epoch_60.pt

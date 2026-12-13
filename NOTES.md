@@ -70,7 +70,24 @@
 - Localisation works where it matters: at the default Ped2 operating point the box centre is on the anomaly
   in 96.0 % of the 405 alert frames (IoU >= 0.3 in 78.0 %), better than the 73.0 % average over all
   abnormal frames, because alerts fire on strong errors. Misses occur when the anomaly is at the frame
-  edge and the error peaks on a pedestrian. Avenue localisation has not been run.
+  edge and the error peaks on a pedestrian. On Avenue the centre is still on the anomaly (90.3 %), but IoU
+  >= 0.3 falls to 3.4 %: the box covers only the fastest-moving part of a close person, while the masks
+  cover whole people. The box says where to look, not the object's extent.
+- A video bootstrap shows the evaluation set alone is as uncertain as the memory effect: of 7 matched pairs
+  only 3 gains exclude zero, and they point both ways (only Ped2 seed 2020 favours memory).
+- E3 at the anomaly itself: queries inside the ground-truth mask sit 9.6x further from their item than
+  position-matched normal queries (AUC 0.77, linear probe 0.86). The signal exists but is local and is
+  diluted by the frame-wide mean distance.
+- Persistence does cut false alarms at equal recall (Avenue, 80 % event recall: 23 / 9 / 5 false alarms at
+  0 / 0.5 / 1 s). Measured from event onset, alerts arrive a median 2.4 s (Ped2) and 1.2 s (Avenue) late.
+- Retraining the memory (A2, A3, A6) moves the fused AUC by up to 4 points while PSNR alone stays within
+  93.4-94.7: the settings act only through the distance term. M=5 is too small (distance at chance);
+  M=20 and lambda=0.01 score best (95.13, 95.34), each by less than the A8 seed spread. lambda=1 nearly
+  collapses the memory (91 % of queries on one item).
+- At the brief's alternative reconstruction learning rate (2e-4) the no-memory model gains 3.5 points and the
+  memory model loses 1.9, so the reconstruction memory gain flips sign.
+- Avenue's two label sets (official vs mask-derived) differ on 441 frames and move AUC by 0.4-1.4 points,
+  the size of the memory gain. All reported Avenue numbers use the official labels.
 - All numbers in the report come from `report/latex/generated/` (written by
   `scripts/make_report_assets.py`) and are checked by `scripts/verify_report.py`.
 

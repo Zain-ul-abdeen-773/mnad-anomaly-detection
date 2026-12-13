@@ -1,8 +1,13 @@
 name: Security
 
 on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "report/**", "**/*.md"]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "23 3 * * 1"
   workflow_dispatch:
 
 permissions:

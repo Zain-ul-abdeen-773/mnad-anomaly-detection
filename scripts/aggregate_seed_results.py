@@ -31,7 +31,13 @@ def main() -> None:
             values.append(float(metrics["auc"]))
             rows.append({"memory": memory, "seed": seed,
                          "run": run, "frame_auc": metrics["auc"],
-                         "macro_auc": metrics["macro_auc"]})
+                         "macro_auc": metrics["macro_auc"],
+                         # Section 9.1 schema columns (run is kept for older readers).
+                         "dataset": "ped2", "variant": "pred", "epochs": 2,
+                         "auc": metrics["auc"],
+                         "auc_psnr_only": metrics.get("auc_psnr_only", ""),
+                         "auc_dist_only": metrics.get("auc_dist_only") or "",
+                         "run_name": run})
         rows.append({"memory": memory, "seed": "mean±std",
                      "run": "three seed summary",
                      "frame_auc": f"{np.mean(values):.6f} ± {np.std(values, ddof=1):.6f}",
@@ -39,7 +45,7 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     csv_path = args.output / "A8.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), restval="")
         writer.writeheader()
         writer.writerows(rows)
     figure, axis = plt.subplots(figsize=(6, 4))

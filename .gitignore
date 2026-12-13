@@ -43,6 +43,7 @@ demo/crops/
 demo/outputs/
 demo/*.mp4
 demo/*.gif
+!demo/fallback_*.gif
 *.onnx
 *.pt
 *.pth
@@ -70,3 +71,6 @@ report/latex/*.synctex.gz
 report/latex/main.pdf
 report/latex/build/
 report/latex/viva_guidebook.pdf
+
+# local experiment logs
+logs/

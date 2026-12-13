@@ -23,6 +23,7 @@ from src.eval.paper import PAPER_AUC
 from src.eval.scores import align_labels, minmax, video_anomaly_score
 from src.ext.online_score import ScoreCalibration
 from src.ext.persistence import smooth_ema, smooth_gaussian
+from src.utils.io import load_config
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
@@ -31,7 +32,19 @@ pytestmark = [
     pytest.mark.results,
     pytest.mark.skipif(not (RESULTS / "summary.csv").is_file(), reason="results/ not present"),
 ]
-RUN_NAME = re.compile(r"^(ped2|avenue)_(pred|recon)_(mem|nomem)(?:_e(\d+))?_s(\d{4})$")
+RUN_NAME = re.compile(r"^(ped2|avenue)_(pred|recon)_(mem|nomem)(?:_(m\d+|lam\d+|tau\d+|aug|lr2e4))?(?:_e(\d+))?_s(\d{4})$")
+# Retraining ablations (configs/ablations/): the tag in the run name and the only settings it changes.
+ABLATION_TAGS: dict[str, dict] = {
+    "m5": {"num_items": 5}, "m20": {"num_items": 20}, "m50": {"num_items": 50},
+    "lam0": {"lam_c": 0.0, "lam_s": 0.0}, "lam001": {"lam_c": 0.01, "lam_s": 0.01},
+    "lam1": {"lam_c": 1.0, "lam_s": 1.0}, "tau05": {"tau": 0.5}, "tau01": {"tau": 0.1},
+    "aug": {"augment": {"brightness": [0.7, 1.3], "max_noise_sigma": 0.05}}, "lr2e4": {"lr": 2e-4},
+}
+
+
+def ablation_tag(name: str) -> str | None:
+    match = RUN_NAME.match(name)
+    return match.group(4) if match else None
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -115,7 +128,8 @@ def test_each_run_has_its_artefacts_and_a_checkpoint(name):
 def test_run_name_matches_its_configuration(name):
     match = RUN_NAME.match(name)
     assert match, name
-    dataset, variant, memory, epochs, seed = match.groups()
+    dataset, variant, memory, tag, epochs, seed = match.groups()
+    assert tag is None or tag in ABLATION_TAGS, tag
     config = run(name).config
     assert (config["dataset"], config["variant"], config["use_memory"], config["seed"]) == \
         (dataset, variant, memory == "mem", int(seed))
@@ -141,14 +155,29 @@ def test_paper_hyperparameters_follow_the_brief_table(name):
     """Brief Section 5.1 table: reconstruction vs prediction settings."""
     config = run(name).config
     pred = config["variant"] == "pred"
-    assert (config["num_items"], config["fdim"], config["img_size"], config["batch_size"]) == (10, 512, 256, 4)
+    assert (config["fdim"], config["img_size"], config["batch_size"]) == (512, 256, 4)   # num_items: below
     assert config["t_length"] == (5 if pred else 1)
     assert config["betas"] == [0.9, 0.999] and config["margin"] == 1.0
     weight = (0.1 if pred else 0.01) if config["use_memory"] else 0.0
-    assert (config["lam_c"], config["lam_s"]) == (weight, weight)
-    assert config["lr"] == (2e-4 if pred else 2e-5)
-    assert config["gamma"] == (0.01 if pred else 0.015)
-    assert config["score_lambda"] == (0.6 if pred else 0.7)
+    expected = {"lam_c": weight, "lam_s": weight, "lr": 2e-4 if pred else 2e-5,
+                "gamma": 0.01 if pred else 0.015, "score_lambda": 0.6 if pred else 0.7,
+                "num_items": 10, "tau": 1.0}
+    expected.update(ABLATION_TAGS.get(ablation_tag(name) or "", {}))
+    assert {key: config.get(key) for key in expected} == expected
+
+
+@pytest.mark.parametrize("name", [n for n in RUNS if ablation_tag(n)])
+def test_ablation_config_differs_from_the_paper_config_only_in_its_tag(name):
+    """A retraining ablation changes exactly the settings its name announces, nothing else."""
+    tag = ablation_tag(name)
+    dataset, variant, memory = name.split("_")[:3]
+    base = load_config(ROOT / "configs" / f"{dataset}_{variant}_{memory}.yaml")
+    config = dict(run(name).config)
+    changed = {key for key in set(base) | set(config) if base.get(key) != config.get(key)}
+    expected = set(ABLATION_TAGS[tag])
+    if memory == "nomem":  # the no-memory partner of a tag keeps zero memory-loss weights
+        expected -= {"lam_c", "lam_s"}
+    assert changed == expected, changed
 
 
 # Section 8: recompute every AUC from the raw arrays -----------------------------------------
@@ -517,3 +546,68 @@ def test_localisation_default_frames_lie_inside_the_default_alerts():
         hit, iou = f["hit"] == "True", float(f["iou"])
         assert (f["iou_hit"] == "True") == (iou >= 0.3)
         assert f["has_gt"] == "True" or not hit
+
+
+# Deeper analyses (scripts/deep_analysis.py) and retraining ablations -----------------------
+ANALYSIS = RESULTS / "analysis"
+
+
+@pytest.mark.skipif(not (ANALYSIS / "bootstrap_auc.csv").is_file(), reason="bootstrap not run")
+def test_bootstrap_point_estimates_are_the_logged_aucs_inside_their_intervals():
+    for row in read_csv(ANALYSIS / "bootstrap_auc.csv"):
+        assert close(row["auc"], BY_RUN[row["run_name"]]["auc"], 1e-12)
+        assert float(row["ci_low"]) <= float(row["auc"]) <= float(row["ci_high"])
+    for row in read_csv(ANALYSIS / "bootstrap_gain.csv"):
+        gain = float(BY_RUN[row["memory_run"]]["auc"]) - float(BY_RUN[row["no_memory_run"]]["auc"])
+        assert close(row["gain"], gain, 1e-12)
+        assert float(row["ci_low"]) <= gain <= float(row["ci_high"])
+
+
+@pytest.mark.skipif(not (ANALYSIS / "persistence_claim.csv").is_file(), reason="dense sweep not run")
+def test_persistence_claim_is_the_minimum_over_the_dense_sweep():
+    dense = read_csv(ANALYSIS / "operating_dense.csv")
+    for row in read_csv(ANALYSIS / "persistence_claim.csv"):
+        for seconds, column in ((0.0, "min_false_alarms_0s"), (0.5, "min_false_alarms_0.5s"),
+                                (1.0, "min_false_alarms_1s")):
+            reach = [int(d["false_alarms"]) for d in dense if d["dataset"] == row["dataset"]
+                     and float(d["persistence_seconds"]) == seconds
+                     and float(d["event_recall"]) >= float(row["recall_at_least"]) - 1e-12]
+            assert row[column] == (str(min(reach)) if reach else "")
+
+
+@pytest.mark.skipif(not (ANALYSIS / "label_sensitivity_avenue.csv").is_file(), reason="not run")
+def test_label_sensitivity_official_column_is_the_logged_auc():
+    for row in read_csv(ANALYSIS / "label_sensitivity_avenue.csv"):
+        assert float(row["auc_official"]) == pytest.approx(100 * float(BY_RUN[row["run"]]["auc"]), abs=0.005)
+        r = run(row["run"])
+        mask = np.load(ROOT / "data" / "frame_labels_avenue_cuhk_mask.npy").reshape(-1)
+        relabelled = align_labels(mask, r.lengths, r.offset)
+        flat = np.concatenate([r.archive[f"{v}__score"] for v in r.videos])
+        assert float(row["auc_mask_labels"]) == pytest.approx(100 * roc_auc_score(relabelled, flat), abs=0.005)
+
+
+@pytest.mark.parametrize("ablation", ["A2", "A3", "A6", "recon_lr"])
+def test_retraining_ablation_rows_are_the_logged_runs(ablation):
+    path = ABLATIONS / f"{ablation}.csv"
+    if not path.is_file():
+        pytest.skip("not collected")
+    rows = read_csv(path)
+    assert rows
+    for row in rows:
+        assert close(row["auc"], BY_RUN[row["run_name"]]["auc"], 1e-12)
+        assert close(row["auc_psnr_only"], BY_RUN[row["run_name"]]["auc_psnr_only"], 1e-12)
+        assert int(row["epochs"]) == 2 and int(row["seed"]) == 2020
+
+
+@pytest.mark.skipif(not (ABLATIONS / "E4.csv").is_file(), reason="E4 not run")
+def test_e4_grid_is_complete_and_its_clean_rows_are_the_logged_runs():
+    rows = read_csv(ABLATIONS / "E4.csv")
+    grid = {(r["condition"], r["level"]) for r in rows if r["condition"] != "clean"}
+    assert grid == {("noise", "0.02"), ("noise", "0.05"), ("noise", "0.1"), ("brightness", "0.6"),
+                    ("brightness", "0.8"), ("brightness", "1.2"), ("brightness", "1.5"), ("blur", "3"),
+                    ("blur", "5"), ("blur", "9"), ("jpeg", "70"), ("jpeg", "40"), ("jpeg", "20")}
+    models = {r["run"] for r in rows}
+    for model in models:
+        assert sum(r["run"] == model for r in rows) == len(grid) + 1
+    for row in (r for r in rows if r["condition"] == "clean"):
+        assert close(row["auc"], BY_RUN[row["run"]]["auc"], 1e-12)

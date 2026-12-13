@@ -2,10 +2,16 @@
 \toprule
 Frames evaluated & $n$ & Confident (\%) & Hit (\%) & IoU$\ge$0.3 (\%) & Mean IoU \\
 \midrule
+\multicolumn{6}{l}{\textit{UCSD Ped2, 20-epoch model}} \\
 Every frame inside an alert, P99.5, 0.5 s & 405 & 97.8 & 96.0 & 78.0 & 0.51 \\
 Peak (cropped) frame of each alert, P99.5, 0.5 s & 5 & 100.0 & 100.0 & 80.0 & 0.59 \\
 Every frame inside an alert, P90, 0.5 s & 729 & 94.8 & 79.8 & 66.8 & 0.42 \\
-\midrule
 All ground-truth abnormal frames (reference) & 1620 & 89.0 & 73.0 & 63.2 & 0.38 \\
+\midrule
+\multicolumn{6}{l}{\textit{CUHK Avenue, 2-epoch model}} \\
+Every frame inside an alert, P99.5, 0.5 s & 320 & 98.1 & 90.3 & 3.4 & 0.10 \\
+Peak (cropped) frame of each alert, P99.5, 0.5 s & 4 & 100.0 & 75.0 & 25.0 & 0.18 \\
+Every frame inside an alert, P90, 0.5 s & 7{,}327 & 91.1 & 37.0 & 3.7 & 0.05 \\
+All ground-truth abnormal frames (reference) & 3{,}867 & 92.0 & 73.6 & 7.8 & 0.10 \\
 \bottomrule
 \end{tabular}

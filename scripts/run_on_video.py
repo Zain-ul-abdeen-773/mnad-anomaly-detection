@@ -8,7 +8,7 @@ import time
 import uuid
 from collections import deque
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 import cv2
 import matplotlib
@@ -30,8 +30,11 @@ from src.viz.overlays import draw_box
 from src.viz.style import INK_2, MEMORY, NO_MEMORY, apply_style
 
 
-def _source_info(source: str | Path) -> tuple[float, tuple[int, int], int | None]:
-    """Return source FPS, frame shape, and frame count when available."""
+def _source_info(source: str | Path, frame_fps: float = 15.0) -> tuple[float, tuple[int, int], int | None]:
+    """Return source FPS, frame shape, and frame count when available.
+
+    A folder of frames has no frame rate of its own: it is taken as ``frame_fps`` (Ped2: 15).
+    """
     path = Path(source)
     if path.is_dir():
         frames = list_frames(path)
@@ -40,7 +43,7 @@ def _source_info(source: str | Path) -> tuple[float, tuple[int, int], int | None
         first = cv2.imread(str(frames[0]), cv2.IMREAD_COLOR)
         if first is None:
             raise OSError(f"Could not read frame {frames[0]}")
-        return 15.0, first.shape[:2], len(frames)
+        return frame_fps, first.shape[:2], len(frames)
     capture = cv2.VideoCapture(str(path))
     if not capture.isOpened():
         raise OSError(f"Could not open video {path}")
@@ -242,13 +245,19 @@ def process_video(
     persistence_seconds: float = 0.5,
     local_mode: bool = False,
     output_dir: str | Path = "demo/outputs",
+    frame_fps: float = 15.0,
+    progress: Callable[[str, int, int | None], None] | None = None,
 ) -> dict[str, Any]:
-    """Score and annotate a video in two bounded-memory passes."""
+    """Score and annotate a video in two bounded-memory passes.
+
+    ``frame_fps`` is the frame rate of a folder of frames (a video file carries its own).
+    ``progress(stage, done, total)`` is called once per frame of each pass, if given.
+    """
     if persistence_seconds <= 0:
         raise ValueError("persistence_seconds must be positive.")
     if not 0.0 <= threshold_percentile <= 100.0:
         raise ValueError("threshold_percentile must be in [0,100].")
-    fps, (height, width), _ = _source_info(source)
+    fps, (height, width), total = _source_info(source, frame_fps)
     calibration, payload = _load_calibration(calibration_path)
     threshold = _calibrated_threshold(payload, threshold_percentile, local_mode)
     local_values = payload.get("local_calibration") if local_mode else None
@@ -286,6 +295,8 @@ def process_video(
 
     for frame_index, frame in enumerate(_iter_frames(source)):
         frame_count += 1
+        if progress is not None:
+            progress("scoring", frame_count, total)
         current = _to_tensor(frame, int(config["img_size"]), device)
         if model.variant == "pred":
             if len(history) < window_length:
@@ -426,6 +437,8 @@ def process_video(
             )
             writer.write(np.vstack((frame, panel)))
             rendered += 1
+            if progress is not None:
+                progress("rendering", rendered, frame_count)
         if rendered != frame_count:
             raise OSError(
                 f"Second pass decoded {rendered} frames; first pass decoded {frame_count}."
@@ -450,6 +463,11 @@ def process_video(
         "fps": frame_count / elapsed if elapsed > 0 else None,
         "alert_count": len(alerts),
         "threshold": threshold,
+        "scores": [float(s) for s in scores],          # causal EMA score of frame frame_offset + i
+        "frame_offset": frame_offset,
+        "frames": frame_count,
+        "source_fps": fps,
+        "persistence_frames": required_run,
     }
 
 

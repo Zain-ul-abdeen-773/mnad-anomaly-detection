@@ -1,9 +1,780 @@
-schema_version: 1
-registry:
-  provider: mlflow
-  tracking_uri_env: MLFLOW_TRACKING_URI
-  experiment_name: mnad-anomaly-detection
-  registered_model_name_template: mnad-{dataset}-{variant}-{memory_mode}
-  aliases:
-    candidate: Latest explicitly published model version; not a production approval.
-models: []
+# Written by scripts/register_models.py. Do not edit by hand.
+schema_version: 2
+store:
+  artefacts: GitHub Releases of Zain-ul-abdeen-773/mnad-anomaly-detection (tag model-<name>-v<version>)
+  lineage: dvc.lock pins the data, checkpoint and metrics of every stage
+stages:
+  production: served by the API and the streaming demo
+  candidate: trained and evaluated, waiting for a decision
+  archived: an experiment of the report, kept for the record
+models:
+- name: mnad-avenue-pred-mem
+  version: 2.0.0
+  stage: production
+  run: avenue_pred_mem_e2_s2020
+  dataset: avenue
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/avenue_pred_mem.yaml
+      bytes: 282
+      sha256: a79b08ddba5d0207a755e781b2fb32d6e5dcb1448e727625966ec31a35661331
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0a23626cf8c2e4221da385121b6e4bedca965c5511201acf388fb5a2a9b931a0
+  checkpoint:
+    path: checkpoints/avenue_pred_mem_e2_s2020/best.pt
+    bytes: 62679330
+    sha256: f5ba74a8e73c556ae34176df1fb3e3ef8a36ec75989ef4e41556e28f0f692447
+  metrics:
+    auc: 0.8546554680577547
+    auc_psnr_only: 0.8355159351797301
+    auc_dist_only: 0.7969604444954683
+    macro_auc: 0.796419928997444
+    scored_frames: 15240
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+  calibration:
+    path: results/calibration_avenue_e2.json
+    bytes: 1103
+    sha256: 5a23fe5e5467c9b1717d9727c278f5ca4e92083e130970e43eebf8b21104bb51
+  release:
+    tag: model-mnad-avenue-pred-mem-v2.0.0
+    url: https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/releases/tag/model-mnad-avenue-pred-mem-v2.0.0
+    model_url: https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/releases/download/model-mnad-avenue-pred-mem-v2.0.0/model.pt
+- name: mnad-avenue-pred-nomem
+  version: 2.0.0
+  stage: archived
+  run: avenue_pred_nomem_e2_s2020
+  dataset: avenue
+  variant: pred
+  memory: false
+  training:
+    config:
+      path: configs/avenue_pred_nomem.yaml
+      bytes: 283
+      sha256: fb0f32689feb6123fa7ed0bd7a97988e06061c2d3ab4079014a50f5866b3f21d
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0a23626cf8c2e4221da385121b6e4bedca965c5511201acf388fb5a2a9b931a0
+  checkpoint:
+    path: checkpoints/avenue_pred_nomem_e2_s2020/best.pt
+    bytes: 53221415
+    sha256: d972365a7ffc0692b2e9b5946f2ff472b195a2faa873274fcddceca244f6265d
+  metrics:
+    auc: 0.840158814386493
+    auc_psnr_only: 0.840158814386493
+    auc_dist_only: null
+    macro_auc: 0.8063859370486204
+    scored_frames: 15240
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-avenue-recon-mem
+  version: 2.0.0
+  stage: archived
+  run: avenue_recon_mem_e2_s2020
+  dataset: avenue
+  variant: recon
+  memory: true
+  training:
+    config:
+      path: configs/avenue_recon_mem.yaml
+      bytes: 286
+      sha256: 0ae583bac927e34d819318d4604a0576131d737f01e0094a2abc17475c3c2961
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0a23626cf8c2e4221da385121b6e4bedca965c5511201acf388fb5a2a9b931a0
+  checkpoint:
+    path: checkpoints/avenue_recon_mem_e2_s2020/best.pt
+    bytes: 59562018
+    sha256: f53137b64d3011b9a19007df07517209516d93a9f18a92faa5b5c73fce384758
+  metrics:
+    auc: 0.8185668954010904
+    auc_psnr_only: 0.8062783140359612
+    auc_dist_only: 0.8111678032288527
+    macro_auc: 0.7948090751620427
+    scored_frames: 15324
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-avenue-recon-nomem
+  version: 2.0.0
+  stage: archived
+  run: avenue_recon_nomem_e2_s2020
+  dataset: avenue
+  variant: recon
+  memory: false
+  training:
+    config:
+      path: configs/avenue_recon_nomem.yaml
+      bytes: 285
+      sha256: 8710a1565b020510f81906b0aefe149561e9a789363e8bb7d55c08cd311d1b8d
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0a23626cf8c2e4221da385121b6e4bedca965c5511201acf388fb5a2a9b931a0
+  checkpoint:
+    path: checkpoints/avenue_recon_nomem_e2_s2020/best.pt
+    bytes: 50104103
+    sha256: 25d221fdc4d313171b905fbdb85656ac54b8467318b03da0c70477a1104cf8a5
+  metrics:
+    auc: 0.8002506713863978
+    auc_psnr_only: 0.8002506713863978
+    auc_dist_only: null
+    macro_auc: 0.7833345356162837
+    scored_frames: 15324
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-aug
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_aug_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_aug.yaml
+      bytes: 430
+      sha256: c7a91f6425d897382869c6e0ad63685fbde77620dfad26bb4a919a6e91f1ac74
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_aug_s2020/last.pt
+    bytes: 187939833
+    sha256: 74b4d40aed9d391c005437868287335bf18aa87e81157571171ba6423626219f
+  metrics:
+    auc: 0.9068514908670854
+    auc_psnr_only: 0.92208595047289
+    auc_dist_only: 0.6447169879431087
+    macro_auc: 0.9271711363632436
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem
+  version: 20.0.0
+  stage: production
+  run: ped2_pred_mem_e20_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ped2_pred_mem.yaml
+      bytes: 280
+      sha256: 32d0372a7c94a94b21796636d3575968d844940d8927315847407a0c89de74d4
+    epochs: 20
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_e20_s2020/epoch_20.pt
+    bytes: 62686210
+    sha256: 1ad810b9c736cf7db440a03724f00a08b473c0f8b3aed900b29967e0a3247a36
+  metrics:
+    auc: 0.9075662407046423
+    auc_psnr_only: 0.9305113349216663
+    auc_dist_only: 0.4778192910259187
+    macro_auc: 0.9631582254524029
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+  calibration:
+    path: results/calibration_ped2_e20.json
+    bytes: 1103
+    sha256: dc3289f386cc780e8f8be780c895b2bc2d66bd16dbfc7671c80f2bce99e81ba6
+  onnx:
+    path: results/onnx/ped2_pred_mem_e20.onnx
+    bytes: 62627853
+    sha256: 9e13df48aa295781a883aa95c558c23a8bd0f9ea17efbe96441c85ee9a4a1d90
+  release:
+    tag: model-mnad-ped2-pred-mem-v20.0.0
+    url: https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/releases/tag/model-mnad-ped2-pred-mem-v20.0.0
+    model_url: https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/releases/download/model-mnad-ped2-pred-mem-v20.0.0/model.pt
+- name: mnad-ped2-pred-mem
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_e2_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ped2_pred_mem.yaml
+      bytes: 280
+      sha256: 32d0372a7c94a94b21796636d3575968d844940d8927315847407a0c89de74d4
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_e2_s2020/best.pt
+    bytes: 62679330
+    sha256: 446cec4ee26ae463b9bf4efd8bac7e8ee8cf8e4ece3d19d41df6abcc91a056ab
+  metrics:
+    auc: 0.9375893437296947
+    auc_psnr_only: 0.9442919283806223
+    auc_dist_only: 0.6522344957042813
+    macro_auc: 0.9756182451540064
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-lam001
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_lam001_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_lam001.yaml
+      bytes: 343
+      sha256: 1a38a7ac84f9d5d469b0861adfd395d7120340ffd7d8a9ae58bc1f637b7e7c70
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_lam001_s2020/last.pt
+    bytes: 187939705
+    sha256: e58c16912a2f9ae2c8d8d5011ae1d2a962b22e50ce11bffd110c55efe4cdfa24
+  metrics:
+    auc: 0.9534149158905495
+    auc_psnr_only: 0.9434941520467837
+    auc_dist_only: 0.7542848891776768
+    macro_auc: 0.9766073457340347
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-lam0
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_lam0_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_lam0.yaml
+      bytes: 340
+      sha256: c19a11eac9fb532dc4cc706a5519698f9cebe9c9cb73bb5676c82179933b5f10
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_lam0_s2020/last.pt
+    bytes: 187939705
+    sha256: 78fa064712b5fb0785a6a2a342173c1724d46c5725846442f1b2445ff32b0b0a
+  metrics:
+    auc: 0.940044040141506
+    auc_psnr_only: 0.9372816042163021
+    auc_dist_only: 0.8815771424445888
+    macro_auc: 0.9369490712764958
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-lam1
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_lam1_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_lam1.yaml
+      bytes: 340
+      sha256: 1fca52e663c4a5ee3bec831f346d3fbf9590d8fa7337d86d39425eecedfa563d
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_lam1_s2020/last.pt
+    bytes: 187939705
+    sha256: 2f28d2c20497168d4ca12d7f559e552d48423aa87a0a262ef214d7e7d0ee0a34
+  metrics:
+    auc: 0.9331943541982528
+    auc_psnr_only: 0.9336907082521118
+    auc_dist_only: 0.7600389863547758
+    macro_auc: 0.951576349831297
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-m20
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_m20_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_m20.yaml
+      bytes: 362
+      sha256: 30e2e91eea8acb616589833625483adeea9732c8d18113e8efac6a8998500e38
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_m20_s2020/last.pt
+    bytes: 187960185
+    sha256: e20b1ace16fcddab08b5be142eb20aac6609cc083f4d2187a6731b45f694ac1e
+  metrics:
+    auc: 0.9513320337881742
+    auc_psnr_only: 0.9434309797126561
+    auc_dist_only: 0.715356291964479
+    macro_auc: 0.9735585364451415
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-m50
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_m50_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_m50.yaml
+      bytes: 362
+      sha256: abefe63d88ce0fb29bac959ee36eb03ab80c2ca5426af1b3b09315e6f0b59402
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_m50_s2020/last.pt
+    bytes: 188021625
+    sha256: d86385431921859bc6d1f0814ff5bc4fd3c00719d9b966cd370744961efc0302
+  metrics:
+    auc: 0.9345426323009168
+    auc_psnr_only: 0.946851310374702
+    auc_dist_only: 0.6236318677351815
+    macro_auc: 0.9670499792941086
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-m5
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_m5_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_m5.yaml
+      bytes: 360
+      sha256: 2e281b244764a96923c8501adc2712f711c8476d6dcf48885d5c5e72fc5270f3
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_m5_s2020/last.pt
+    bytes: 187929465
+    sha256: bb8498e53b3e858cf015f63c583102f8bd1478d6209ba87eacf4ddca01ab3b60
+  metrics:
+    auc: 0.9121579669337955
+    auc_psnr_only: 0.9447612085769981
+    auc_dist_only: 0.5201943902967294
+    macro_auc: 0.9171528337509349
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem
+  version: 2.1.0
+  stage: archived
+  run: ped2_pred_mem_s2021
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_s2021.yaml
+      bytes: 280
+      sha256: 76c01dbb9a77823591c35fe6d48118ddefa1390c815ea7a4b2d37cf16e5c8179
+    epochs: 2
+    seed: 2021
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_s2021/best.pt
+    bytes: 62679330
+    sha256: 5e765559e69b335a25469a4b6090c6cf7f32b5976f89b141b58edf7bd4f6fb88
+  metrics:
+    auc: 0.891256948956754
+    auc_psnr_only: 0.9350489134358531
+    auc_dist_only: 0.46030521262002744
+    macro_auc: 0.8968008931445052
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem
+  version: 2.2.0
+  stage: archived
+  run: ped2_pred_mem_s2022
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_s2022.yaml
+      bytes: 280
+      sha256: cf227e7249e5de776607d30d083e3390007f02e2411f45cd0681a260badee2e4
+    epochs: 2
+    seed: 2022
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_s2022/best.pt
+    bytes: 62679330
+    sha256: edf2fdd6ad6a281d0ed14a78e047151ceb777dc5568644bcd2d636f8f745a321
+  metrics:
+    auc: 0.9291242509566096
+    auc_psnr_only: 0.9271361273554255
+    auc_dist_only: 0.6529050249079489
+    macro_auc: 0.9578498823672822
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-tau01
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_tau01_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_tau01.yaml
+      bytes: 327
+      sha256: 504423b9ae27501b6158fc00cf99567e1b7315edcbd8dd6ef4ccedd4306affeb
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_tau01_s2020/last.pt
+    bytes: 187939705
+    sha256: 572c9e4553026b4815f3b4aaf4d0fecfea7874893d0b1f3a81ddd2c3a4df4d87
+  metrics:
+    auc: 0.9187296946068877
+    auc_psnr_only: 0.9384981228792144
+    auc_dist_only: 0.6237879936466681
+    macro_auc: 0.8993129384345694
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem-tau05
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_mem_tau05_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_pred_mem_tau05.yaml
+      bytes: 327
+      sha256: 852534e2c3c959d60603ec9d49f4ddfd19d2393b55e3ace8755d25fa85fa8e3f
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_tau05_s2020/last.pt
+    bytes: 187939705
+    sha256: 50f592196e9c6bac40461ff1c591f3ae1336cf5f54093c0dcea434f2cca9e926
+  metrics:
+    auc: 0.938906938127211
+    auc_psnr_only: 0.9421368493249584
+    auc_dist_only: 0.6792397660818714
+    macro_auc: 0.9868894963552839
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-nomem
+  version: 20.0.0
+  stage: archived
+  run: ped2_pred_nomem_e20_s2020
+  dataset: ped2
+  variant: pred
+  memory: false
+  training:
+    config:
+      path: configs/ped2_pred_nomem.yaml
+      bytes: 281
+      sha256: 4bee00265b62e5712394d4866283767b7050cb8b2d78404eb14b3e9ddf5c895d
+    epochs: 20
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_nomem_e20_s2020/epoch_20.pt
+    bytes: 53228163
+    sha256: 9fe2881a1814e1a9e4d8e36cf3042ccce32bb4205aeec17580f6ca068bbc4a2a
+  metrics:
+    auc: 0.9484378384232186
+    auc_psnr_only: 0.9484378384232186
+    auc_dist_only: null
+    macro_auc: 0.9796206293978347
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-nomem
+  version: 2.0.0
+  stage: archived
+  run: ped2_pred_nomem_e2_s2020
+  dataset: ped2
+  variant: pred
+  memory: false
+  training:
+    config:
+      path: configs/ped2_pred_nomem.yaml
+      bytes: 281
+      sha256: 4bee00265b62e5712394d4866283767b7050cb8b2d78404eb14b3e9ddf5c895d
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_nomem_e2_s2020/best.pt
+    bytes: 53221415
+    sha256: d97fc7e4c2e9301c9e7d4ea6bb46785124d9554b101c099913c6b6d0c18a5c90
+  metrics:
+    auc: 0.9016036748249223
+    auc_psnr_only: 0.9016036748249223
+    auc_dist_only: null
+    macro_auc: 0.9286576368355413
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-nomem
+  version: 2.1.0
+  stage: archived
+  run: ped2_pred_nomem_s2021
+  dataset: ped2
+  variant: pred
+  memory: false
+  training:
+    config:
+      path: configs/ablations/ped2_pred_nomem_s2021.yaml
+      bytes: 281
+      sha256: 72ccd1bcb96f794ee55b3531603bccaf4a362529c726598fbc2c5d6fe958f69f
+    epochs: 2
+    seed: 2021
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_nomem_s2021/best.pt
+    bytes: 53221415
+    sha256: 9369456e6b50f10786302d72fe83c8dd3f9592954a199ca6814cd7998579514b
+  metrics:
+    auc: 0.9476472817847087
+    auc_psnr_only: 0.9476472817847087
+    auc_dist_only: null
+    macro_auc: 0.9696326466894629
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-nomem
+  version: 2.2.0
+  stage: archived
+  run: ped2_pred_nomem_s2022
+  dataset: ped2
+  variant: pred
+  memory: false
+  training:
+    config:
+      path: configs/ablations/ped2_pred_nomem_s2022.yaml
+      bytes: 281
+      sha256: d94e02fdc8e89366afcbbac53bdf606529677ba9d863a2293ccc6e3d2e6a797a
+    epochs: 2
+    seed: 2022
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_nomem_s2022/best.pt
+    bytes: 53221415
+    sha256: 6a6bf57bd751a5e29155d7237ab8c1b8dba97dcb9f82682876b297951999d4ff
+  metrics:
+    auc: 0.9403265107212475
+    auc_psnr_only: 0.9403265107212475
+    auc_dist_only: null
+    macro_auc: 0.9701276726102315
+    scored_frames: 1962
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-recon-mem
+  version: 2.0.0
+  stage: archived
+  run: ped2_recon_mem_e2_s2020
+  dataset: ped2
+  variant: recon
+  memory: true
+  training:
+    config:
+      path: configs/ped2_recon_mem.yaml
+      bytes: 284
+      sha256: b18ff32e74128adf852504e5404796683406eb99fa01dbdcda63468f4d5c00d0
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_recon_mem_e2_s2020/best.pt
+    bytes: 59562018
+    sha256: e5707f3346325badb1e3affc099fdb734b2289c7035904ad65823e1305c42358
+  metrics:
+    auc: 0.8562965992597757
+    auc_psnr_only: 0.8315285898192352
+    auc_dist_only: 0.8293553545566701
+    macro_auc: 0.8700869630969909
+    scored_frames: 2010
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-recon-mem-lr2e4
+  version: 2.0.0
+  stage: archived
+  run: ped2_recon_mem_lr2e4_s2020
+  dataset: ped2
+  variant: recon
+  memory: true
+  training:
+    config:
+      path: configs/ablations/ped2_recon_mem_lr2e4.yaml
+      bytes: 358
+      sha256: 61126687678c401ad8a8f183007d42477b85feb1470d6de5f32a305e514c90c3
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_recon_mem_lr2e4_s2020/last.pt
+    bytes: 178587769
+    sha256: 5cc10650838bd0e7a5a0ae82a20eb5ce3c2f1f8f8db7dd6596d9ac0591676510
+  metrics:
+    auc: 0.8375211205278121
+    auc_psnr_only: 0.8293721168803304
+    auc_dist_only: 0.7117039572493697
+    macro_auc: 0.8691014622271711
+    scored_frames: 2010
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-recon-nomem
+  version: 2.0.0
+  stage: archived
+  run: ped2_recon_nomem_e2_s2020
+  dataset: ped2
+  variant: recon
+  memory: false
+  training:
+    config:
+      path: configs/ped2_recon_nomem.yaml
+      bytes: 283
+      sha256: ee159af5c01d18a02268d10281b718b769a0df14d18359e147b4dd122c01cc23
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_recon_nomem_e2_s2020/best.pt
+    bytes: 50104103
+    sha256: aff2a19e600d396ed405706fa97d4ec9c88405d87de6886c9a94d7ce18a50e9c
+  metrics:
+    auc: 0.8297383736523092
+    auc_psnr_only: 0.8297383736523092
+    auc_dist_only: null
+    macro_auc: 0.8213889420198279
+    scored_frames: 2010
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-recon-nomem-lr2e4
+  version: 2.0.0
+  stage: archived
+  run: ped2_recon_nomem_lr2e4_s2020
+  dataset: ped2
+  variant: recon
+  memory: false
+  training:
+    config:
+      path: configs/ablations/ped2_recon_nomem_lr2e4.yaml
+      bytes: 338
+      sha256: be1738ed1779dd867bee8a6482898c4bf9dd4caf47fe888f2dba081cb1021614
+    epochs: 2
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_recon_nomem_lr2e4_s2020/last.pt
+    bytes: 150255486
+    sha256: 634334c52f2986aaa7c8d6b71039f0b969cb3bfdaca8af52366e062ae5e80928
+  metrics:
+    auc: 0.8648118596792361
+    auc_psnr_only: 0.8648118596792361
+    auc_dist_only: null
+    macro_auc: 0.8780159299229924
+    scored_frames: 2010
+  registered:
+    commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'

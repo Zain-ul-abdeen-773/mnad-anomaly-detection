@@ -1,0 +1,10 @@
+# Send only what the image copies: the API needs src/, two files of scripts/, serve/ and the registry.
+*
+!Dockerfile
+!requirements-serve.txt
+!src/
+!scripts/__init__.py
+!scripts/run_on_video.py
+!serve/
+!models/registry.yaml
+**/__pycache__

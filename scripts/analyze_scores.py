@@ -88,6 +88,8 @@ def score_ablations(results_root: Path = Path("results")) -> None:
                         "seed": 2020,
                         "epochs": 2,
                         "auc": metrics["auc"],
+                        "auc_psnr_only": metrics.get("auc_psnr_only", ""),
+                        "auc_dist_only": metrics.get("auc_dist_only") or "",
                         "macro_auc": metrics["macro_auc"],
                         "run_name": run,
                     }

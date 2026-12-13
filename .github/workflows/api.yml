@@ -1,0 +1,130 @@
+name: API image
+
+# Builds the scoring API image, runs it and scores a clip through HTTP, then (on main) pushes it
+# to GitHub Container Registry and deploys it to a Hugging Face Docker Space.
+#
+# Deployment needs, under Settings > Secrets and variables > Actions:
+#   variable HF_SPACE  the Space, e.g. your-hf-name/mnad-api (create it once as a Docker Space)
+#   secret   HF_TOKEN  a Hugging Face access token with write permission
+# Without them the image is still built, tested and pushed; only the deploy step is skipped.
+
+on:
+  push:
+    branches: [main]
+    paths: ["serve/**", "src/**", "scripts/run_on_video.py", "models/registry.yaml", "Dockerfile",
+            ".dockerignore", "requirements-serve.txt", "deploy/huggingface/**", ".github/workflows/api.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["serve/**", "src/**", "scripts/run_on_video.py", "models/registry.yaml", "Dockerfile",
+            "requirements-serve.txt", ".github/workflows/api.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/mnad-api
+
+jobs:
+  image:
+    name: Build and test the image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker build -t mnad-api:test .
+
+      - name: Start the container
+        run: |
+          docker run -d --name api -p 7860:7860 mnad-api:test
+          for i in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:7860/health > health.json; then break; fi
+            sleep 2
+          done
+          cat health.json
+          python3 -c "import json,sys; h=json.load(open('health.json')); sys.exit(h['status']!='ok')"
+
+      - name: Score a clip through the API
+        run: |
+          # A clip of a grey corridor with a dark square crossing it, made inside the image.
+          docker exec api python -c "
+          import cv2, numpy as np
+          w = cv2.VideoWriter('/tmp/clip.avi', cv2.VideoWriter_fourcc(*'MJPG'), 15, (240, 160))
+          for i in range(24):
+              f = np.full((160, 240, 3), 120, np.uint8); x = 10 + 8 * i
+              cv2.rectangle(f, (x, 60), (x + 20, 100), (40, 40, 40), -1); w.write(f)
+          w.release()"
+          docker cp api:/tmp/clip.avi clip.avi
+          job=$(curl -fs -F file=@clip.avi -F model=mnad-ped2-pred-mem http://127.0.0.1:7860/api/score \
+                | python3 -c "import json,sys; print(json.load(sys.stdin)['job'])")
+          for i in $(seq 1 120); do
+            curl -fs "http://127.0.0.1:7860/api/jobs/$job" > job.json
+            status=$(python3 -c "import json; print(json.load(open('job.json'))['status'])")
+            [ "$status" = done ] || [ "$status" = error ] && break
+            sleep 2
+          done
+          python3 - <<'EOF'
+          import json, sys
+          job = json.load(open("job.json"))
+          assert job["status"] == "done", job
+          result = job["result"]
+          assert len(result["scores"]) == result["frames"] - result["frame_offset"] == 20, result
+          assert all(0.0 <= s <= 1.0 for s in result["scores"])
+          print(f"scored {result['frames']} frames at {result['fps_processing']:.2f} frames/s; "
+                f"H.264 video: {result['video_h264']}")
+          EOF
+          curl -fsI "http://127.0.0.1:7860$(python3 -c "import json; print(json.load(open('job.json'))['result']['video_url'])")"
+
+      - name: Container log
+        if: always()
+        run: docker logs api 2>&1 | tail -50
+
+      - name: Push to GitHub Container Registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag mnad-api:test "$IMAGE:${{ github.sha }}"
+          docker tag mnad-api:test "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+
+  huggingface:
+    name: Deploy to the Hugging Face Space
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: huggingface
+      url: https://huggingface.co/spaces/${{ vars.HF_SPACE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the Space
+        run: |
+          mkdir -p space/scripts space/models
+          cp Dockerfile .dockerignore requirements-serve.txt space/
+          cp -r src serve space/
+          cp scripts/__init__.py scripts/run_on_video.py space/scripts/
+          cp models/registry.yaml space/models/
+          cp deploy/huggingface/README.md space/README.md
+          find space -name __pycache__ -prune -exec rm -rf {} +
+      - name: Push to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::Set the HF_TOKEN secret to deploy"; exit 1; fi
+          cd space
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Deploy ${GITHUB_SHA::7} from ${GITHUB_REPOSITORY}"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main

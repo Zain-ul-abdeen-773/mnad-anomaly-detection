@@ -1,41 +1,217 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MNAD model registry policy",
+  "title": "MNAD model registry (written by scripts/register_models.py)",
   "type": "object",
-  "required": ["schema_version", "registry", "models"],
+  "required": [
+    "schema_version",
+    "store",
+    "stages",
+    "models"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "registry": {
+    "schema_version": {
+      "const": 2
+    },
+    "store": {
+      "type": "object"
+    },
+    "stages": {
       "type": "object",
       "required": [
-        "provider",
-        "tracking_uri_env",
-        "experiment_name",
-        "registered_model_name_template",
-        "aliases"
-      ],
-      "properties": {
-        "provider": {"const": "mlflow"},
-        "tracking_uri_env": {"const": "MLFLOW_TRACKING_URI"},
-        "experiment_name": {"type": "string"},
-        "registered_model_name_template": {"type": "string"},
-        "aliases": {"type": "object", "additionalProperties": {"type": "string"}}
-      }
+        "production",
+        "candidate",
+        "archived"
+      ]
     },
     "models": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "version", "run_id", "dataset", "variant", "metrics_uri"],
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "stage",
+          "run",
+          "dataset",
+          "variant",
+          "memory",
+          "training",
+          "data",
+          "checkpoint",
+          "metrics",
+          "registered"
+        ],
         "properties": {
-          "name": {"type": "string"},
-          "version": {"type": "string"},
-          "run_id": {"type": "string"},
-          "dataset": {"enum": ["ped2", "avenue", "shanghai"]},
-          "variant": {"enum": ["pred", "recon"]},
-          "metrics_uri": {"type": "string"}
-        },
-        "additionalProperties": false
+          "name": {
+            "type": "string",
+            "pattern": "^mnad-(ped2|avenue)-(pred|recon)-(mem|nomem)(-[a-z0-9]+)?$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "stage": {
+            "enum": [
+              "production",
+              "candidate",
+              "archived"
+            ]
+          },
+          "run": {
+            "type": "string"
+          },
+          "dataset": {
+            "enum": [
+              "ped2",
+              "avenue"
+            ]
+          },
+          "variant": {
+            "enum": [
+              "pred",
+              "recon"
+            ]
+          },
+          "memory": {
+            "type": "boolean"
+          },
+          "training": {
+            "type": "object",
+            "required": [
+              "config",
+              "epochs",
+              "seed"
+            ],
+            "properties": {
+              "config": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "bytes",
+                  "sha256"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              },
+              "epochs": {
+                "type": "integer"
+              },
+              "seed": {
+                "type": "integer"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "version",
+              "content_sha256"
+            ]
+          },
+          "checkpoint": {
+            "type": "object",
+            "required": [
+              "path",
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "calibration": {
+            "type": "object",
+            "required": [
+              "path",
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "onnx": {
+            "type": "object",
+            "required": [
+              "path",
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "required": [
+              "auc",
+              "auc_psnr_only",
+              "macro_auc",
+              "scored_frames"
+            ]
+          },
+          "registered": {
+            "type": "object",
+            "required": [
+              "commit",
+              "at"
+            ]
+          },
+          "release": {
+            "type": "object",
+            "required": [
+              "tag",
+              "url",
+              "model_url"
+            ]
+          }
+        }
       }
     }
   }

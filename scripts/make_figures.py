@@ -552,45 +552,6 @@ def fig_ensemble() -> None:
     save(fig, "ensemble")
 
 
-def fig_robustness() -> None:
-    rows = read_csv(ABL / "E4.csv")
-    clean = {True: 100 * metrics("ped2_pred_mem_e20_s2020")["auc"],
-             False: 100 * metrics("ped2_pred_nomem_e20_s2020")["auc"]}
-    conditions = []
-    for r in rows:
-        key = (r["condition"], r["level"])
-        if key not in conditions:
-            conditions.append(key)
-    names = {"noise": "Gaussian noise σ = {}", "brightness": "Brightness × {}",
-             "blur": "Gaussian blur k = {}", "jpeg": "JPEG quality {}"}
-    fig, axis = plt.subplots(figsize=(8.5, 3.6))
-    for y, (condition, level) in enumerate(conditions):
-        for memory, color, shift in ((True, MEMORY, -0.15), (False, NO_MEMORY, 0.15)):
-            run = f"ped2_pred_{'mem' if memory else 'nomem'}_e20_s2020"
-            value = 100 * float(next(r["auc"] for r in rows if r["condition"] == condition
-                                     and r["level"] == level and r["run"] == run))
-            axis.annotate("", xy=(value, y + shift), xytext=(clean[memory], y + shift),
-                          arrowprops={"arrowstyle": "-|>", "color": color, "linewidth": 1.6,
-                                      "shrinkA": 0, "shrinkB": 3})
-            axis.scatter(clean[memory], y + shift, s=30, color="white", edgecolor=color, linewidth=1.6, zorder=3)
-            delta = value - clean[memory]
-            anchor = max(value, clean[memory]) if delta >= 0 else value
-            axis.annotate(f"{delta:+.1f}", (anchor, y + shift), xytext=(8 if delta >= 0 else -6, 0),
-                          textcoords="offset points", ha="left" if delta >= 0 else "right",
-                          va="center", fontsize=8, color=INK)
-    axis.set_yticks(range(len(conditions)), [names[c].format(lv) for c, lv in conditions])
-    axis.invert_yaxis()
-    axis.set_xlim(84, 96)
-    axis.grid(axis="y", visible=False)
-    axis.set_xlabel("Frame-level ROC AUC (%), arrow = clean → corrupted")
-    axis.legend(handles=[Line2D([], [], color=MEMORY, label=f"Memory (clean {clean[True]:.1f})"),
-                         Line2D([], [], color=NO_MEMORY, label=f"No memory (clean {clean[False]:.1f})")],
-                loc="lower left")
-    axis.set_title("E4  Robustness to camera corruptions, Ped2 prediction, 20 epochs")
-    fig.tight_layout()
-    save(fig, "robustness")
-
-
 def fig_online() -> None:
     """Brief 11.1: offline min-max AUC versus the causal calibrated score."""
     price = read_csv(RESULTS / "analysis" / "online_price.csv")
@@ -734,7 +695,6 @@ FIGURES: dict[str, Callable[[], None]] = {
     "policies": fig_policies,
     "e1": fig_e1,
     "ensemble": fig_ensemble,
-    "robustness": fig_robustness,
     "online": fig_online,
     "operating": fig_operating_curve,
     "speed": fig_speed,
@@ -750,6 +710,11 @@ def main() -> None:
     for name in args.only or FIGURES:
         FIGURES[name]()
         print(f"figure: {name}")
+    if args.only is None:
+        # The deeper analysis figures live in their own module to keep this one readable.
+        from scripts.make_analysis_figures import build_all
+
+        build_all()
 
 
 if __name__ == "__main__":

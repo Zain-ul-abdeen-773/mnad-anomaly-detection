@@ -1,0 +1,65 @@
+name: Train and register
+
+# Runs the pipeline on a self-hosted GPU runner (labels: self-hosted, gpu). GitHub's hosted
+# runners have no GPU, and the data and checkpoints (about 12 GB) live with the runner's DVC
+# cache. To enable it, register the training machine under Settings > Actions > Runners with the
+# extra label "gpu". Until then this workflow waits in the queue when started.
+#
+# What it does: ingest (download, verify, convert, version the data), `dvc repro` the requested
+# stage and everything it depends on, `dvc push` the outputs to the DVC remote, rebuild the
+# model registry, and open a pull request with the new dvc.lock and registry.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "dvc stage to bring up to date (e.g. evaluate_ped2_pred_mem_e60_s2020), or 'all'"
+        required: true
+        default: all
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the target
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          if [[ ! "$TARGET" =~ ^[A-Za-z0-9_]+$ ]]; then echo "::error::target must be a stage name or all"; exit 1; fi
+      - name: Ingest data
+        run: python -m scripts.ingest --dataset all
+      - name: Reproduce
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          if [ "$TARGET" = all ]; then dvc repro; else dvc repro "$TARGET"; fi
+      - name: Push outputs to the DVC remote
+        run: dvc push
+      - name: Register models
+        run: python -m scripts.register_models
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          branch="train/${TARGET}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add dvc.lock models/registry.yaml data/registry.yaml data/manifests
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Pipeline run ${GITHUB_RUN_ID}: ${TARGET}"
+          git push origin "$branch"
+          gh pr create --title "Pipeline run: ${TARGET}" \
+            --body "dvc.lock and the registries after \`dvc repro ${TARGET}\` on the GPU runner (run ${GITHUB_RUN_ID})."

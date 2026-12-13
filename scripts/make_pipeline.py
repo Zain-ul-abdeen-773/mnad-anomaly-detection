@@ -1,0 +1,101 @@
+"""Write ``dvc.yaml`` from ``pipeline/runs.yaml``: the whole project as one DAG.
+
+    python -m scripts.make_pipeline        # regenerate dvc.yaml
+    dvc dag                                # look at it
+    dvc repro                              # bring every stage up to date
+    dvc repro evaluate_ped2_pred_mem_e2_s2020
+
+Stages:
+
+    ingest_<dataset>    fetch, verify, extract and convert a dataset (scripts/ingest.py)
+    eda_<dataset>       the required exploratory data analysis
+    train_<run>         train one configuration; outputs its checkpoints
+    evaluate_<run>      score the test split; outputs scores and metrics
+    calibrate_<dataset> normal-only bounds for the streaming detector
+    report              every analysis, figure, the report and the site (scripts/build_all.py)
+
+DVC hashes every input and output into ``dvc.lock`` (committed to git), so a
+commit pins the exact data, checkpoints and results it was built from, and a
+stage reruns only when one of its inputs changed.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+RUNS = Path("pipeline/runs.yaml")
+OUT = Path("dvc.yaml")
+CALIBRATION = {"ped2": ("ped2_pred_mem_e20_s2020", "epoch_20.pt", "results/calibration_ped2_e20.json"),
+               "avenue": ("avenue_pred_mem_e2_s2020", "best.pt", "results/calibration_avenue_e2.json")}
+TRAIN_CODE = ["src/train.py", "src/models", "src/data", "src/ext/augment.py", "src/utils"]
+EVAL_CODE = ["src/evaluate.py", "src/eval", "src/models", "src/data"]
+
+
+def stages(runs: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for dataset in ("ped2", "avenue"):
+        prepare = f"scripts/prepare_{dataset}.py"
+        out[f"ingest_{dataset}"] = {
+            "cmd": f"python -m scripts.ingest --dataset {dataset}",
+            "deps": ["data/sources.yaml", "scripts/ingest.py", prepare],
+            "outs": [f"dataset/{dataset}", {f"data/frame_labels_{dataset}.npy": {"cache": False}},
+                     {f"data/manifests/{dataset}.json": {"cache": False}}],
+        }
+        out[f"eda_{dataset}"] = {
+            "cmd": (f"python -m scripts.run_eda --dataset {dataset} --dataset-root dataset --data-dir data "
+                    f"--output-root reports/generated/eda --max-frames-per-video 120 --seed 2020"),
+            "deps": ["scripts/run_eda.py", "src/analysis/eda.py", f"dataset/{dataset}",
+                     f"data/frame_labels_{dataset}.npy"],
+            "outs": [f"reports/generated/eda/{dataset}"],
+        }
+    for name, run in runs.items():
+        dataset = run["dataset"]
+        out[f"train_{name}"] = {
+            "cmd": (f"python -m src.train --config {run['config']} --run_name {name} "
+                    f"--epochs {run['epochs']} --keep_epochs {run['keep']}"),
+            "deps": [run["config"], *TRAIN_CODE, f"dataset/{dataset}"],
+            "outs": [f"checkpoints/{name}",
+                     {f"results/{name}/train_log.csv": {"cache": False}},
+                     {f"results/{name}/run_info.json": {"cache": False}}],
+        }
+        out[f"evaluate_{name}"] = {
+            "cmd": (f"python -m src.evaluate --checkpoint checkpoints/{name}/{run['evaluate']} "
+                    f"--dataset-root dataset --labels data/frame_labels_{dataset}.npy"),
+            "deps": [f"checkpoints/{name}", *EVAL_CODE, f"dataset/{dataset}", f"data/frame_labels_{dataset}.npy"],
+            "outs": [f"results/{name}/scores.npz"],
+            "metrics": [{f"results/{name}/metrics.json": {"cache": False}}],
+        }
+    for dataset, (run, checkpoint, output) in CALIBRATION.items():
+        out[f"calibrate_{dataset}"] = {
+            "cmd": (f"python -m scripts.calibrate --checkpoint checkpoints/{run}/{checkpoint} "
+                    f"--dataset-root dataset --videos 01,02 --output {output}"),
+            "deps": [f"checkpoints/{run}", "scripts/calibrate.py", "src/ext", f"dataset/{dataset}"],
+            "outs": [{output: {"cache": False}}],
+        }
+    out["report"] = {
+        "cmd": "python -m scripts.build_all",
+        "deps": ([f"results/{n}/metrics.json" for n in runs] + [f"results/{n}/scores.npz" for n in runs]
+                 + [f"checkpoints/{n}" for n in runs]
+                 + [v[2] for v in CALIBRATION.values()] + ["scripts", "src/viz", "src/ext",
+                                                         "report/latex/main.tex", "report/latex/viva_guidebook.tex"]),
+        "outs": [{"results/ablations": {"persist": True}}, {"results/analysis": {"persist": True}},
+                 {"report/latex/generated": {"cache": False}}, {"report/figures": {"cache": False, "persist": True}},
+                 {"report/MNAD-SA_report.pdf": {"cache": False}},
+                 {"report/viva_prep_guidebook.pdf": {"cache": False}}, {"docs/data": {"cache": False}}],
+    }
+    return out
+
+
+def main() -> None:
+    runs = yaml.safe_load(RUNS.read_text(encoding="utf-8"))["runs"]
+    header = ("# Generated by scripts/make_pipeline.py from pipeline/runs.yaml. Do not edit by hand.\n"
+              "# dvc dag shows the graph; dvc repro brings every stage up to date.\n")
+    OUT.write_text(header + yaml.safe_dump({"stages": stages(runs)}, sort_keys=False, width=200), encoding="utf-8")
+    print(f"wrote {OUT}: {len(stages(runs))} stages for {len(runs)} runs")
+
+
+if __name__ == "__main__":
+    main()

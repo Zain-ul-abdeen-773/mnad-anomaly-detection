@@ -1,0 +1,21 @@
+# Render Blueprint for the scoring API (New > Blueprint, pick this repository).
+#
+# Sizing: the model needs about 0.75 s per frame on 2 CPU cores, so a 10-second clip takes about
+# two minutes there. Render's free instance (512 MB, a tenth of a CPU, sleeps when idle) is
+# too small for PyTorch plus the model; "standard" (2 GB, 1 CPU) is the smallest plan that works
+# well. The recommended free host is a Hugging Face Docker Space (2 vCPU, 16 GB): see
+# deploy/huggingface/README.md.
+services:
+  - type: web
+    name: mnad-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MNAD_MAX_FRAMES
+        value: "150"
+      - key: MNAD_CORS
+        value: https://zain-ul-abdeen-773.github.io

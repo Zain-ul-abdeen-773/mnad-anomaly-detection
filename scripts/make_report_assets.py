@@ -105,7 +105,10 @@ def guarded(*paths: Path) -> Callable:
 
 _RUN_WORDS = {"ped2": "Ped", "avenue": "Avenue", "pred": "Pred", "recon": "Recon", "mem": "Mem",
               "nomem": "Nomem", "e1": "One", "e2": "Two", "e20": "Twenty", "s2020": "", "s2021": "SeedB",
-              "s2022": "SeedC", "pilot": "Pilot"}
+              "s2022": "SeedC", "pilot": "Pilot", "e60": "Sixty",
+              # retraining ablations (A2, A3, A6, E13, recon learning rate)
+              "m5": "MFive", "m20": "MTwenty", "m50": "MFifty", "lam0": "LamZero", "lam001": "LamHundredth",
+              "lam1": "LamOne", "tau05": "TauHalf", "tau01": "TauTenth", "aug": "Aug", "lr2e4": "LrFast"}
 
 
 def run_macro(run: str) -> str:
@@ -353,28 +356,164 @@ def e2_smoothing() -> None:
     macro("smoothEmaDefault", pct(ema[0.3]))
 
 
+E4_MODELS = (("ped2_pred_nomem_e20_s2020", "No mem.\\ 20 ep"), ("ped2_pred_mem_e20_s2020", "Mem.\\ 20 ep"),
+             ("ped2_pred_nomem_e2_s2020", "No mem.\\ 2 ep"), ("ped2_pred_mem_e2_s2020", "Mem.\\ 2 ep"),
+             ("ped2_pred_mem_aug_s2020", "Mem.\\ 2 ep, E13"))
+E4_LABELS = {"noise": r"Noise $\sigma$", "brightness": r"Brightness $\times$", "blur": "Blur kernel",
+             "jpeg": "JPEG quality"}
+
+
 @guarded(ABL / "E4.csv")
 def e4_robustness() -> None:
+    """Brief 10.6: the full corruption grid; every cell is the change from that model's own clean AUC."""
     rows = read_csv(ABL / "E4.csv")
-    summary = {r["run_name"]: float(r["auc"]) for r in read_csv(RESULTS / "summary.csv")}
-    clean = {"mem": summary["ped2_pred_mem_e20_s2020"], "nomem": summary["ped2_pred_nomem_e20_s2020"]}
-    labels = {"noise": r"Gaussian noise $\sigma=0.05$", "brightness": r"Brightness $\times 1.25$",
-              "blur": r"Gaussian blur $k=5$", "jpeg": "JPEG quality 30"}
-    body = [["Clean", pct(clean["nomem"]), "", pct(clean["mem"]), ""]]
-    for condition in labels:
-        values = {("nomem" if "nomem" in r["run"] else "mem"): float(r["auc"]) for r in rows
-                  if r["condition"] == condition}
-        body.append([labels[condition],
-                     pct(values["nomem"]), f"{100 * (values['nomem'] - clean['nomem']):+.2f}",
-                     pct(values["mem"]), f"{100 * (values['mem'] - clean['mem']):+.2f}"])
-    deltas = {}
-    for r in rows:
-        key = ("nomem" if "nomem" in r["run"] else "mem", r["condition"])
-        deltas[key] = 100 * (float(r["auc"]) - clean[key[0]])
-    macro("robustBlurMem", f"{deltas[('mem', 'blur')]:.1f}")
-    macro("robustBlurNomem", f"{deltas[('nomem', 'blur')]:.1f}")
-    macro("robustBrightMem", f"{deltas[('mem', 'brightness')]:.1f}")
-    table("e4_robustness", "lrrrr", ["Condition", "No memory", r"$\Delta$", "Memory", r"$\Delta$"], body, [1])
+    models = [(run, label) for run, label in E4_MODELS if any(r["run"] == run for r in rows)]
+    clean = {r["run"]: float(r["auc"]) for r in rows if r["condition"] == "clean"}
+    auc = {(r["condition"], r["level"], r["run"]): float(r["auc"]) for r in rows if r["condition"] != "clean"}
+    body = [["Clean AUC", ""] + [pct(clean[run]) for run, _ in models]]
+    drops: dict[str, list[float]] = {run: [] for run, _ in models}
+    for condition in E4_LABELS:
+        levels = sorted({lvl for c, lvl, _ in auc if c == condition}, key=float)
+        for index, level in enumerate(levels):
+            cells = []
+            for run, _ in models:
+                delta = 100 * (auc[(condition, level, run)] - clean[run])
+                drops[run].append(delta)
+                cells.append(f"{delta:+.1f}")
+            body.append([E4_LABELS[condition] if index == 0 else "", level] + cells)
+    body.append(["Mean change", ""] + [f"{float(np.mean(drops[run])):+.1f}" for run, _ in models])
+    rules = [1] + [i for i in range(2, len(body) - 1) if body[i][0]] + [len(body) - 1]
+    table("e4_robustness", "ll" + "r" * len(models), ["Corruption", "Level"] + [label for _, label in models],
+          body, sorted(set(rules)))
+    def delta(run: str, condition: str, level: str) -> float:
+        return 100 * (auc[(condition, level, run)] - clean[run])
+    mem, nomem = "ped2_pred_mem_e20_s2020", "ped2_pred_nomem_e20_s2020"
+    macro("robustBlurMem", f"{delta(mem, 'blur', '5'):.1f}")
+    macro("robustBlurNomem", f"{delta(nomem, 'blur', '5'):.1f}")
+    macro("robustBrightMem", f"{delta(mem, 'brightness', '1.5'):.1f}")
+    macro("robustBrightNomem", f"{delta(nomem, 'brightness', '1.5'):.1f}")
+    macro("robustDarkMem", f"{delta(mem, 'brightness', '0.6'):.1f}")
+    macro("robustDarkNomem", f"{delta(nomem, 'brightness', '0.6'):.1f}")
+    macro("robustNoiseHighMem", f"{delta(mem, 'noise', '0.1'):.1f}")
+    macro("robustNoiseHighNomem", f"{delta(nomem, 'noise', '0.1'):.1f}")
+    macro("robustJpegLowMem", f"{delta(mem, 'jpeg', '20'):.1f}")
+    macro("robustJpegLowNomem", f"{delta(nomem, 'jpeg', '20'):.1f}")
+    macro("robustCells", len(drops[mem]))
+    for run, name in ((mem, "MemTwenty"), (nomem, "NomemTwenty"), ("ped2_pred_mem_e2_s2020", "MemTwo"),
+                      ("ped2_pred_nomem_e2_s2020", "NomemTwo"), ("ped2_pred_mem_aug_s2020", "Aug")):
+        if run in drops:
+            macro(f"robustMean{name}", f"{float(np.mean(drops[run])):.1f}")
+            macro(f"robustWorst{name}", f"{min(drops[run]):.1f}")
+    worse = sum(a < b for a, b in zip(drops[mem], drops[nomem]))
+    macro("robustMemWorseCells", worse)
+    if "ped2_pred_mem_aug_s2020" in drops:
+        base, aug = drops["ped2_pred_mem_e2_s2020"], drops["ped2_pred_mem_aug_s2020"]
+        macro("augCleanAuc", pct(clean["ped2_pred_mem_aug_s2020"]))
+        macro("augCleanCost", f"{100 * (clean['ped2_pred_mem_aug_s2020'] - clean['ped2_pred_mem_e2_s2020']):+.2f}")
+        macro("augBetterCells", sum(a > b for a, b in zip(aug, base)))
+        per_condition = {}
+        index = 0
+        for condition in E4_LABELS:
+            n = len({lvl for c, lvl, _ in auc if c == condition})
+            per_condition[condition] = (float(np.mean(aug[index:index + n])), float(np.mean(base[index:index + n])))
+            index += n
+        for condition, name in (("brightness", "Bright"), ("noise", "Noise"), ("blur", "Blur"), ("jpeg", "Jpeg")):
+            macro(f"aug{name}Mean", f"{per_condition[condition][0]:.1f}")
+            macro(f"base{name}Mean", f"{per_condition[condition][1]:.1f}")
+        # Absolute AUC under corruption, augmented vs baseline (both 2 epochs).
+        absolute_aug = [clean["ped2_pred_mem_aug_s2020"] + d / 100 for d in aug]
+        absolute_base = [clean["ped2_pred_mem_e2_s2020"] + d / 100 for d in base]
+        macro("augAbsBetterCells", sum(a > b for a, b in zip(absolute_aug, absolute_base)))
+        # The bright end: within (1.2) and beyond (1.5) the training range x[0.7, 1.3].
+        component = {(r["condition"], r["level"], r["run"]): r for r in rows}
+        for level, name in (("1.2", "Mid"), ("1.5", "High")):
+            for run, who in (("ped2_pred_mem_aug_s2020", "Aug"), ("ped2_pred_mem_e2_s2020", "Base")):
+                row = component[("brightness", level, run)]
+                macro(f"bright{name}{who}Auc", pct(row["auc"]))
+                macro(f"bright{name}{who}PsnrAuc", pct(row["auc_psnr_only"]))
+
+
+RETRAIN = (("A2", "a2_memory_size", "Memory items $M$", "M"), ("A3", "a3_loss_weights", r"$\lambda_c=\lambda_s$", "Lam"),
+           ("A6", "a6_temperature", r"Read temperature $\tau$", "Tau"))
+
+
+@guarded(ABL / "A2.csv", ABL / "A3.csv", ABL / "A6.csv")
+def retraining() -> None:
+    """A2, A3, A6: one retrained Ped2 prediction model per setting (2 epochs, seed 2020)."""
+    seeds = [float(r["frame_auc"]) for r in read_csv(ABL / "A8.csv") if r["seed"].isdigit() and r["memory"] == "True"]
+    low, high = 100 * min(seeds), 100 * max(seeds)
+    macro("seedBandLow", f"{low:.2f}")
+    macro("seedBandHigh", f"{high:.2f}")
+    outside = 0
+    for tag, name, header, short in RETRAIN:
+        rows = read_csv(ABL / f"{tag}.csv")
+        body = []
+        for r in rows:
+            paper = "paper" in r["setting"]
+            value = f"{float(r['value']):g}" + (" (paper)" if paper else "")
+            dist = pct(r["auc_dist_only"]) if r["auc_dist_only"] else "--"
+            body.append([value, bold_if(pct(r["auc"]), paper), pct(r["auc_psnr_only"]), dist, pct(r["macro_auc"])])
+            if not paper and not low <= 100 * float(r["auc"]) <= high:
+                outside += 1
+        table(name, "lrrrr", [header, "Fused", "PSNR only", "Dist.\\ only", "Macro"], body)
+        values = {f"{float(r['value']):g}": 100 * float(r["auc"]) for r in rows}
+        best_key = max(values, key=values.get)
+        worst_key = min(values, key=values.get)
+        macro(f"retrain{short}Best", f"{values[best_key]:.2f}")
+        macro(f"retrain{short}BestAt", best_key)
+        macro(f"retrain{short}Worst", f"{values[worst_key]:.2f}")
+        macro(f"retrain{short}WorstAt", worst_key)
+        macro(f"retrain{short}Spread", f"{values[best_key] - values[worst_key]:.1f}")
+        for r in rows:
+            key = f"{float(r['value']):g}"
+            word = {"0": "Zero", "0.01": "Hundredth", "0.1": "Tenth", "1": "One", "5": "Five", "10": "Ten",
+                    "20": "Twenty", "50": "Fifty", "0.5": "Half"}[key]
+            macro(f"retrain{short}{word}", f"{100 * float(r['auc']):.2f}")
+            if r["auc_dist_only"]:
+                macro(f"retrain{short}{word}Dist", f"{100 * float(r['auc_dist_only']):.1f}")
+    macro("retrainOutsideSeedBand", outside)
+    psnr_all = [100 * float(r["auc_psnr_only"]) for tag, *_ in RETRAIN for r in read_csv(ABL / f"{tag}.csv")]
+    fused_all = [100 * float(r["auc"]) for tag, *_ in RETRAIN for r in read_csv(ABL / f"{tag}.csv")]
+    macro("retrainPsnrMin", f"{min(psnr_all):.1f}")
+    macro("retrainPsnrMax", f"{max(psnr_all):.1f}")
+    macro("retrainFusedMin", f"{min(fused_all):.1f}")
+    macro("retrainFusedMax", f"{max(fused_all):.1f}")
+    macro("seedBandWidth", f"{high - low:.1f}")
+    usage_path = ANALYSIS / "memory_ablation_usage.csv"
+    if usage_path.is_file():
+        usage = {r["setting"]: r for r in read_csv(usage_path)}
+        for setting, name in (("A2 M=5", "MFive"), ("A2 M=10 (paper)", "Paper"), ("A2 M=20", "MTwenty"),
+                              ("A2 M=50", "MFifty"), ("A3 lambda=0", "LamZero"), ("A3 lambda=0.01", "LamHundredth"),
+                              ("A3 lambda=1", "LamOne"), ("A6 tau=0.1", "TauTenth")):
+            r = usage[setting]
+            macro(f"use{name}Items", int(float(r["items_used_over_1pct"])))
+            macro(f"use{name}Busiest", pct(r["max_item_share"], 0))
+            macro(f"use{name}Cos", f"{float(r['mean_offdiag_cosine']):.2f}")
+
+
+@guarded(ABL / "recon_lr.csv")
+def recon_lr() -> None:
+    """Brief 7.1: reconstruction at 2e-4 against the paper's 2e-5 under the two-epoch budget."""
+    rows = {r["run_name"]: r for r in read_csv(ABL / "recon_lr.csv")}
+    pairs = (("ped2_recon_nomem_e2_s2020", "ped2_recon_nomem_lr2e4_s2020", "No memory", "Nomem"),
+             ("ped2_recon_mem_e2_s2020", "ped2_recon_mem_lr2e4_s2020", "Memory", "Mem"))
+    body = []
+    for slow, fast, label, short in pairs:
+        if slow not in rows or fast not in rows:
+            continue
+        a, b = float(rows[slow]["auc"]), float(rows[fast]["auc"])
+        body.append([label, pct(a), pct(b), f"{100 * (b - a):+.2f}"])
+        macro(f"reconLr{short}Slow", pct(a))
+        macro(f"reconLr{short}Fast", pct(b))
+        macro(f"reconLr{short}Change", f"{100 * (b - a):+.2f}")
+    table("recon_lr", "lrrr", ["Ped2 reconstruction", r"lr $2\times10^{-5}$ (paper)", r"lr $2\times10^{-4}$",
+                              r"$\Delta$"], body)
+    if len(body) == 2:
+        gain_slow = float(rows["ped2_recon_mem_e2_s2020"]["auc"]) - float(rows["ped2_recon_nomem_e2_s2020"]["auc"])
+        gain_fast = (float(rows["ped2_recon_mem_lr2e4_s2020"]["auc"])
+                     - float(rows["ped2_recon_nomem_lr2e4_s2020"]["auc"]))
+        macro("reconLrGainSlow", f"{100 * gain_slow:+.2f}")
+        macro("reconLrGainFast", f"{100 * gain_fast:+.2f}")
 
 
 @guarded(ABL / "E12.csv")
@@ -659,11 +798,154 @@ def localisation() -> None:
     macro("locLooseFrames", loose["frames"])
     macro("locLooseHit", pct(loose["hit_rate"], 1))
     macro("locLooseIou", pct(loose["iou03_rate"], 1))
+    avenue_path = ANALYSIS / "localisation_avenue.csv"
+    if avenue_path.is_file():
+        rows_a = read_csv(avenue_path)
+        ref_a = rows_a[0]
+        default_a = [r for r in rows_a if r["threshold_percentile"] and float(r["threshold_percentile"]) == 99.5
+                     and float(r["persistence_seconds"]) == 0.5]
+        every_a = next(r for r in default_a if r["frame_set"].startswith("every"))
+        peak_a = next(r for r in default_a if r["frame_set"].startswith("peak"))
+        loose_a = [r for r in rows_a if r["threshold_percentile"] and float(r["threshold_percentile"]) == 90.0
+                   and float(r["persistence_seconds"]) == 0.5 and r["frame_set"].startswith("every")][0]
+        avenue_body = []
+        for label, row in (("Every frame inside an alert, P99.5, 0.5 s", every_a),
+                           ("Peak (cropped) frame of each alert, P99.5, 0.5 s", peak_a),
+                           ("Every frame inside an alert, P90, 0.5 s", loose_a),
+                           ("All ground-truth abnormal frames (reference)", ref_a)):
+            avenue_body.append([label, f"{int(row['frames']):,}".replace(",", "{,}"), pct(row["confident_rate"], 1),
+                                pct(row["hit_rate"], 1), pct(row["iou03_rate"], 1), f"{float(row['mean_iou']):.2f}"])
+        table("localisation", "lrrrrr", ["Frames evaluated", "$n$", "Confident (\\%)", "Hit (\\%)",
+                                           "IoU$\\ge$0.3 (\\%)", "Mean IoU"],
+              [[r"\multicolumn{6}{l}{\textit{UCSD Ped2, 20-epoch model}}"]] + body
+              + [[r"\multicolumn{6}{l}{\textit{CUHK Avenue, 2-epoch model}}"]] + avenue_body,
+              midrules=[5])
+        macro("locAvAlerts", every_a["alerts"])
+        macro("locAvFrames", every_a["frames"])
+        macro("locAvHit", pct(every_a["hit_rate"], 1))
+        macro("locAvIou", pct(every_a["iou03_rate"], 1))
+        macro("locAvMeanIou", f"{float(every_a['mean_iou']):.2f}")
+        macro("locAvRefFrames", f"{int(ref_a['frames']):,}".replace(",", "{,}"))
+        macro("locAvRefHit", pct(ref_a["hit_rate"], 1))
+        macro("locAvRefIou", pct(ref_a["iou03_rate"], 1))
+        macro("locAvLooseHit", pct(loose_a["hit_rate"], 1))
+        macro("locAvLooseFrames", f"{int(loose_a['frames']):,}".replace(",", "{,}"))
+        macro("locAvPeakHits", round(float(peak_a["hit_rate"]) * int(peak_a["frames"])))
+        macro("locAvPeakFrames", peak_a["frames"])
+
+
+PAIR_LABELS = {
+    "ped2_pred_mem_e2_s2020": "Ped2 pred, 2 ep, seed 2020", "ped2_pred_mem_s2021": "Ped2 pred, 2 ep, seed 2021",
+    "ped2_pred_mem_s2022": "Ped2 pred, 2 ep, seed 2022", "ped2_pred_mem_e20_s2020": "Ped2 pred, 20 ep",
+    "ped2_recon_mem_e2_s2020": "Ped2 recon, 2 ep", "avenue_pred_mem_e2_s2020": "Avenue pred, 2 ep",
+    "avenue_recon_mem_e2_s2020": "Avenue recon, 2 ep",
+}
+
+
+@guarded(ANALYSIS / "bootstrap_auc.csv", ANALYSIS / "bootstrap_gain.csv")
+def bootstrap() -> None:
+    """Video-level bootstrap: 95 % intervals of each AUC and of each memory gain."""
+    auc = {r["run_name"]: r for r in read_csv(ANALYSIS / "bootstrap_auc.csv")}
+    gains = {r["memory_run"]: r for r in read_csv(ANALYSIS / "bootstrap_gain.csv")}
+    body = []
+    for run, label in PAIR_LABELS.items():
+        g, partner = gains[run], gains[run]["no_memory_run"]
+
+        def interval(row: dict[str, str]) -> str:
+            return f"{pct(row['auc'], 1)} [{pct(row['ci_low'], 1)}, {pct(row['ci_high'], 1)}]"
+
+        gain = f"{100 * float(g['gain']):+.1f}"
+        ci = f"[{100 * float(g['ci_low']):+.1f}, {100 * float(g['ci_high']):+.1f}]".replace("-", "\\textminus{}")
+        body.append([label, interval(auc[partner]), interval(auc[run]), gain, ci,
+                     f"{100 * float(g['share_of_resamples_memory_better']):.1f}"])
+    table("bootstrap", "lrrrrr", ["Configuration", "No memory", "Memory", r"$\Delta$", r"95\,\% CI of $\Delta$",
+                                   r"Mem.\ better (\%)"], body, midrules=[4])
+    macro("bootResamples", f"{int(next(iter(auc.values()))['resamples']):,}".replace(",", "{,}"))
+    excludes_zero = [r for r in PAIR_LABELS if float(gains[r]["ci_low"]) > 0 or float(gains[r]["ci_high"]) < 0]
+    positive = [r for r in excludes_zero if float(gains[r]["gain"]) > 0]
+    macro("bootSignificant", len(excludes_zero))
+    macro("bootSignificantPositive", len(positive))
+    macro("bootPairs", len(PAIR_LABELS))
+    main_gain = gains["ped2_pred_mem_e2_s2020"]
+    macro("bootMainLow", f"{100 * float(main_gain['ci_low']):.1f}")
+    macro("bootMainHigh", f"{100 * float(main_gain['ci_high']):.1f}")
+    widths = [100 * (float(r["ci_high"]) - float(r["ci_low"])) for r in auc.values() if r["dataset"] == "ped2"]
+    macro("bootPedWidthMin", f"{min(widths):.1f}")
+    macro("bootPedWidthMax", f"{max(widths):.1f}")
+
+
+@guarded(ANALYSIS / "persistence_claim.csv", ANALYSIS / "event_latency.csv")
+def persistence_claim() -> None:
+    """Brief 11.2: does persistence cut false alarms at equal event recall? Plus event latency at the default."""
+    rows = [r for r in read_csv(ANALYSIS / "persistence_claim.csv") if r["dataset"] == "avenue"]
+    columns = ["min_false_alarms_0s", "min_false_alarms_0.3s", "min_false_alarms_0.5s", "min_false_alarms_1s"]
+    body = [[f"{float(r['recall_at_least']):.0%}".replace("%", r"\,\%")] + [r[c] for c in columns] for r in rows]
+    table("persistence_claim", "lrrrr", [r"Event recall $\ge$", "No persistence", "0.3 s", "0.5 s", "1 s"], body)
+    at80 = next(r for r in rows if float(r["recall_at_least"]) == 0.8)
+    macro("persistNoneFa", at80[columns[0]])
+    macro("persistHalfFa", at80[columns[2]])
+    macro("persistOneFa", at80[columns[3]])
+    ped2 = [r for r in read_csv(ANALYSIS / "persistence_claim.csv") if r["dataset"] == "ped2"]
+    macro("persistPedMaxRecall", f"{100 * max(float(r['recall_at_least']) for r in ped2 if r[columns[0]]):.0f}")
+    events = read_csv(ANALYSIS / "event_latency.csv")
+    for dataset, name in (("ped2", "Ped"), ("avenue", "Avenue")):
+        sub = [r for r in events if r["dataset"] == dataset]
+        hit = [float(r["latency_seconds"]) for r in sub if r["detected"] == "True"]
+        macro(f"lat{name}Events", len(sub))
+        macro(f"lat{name}Detected", len(hit))
+        macro(f"lat{name}Median", f"{float(np.median(hit)):.1f}")
+        macro(f"lat{name}Max", f"{max(hit):.1f}")
+        macro(f"lat{name}Persist", f"{float(sub[0]['persistence_seconds']):.2f}")
+        missed = [float(r["event_seconds"]) for r in sub if r["detected"] == "False"]
+        macro(f"lat{name}MissedMeanLength", f"{float(np.mean(missed)):.1f}")
+
+
+@guarded(ANALYSIS / "memory_query_space.json")
+def memory_query() -> None:
+    """E3 at the anomaly itself: queries inside the ground-truth mask against position-matched normal controls."""
+    data = json.loads((ANALYSIS / "memory_query_space.json").read_text(encoding="utf-8"))
+    normal, abnormal = data["mean_one_minus_cos_normal"], data["mean_one_minus_cos_abnormal_region"]
+    macro("mqPairs", f"{data['pairs']:,}".replace(",", "{,}"))
+    macro("mqNormal", f"{normal * 1e5:.1f}")
+    macro("mqAbnormal", f"{abnormal * 1e5:.1f}")
+    macro("mqRatio", f"{abnormal / normal:.1f}")
+    macro("mqNearestAuc", pct(data["nearest_item_distance_auc"], 1))
+    macro("mqProbeAuc", pct(data["linear_probe_auc_5fold"], 1))
+    macro("mqItemsUsed", data["items_used_over_1pct"])
+    macro("mqAttnMin", f"{data['attention_min']:.3f}")
+    macro("mqAttnMax", f"{data['attention_max']:.3f}")
+    macro("mqAttnVideo", data["attention_frame"][0])
+    macro("mqAttnFrame", data["attention_frame"][1])
+    usage = sorted(data["usage"], reverse=True)
+    macro("mqTopShare", pct(usage[0], 0))
+    macro("mqSecondShare", pct(usage[1], 0))
+
+
+@guarded(ANALYSIS / "label_sensitivity_avenue.csv")
+def label_sensitivity() -> None:
+    """Avenue AUC under the official labels against labels derived from the CUHK pixel masks."""
+    rows = read_csv(ANALYSIS / "label_sensitivity_avenue.csv")
+    names = {"avenue_pred_mem_e2_s2020": "Prediction, memory", "avenue_pred_nomem_e2_s2020": "Prediction, no memory",
+             "avenue_recon_mem_e2_s2020": "Reconstruction, memory",
+             "avenue_recon_nomem_e2_s2020": "Reconstruction, no memory"}
+    body = [[names[r["run"]], r["frames_relabelled"], f"{float(r['auc_official']):.2f}",
+             f"{float(r['auc_mask_labels']):.2f}", f"{float(r['difference']):+.2f}"] for r in rows]
+    table("label_sensitivity", "lrrrr", ["Avenue model", "Frames relabelled", "Official labels", "Mask labels",
+                                         r"$\Delta$"], body)
+    diffs = [float(r["difference"]) for r in rows]
+    macro("labelSensMin", f"{min(diffs):.1f}")
+    macro("labelSensMax", f"{max(diffs):.1f}")
+    macro("labelSensFrames", max(int(r["frames_relabelled"]) for r in rows))
+    by = {r["run"]: float(r["auc_mask_labels"]) - 0 for r in rows}
+    off = {r["run"]: float(r["auc_official"]) for r in rows}
+    macro("labelSensPredGainOfficial", f"{off['avenue_pred_mem_e2_s2020'] - off['avenue_pred_nomem_e2_s2020']:.1f}")
+    macro("labelSensPredGainMask", f"{by['avenue_pred_mem_e2_s2020'] - by['avenue_pred_nomem_e2_s2020']:.1f}")
 
 
 SECTIONS = (cover_curve, memory_usage, loss_ratio, training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs,
             e1_local, e2_smoothing, e4_robustness, e12_ensemble, e9_fp16, online_price, operating, speed,
-            minmax, alerts_per_video, memory_stats, calibration, datasets, localisation)
+            minmax, alerts_per_video, memory_stats, calibration, datasets, localisation,
+            bootstrap, persistence_claim, memory_query, label_sensitivity, retraining, recon_lr)
 
 
 def main() -> None:

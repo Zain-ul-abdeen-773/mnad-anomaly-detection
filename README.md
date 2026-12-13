@@ -230,6 +230,16 @@ Training reads only the training split; evaluation reads only the test split.
 `scripts/run_all.ps1` and `scripts/run_all.sh` run the eight Level-A jobs and
 evaluate each checkpoint. They are **not invoked automatically**.
 
+`scripts/run_extra_experiments.sh` runs the retraining ablations and extensions one
+after another on one GPU, skipping any step whose output exists: A2 (memory size
+M = 5/20/50), A3 (memory-loss weights 0/0.01/1), A6 (read temperature 0.5/0.1),
+reconstruction at learning rate 2e-4, E13 (training with brightness and noise
+augmentation, `src/ext/augment.py`), the full E4 corruption grid, and A10 (one
+60-epoch run per memory setting). The configurations are in `configs/ablations/`;
+each differs from its paper configuration only in the setting it names, which a
+test checks. `python -m scripts.collect_retraining_ablations` gathers the results
+into `results/ablations/A2.csv`, `A3.csv`, `A6.csv`, `recon_lr.csv` and `E13.csv`.
+
 Evaluation writes `metrics.json` and `scores.npz` beside the run's results.
 Paper-protocol scoring normalizes each video independently. A score below 0.5
 AUC is a debugging signal, not a value to silently invert. Use
@@ -262,6 +272,20 @@ python scripts/eval_checkpoints.py --checkpoint-dir <checkpoint-folder> `
   --labels <dataset-labels.npy>
 ```
 
+Deeper analyses of the logged scores, and the figures drawn from them:
+
+```powershell
+python -m scripts.deep_analysis            # video bootstrap, dense operating curve, persistence claim,
+                                           # detection latency, Avenue label sensitivity
+python -m scripts.localisation_eval --dataset ped2     # boxes against the pixel masks (also: avenue)
+python -m scripts.memory_interpretability core   # E3: item assignment, read weights, query space
+python -m scripts.memory_interpretability ablations  # item usage of the A2/A3/A6 models
+python -m scripts.make_figures             # every report figure, including make_analysis_figures
+```
+
+`demo/fallback_ped2.gif` and `demo/fallback_avenue.gif` are pre-recorded runs of the
+demo, kept in case no GPU is available on presentation day (brief 13.3).
+
 Model-only GPU speed is measured for the recorded checkpoints. Campus
 performance and Jetson speed remain **not measured** until target footage and
 hardware are available.
@@ -286,92 +310,102 @@ Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings
 
 CI runs only on pull requests or manual dispatch; code pushes do not launch training or tests.
 
-## Data lineage and model registry
+## DevOps: data, pipeline, model versions and deployment
 
-### DVC data versioning
+Everything from the raw archives to the served model is automated, versioned and checked.
 
-The public repo stores a dataset status manifest, never raw benchmark files.
-After locally obtaining authorized files, the repository's ignore rules keep
-the data private while allowing DVC pointer files to be committed:
-
-```powershell
-dvc add -f dataset/ped2
-dvc add -f dataset/avenue
-dvc add -f data/frame_labels_ped2.npy
-dvc add -f data/frame_labels_avenue.npy
-dvc remote add -d storage <your-authorized-private-object-store>
-dvc remote modify --local storage access_key_id <key>
-dvc remote modify --local storage secret_access_key <secret>
-dvc push
-git add dataset/ped2.dvc dataset/ped2/.gitignore `
-  dataset/avenue.dvc dataset/avenue/.gitignore `
-  data/frame_labels_ped2.npy.dvc data/frame_labels_avenue.npy.dvc data/.gitignore
-git commit -m "Register authorized dataset versions"
-git push
+```
+data/sources.yaml ──ingest──▶ dataset/<ds> + data/manifests/<ds>.json + data/registry.yaml
+pipeline/runs.yaml ──make_pipeline──▶ dvc.yaml ──dvc repro──▶ checkpoints/, results/  (pinned in dvc.lock)
+results/ + manifests ──register_models──▶ models/registry.yaml ──--release──▶ GitHub Release (model files)
+models/registry.yaml ──serve.models──▶ API container (GHCR, Hugging Face Space, Render)
 ```
 
-The credential example is for an S3-compatible remote; use the relevant DVC
-plugin and provider-specific credentials for other storage services.
-Never put credentials, signed URLs, dataset access tokens, or raw benchmark
-frames in GitHub Actions logs. Configure the private remote using local DVC
-configuration or repository secrets and grant access only to authorized users.
-`data/registry.yaml` tracks the dataset's registration status; it intentionally
-contains no invented version, hash or frame-count values.
+### 1. Automated data ingestion
 
-The manual model-publishing workflow currently supports an authorized private
-S3-compatible remote. Configure repository secrets `DVC_REMOTE_URL` (an
-`s3://` URL), `DVC_S3_ACCESS_KEY_ID`, `DVC_S3_SECRET_ACCESS_KEY`, and
-`DVC_S3_REGION`. After a measured run, stage its model and metrics privately
-and commit only their DVC pointer files:
+`data/sources.yaml` pins every archive and label file by URL, size and SHA-256.
 
 ```powershell
-dvc add -f checkpoints/<run>
-dvc add -f results/<run>/metrics.json
-dvc push
-git add checkpoints/<run>.dvc checkpoints/<run>/.gitignore `
-  results/<run>/metrics.json.dvc results/<run>/.gitignore
-git commit -m "Track measured run with DVC"
-git push
+python -m scripts.ingest --dataset all     # fetch, verify, extract, convert, validate, version (idempotent)
+python -m scripts.ingest --check           # verify files and layout only
+python -m scripts.ingest --probe           # are the sources still online and unchanged?
 ```
 
-The registry workflow retrieves only these explicitly versioned pointers;
-the Git repository contains neither model weights nor raw dataset files.
+A file whose SHA-256 differs from the pin is refused; archive members that would escape their
+folder are refused; video and frame counts must match the expected values. Each run writes
+`data/manifests/<dataset>.json` (per-video frame counts and a content hash over every frame) and
+records the version and hash in `data/registry.yaml`. The data itself never enters Git.
 
-### MLflow tracking and model registry
+### 2. The pipeline (DVC)
 
-`scripts/publish_model.py` publishes **only a checkpoint with measured
-`metrics.json`**. Set `MLFLOW_TRACKING_URI` in the execution environment, then:
+`pipeline/runs.yaml` lists every training run of the report (27). `scripts/make_pipeline.py`
+generates `dvc.yaml` from it: `ingest_<ds>`, `eda_<ds>`, `train_<run>`, `evaluate_<run>`,
+`calibrate_<ds>` and `report`, each with its exact dependencies, so `dvc repro` reruns only what
+changed and `dvc.lock` pins the hash of every input and output. CI fails if `dvc.yaml` is out of
+date with the run list. The `report` stage runs `scripts/build_all.py`, which rebuilds every
+analysis, figure, table and PDF (`--list` shows the steps, `--no-gpu` skips GPU steps).
 
 ```powershell
-python scripts/publish_model.py `
-  --checkpoint checkpoints/<run>/last.pt `
-  --metrics results/<run>/metrics.json --run-name <run>
+dvc dag                      # the graph
+dvc repro report             # bring the report up to date
+dvc push                     # outputs to the DVC remote (set with: dvc remote add --local -d <name> <url>)
 ```
 
-Registered names default to `mnad-<dataset>-<variant>-<mem|nomem>` and the
-explicitly published version gets the `candidate` alias. Production approval
-is a human action; the workflow never promotes models to production. For the
-manual workflow, the selected run must have DVC pointer files committed and
-its content pushed to the private remote, as described above. Registry
-credentials and model artifacts stay outside Git. See
-`models/registry.yaml` and the manually dispatched model-registry workflow.
+### 3. Model versioning and registry
 
-## GitHub DevOps
+`models/registry.yaml` (schema `models/registry.schema.json`) holds every trained model:
+name `mnad-<dataset>-<variant>-<mem|nomem>[-<ablation>]`, version `<epochs>.<seed-2020>.0`,
+stage `production`, `candidate` or `archived`, the data version and content hash it was trained
+on, its configuration hash, its metrics, the commit that registered it, and the SHA-256 of its
+checkpoint, calibration and ONNX export.
 
-- **CI:** Ruff and CPU tests for pull requests; workflow can also be started
-  manually. No push-triggered jobs or training.
-- **Security:** CodeQL, dependency review, and `pip-audit` on pull requests or
-  manual dispatch.
-- **Dependency updates:** Dependabot weekly proposals for Python and Actions.
-- **Release:** a `vMAJOR.MINOR.PATCH` tag publishes source release notes.
-- **Model publishing:** explicit manual workflow; it retrieves the chosen
-  DVC-versioned model/metrics from the configured private S3-compatible remote
-  and requires the `MLFLOW_TRACKING_URI` secret. EDA remains an explicit local
-  command so generated dataset-derived figures are not published as public
-  workflow artifacts.
+```powershell
+python -m scripts.register_models                                   # rebuild from runs, metrics, manifests
+python -m scripts.register_models --verify                          # local files still match?
+python -m scripts.register_models --release mnad-ped2-pred-mem@20.0.0   # GitHub Release with model card
+```
 
-Protect `main` with required CI/security checks and review before enabling
-merges. Workflows are definitions only; none were dispatched during setup.
+A release (tag `model-<name>-v<version>`) carries `model.pt`, the calibration, the ONNX file,
+`metrics.json` and a model card. Promotion to production is a reviewed change to `PRODUCTION`
+in `scripts/register_models.py`. MLflow publishing (`scripts/publish_model.py`) remains
+available as an option for a team with a tracking server.
+
+### 4. Serving: the scoring API
+
+`serve/` is a FastAPI service around `scripts/run_on_video.process_video`, the same code as the
+command line and the console. It resolves the production models from the registry, downloads
+them from their releases and refuses any file whose SHA-256 differs.
+
+```powershell
+uvicorn serve.app:app --port 7860      # then open http://localhost:7860/docs
+python -m serve.smoke                  # every production model loads and scores a clip
+```
+
+`POST /api/score` takes a clip and returns a job; `GET /api/jobs/<job>` reports progress, then the
+per-frame scores, alerts with boxes, and links to the annotated video, score curve and crops.
+Uploads are decoded once to lossless frames (re-encoding shifts the PSNR, and the normal PSNR band
+is only about 2 dB wide), cut to 150 frames and scored one at a time. The `Dockerfile` builds a CPU
+image; on two CPU cores a 150-frame clip takes about two minutes.
+
+Hosting: a Hugging Face Docker Space (free, 2 vCPU, 16 GB) is the recommended host; set the
+repository variable `HF_SPACE` (`<hf-user>/<space>`) and secret `HF_TOKEN`, and the `API image`
+workflow deploys every change. `render.yaml` is a Render Blueprint for the same image (Render's
+free instance is too small for PyTorch; the blueprint uses the `standard` plan).
+
+### 5. Workflows (`.github/workflows/`)
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `ci.yml` | push to main, PR | Ruff, CPU tests (Python 3.10 and 3.11), `dvc.yaml` in sync |
+| `api.yml` | changes to the service or models | build the image, score a clip over HTTP, push to GHCR, deploy the Space |
+| `models.yml` | registry changes, releases, weekly | schema and manifest checks; download every production release, verify SHA-256, run it |
+| `data-sources.yml` | weekly | every pinned source still online and unchanged |
+| `security.yml` | push, PR, weekly | CodeQL, dependency review, `pip-audit` |
+| `train.yml` | manual, self-hosted GPU runner | ingest, `dvc repro`, `dvc push`, register, open a PR |
+| `release.yml` | `v*.*.*` tag | source release notes |
+
+`train.yml` needs a machine with a GPU registered as a self-hosted runner with the label `gpu`;
+GitHub's hosted runners have none.
 
 ## Reporting and evidence policy
 

@@ -429,7 +429,7 @@ Test-time memory & update if regular score $<\gamma$ & same, carried across fram
 \midrule
 Training budget & long schedules & -- & Level A: 2 epochs; Level B: 20 epochs (Ped2 prediction) \\
 Checkpoint & -- & -- & final epoch of the fixed schedule, never selected by test AUC \\
-Reconstruction LR & $2\times10^{-5}$ & -- & $2\times10^{-5}$; the $2\times10^{-4}$ comparison is \notrun \\
+Reconstruction LR & $2\times10^{-5}$ & -- & $2\times10^{-5}$; $2\times10^{-4}$ also run (\cref{tab:reconlr}) \\
 Online scoring & per-video min-max (offline) & -- & added: fixed bounds from normal training videos, clipping, EMA (\cref{sec:fyp}) \\
 20-epoch memory run & -- & -- & resumed from its epoch-5 checkpoint after a Windows data-loader import error; optimizer, scheduler and RNG state restored \\
 \bottomrule
@@ -559,6 +559,33 @@ standard deviation. Following the brief's rule, we report ``no reliable memory g
 that switching memory off also changes the decoder width and the loss, so A1 is a matched-configuration
 comparison, not a single-parameter intervention.}
 
+\subsubsection*{How sure is each number? A video bootstrap}
+A frame AUC computed on twelve videos is one draw: if the benchmark had contained other videos of the same
+scenes, the number would differ. We resample whole test videos with replacement (\bootResamples{} resamples,
+the same resampled video sets for the memory and no-memory model of a pair) and recompute the frame AUC
+and the memory gain on each resample. Resampling videos, not frames, respects the strong correlation between
+neighbouring frames.
+\begin{table}[H]
+\centering\small
+\caption{Frame AUC (\%) with 95\,\% video-bootstrap intervals, and the memory gain $\Delta$ with its own
+interval (paired resamples). The last column is the share of resamples on which memory wins.}
+\label{tab:bootstrap}
+\resizebox{\linewidth}{!}{\input{generated/tab_bootstrap.tex}}
+\tabsrc{results/analysis/bootstrap\_auc.csv; results/analysis/bootstrap\_gain.csv}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bootstrap_intervals.pdf}
+\caption{Left: every run's AUC with its 95\,\% interval; on Ped2 an interval spans \bootPedWidthMin{} to
+\bootPedWidthMax{} points. Right: the memory gain per matched pair. Only intervals that exclude zero support a
+claim, and they point both ways.}
+\label{fig:bootstrap}
+\end{figure}
+\Finding{Of the \bootPairs{} memory/no-memory pairs, \bootSignificant{} have a gain whose interval excludes zero, and
+only \bootSignificantPositive{} of them favours memory: seed 2020 on Ped2 prediction, $[\bootMainLow, \bootMainHigh]$
+points. Seed 2021 and the 20-epoch run favour \emph{no} memory just as clearly. The evaluation-set uncertainty
+alone is as large as the effect being measured, which is the statistical form of the A8 conclusion.}
+
 \subsubsection*{A10: Training length}
 \begin{table}[H]
 \centering\small
@@ -604,6 +631,16 @@ of order $10^{-6}$: queries sit almost exactly on their items.}
 on Ped2 (\distaucPedPredMemTwo{} at 2 epochs, \distaucPedPredMemTwenty{} at 20, near chance). For
 reconstruction, the distance is as informative as PSNR (\distaucPedReconMemTwo{} on Ped2).}
 \label{fig:decomposition}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{score_space.pdf}
+\caption{Every scored frame in the plane of the two score terms, 2-epoch prediction models with memory; dashed
+lines are equal fused score ($\lambda=0.6$). On Ped2 the normal frames (grey) separate from the abnormal ones
+along the PSNR axis, while the memory term stays near zero for most frames of both classes. On Avenue the memory
+term spreads the abnormal frames upwards, away from the dense normal cluster near the origin, which is why the
+fusion helps there and not on Ped2.}
+\label{fig:scorespace}
 \end{figure}
 \begin{table}[H]
 \centering\small
@@ -656,9 +693,72 @@ distance alone is \distOnlyGainMin{} to \distOnlyGainMax{} points better than MS
 (\distFusedLtwoTwo{} vs.\ \distFusedMseTwo) and drops at 20 (\distFusedLtwoTwenty{} vs.\
 \distFusedMseTwenty), so following the official MSE is the safer default.}
 
-\subsubsection*{Ablations not run}
-A2 (memory size $M$), A3 (loss weights $\lambda_c,\lambda_s$), A6 (temperature) and the reconstruction
-learning-rate comparison ($2\times10^{-4}$) each need new training runs and are \notrun.
+\subsubsection*{A2, A3 \& A6: Retraining the memory}
+Each setting is a new Ped2 prediction model trained for two epochs with seed 2020; only the named setting
+differs from the paper configuration (a test checks the configuration files). Seed 2020 is the best of the
+three A8 seeds, so the paper setting sits at the top of the seed range (\seedBandLow{} to \seedBandHigh, a
+spread of \seedBandWidth{} points): a single retrained run has to be read against that spread.
+\begin{table}[H]
+\centering\small
+\begin{minipage}[t]{0.34\linewidth}\centering
+\caption{A2: memory size.}\label{tab:a2}
+\resizebox{\linewidth}{!}{\input{generated/tab_a2_memory_size.tex}}
+\tabsrc{results/ablations/A2.csv}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\linewidth}\centering
+\caption{A3: memory-loss weights.}\label{tab:a3}
+\resizebox{\linewidth}{!}{\input{generated/tab_a3_loss_weights.tex}}
+\tabsrc{results/ablations/A3.csv}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering
+\caption{A6: read temperature.}\label{tab:a6}
+\resizebox{\linewidth}{!}{\input{generated/tab_a6_temperature.tex}}
+\tabsrc{results/ablations/A6.csv}
+\end{minipage}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{retraining_ablations.pdf}
+\caption{A2, A3 and A6 (frame AUC, \%). Top: the fused score moves by up to \retrainMSpread{} points while PSNR
+alone stays between \retrainPsnrMin{} and \retrainPsnrMax{} for every setting. Bottom: the memory distance alone,
+which is what the settings actually change. Shaded: the A8 seed range of the paper setting.}
+\label{fig:retraining}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{memory_ablation_usage.pdf}
+\caption{How the memory is used by each retrained model (nearest item over sampled test queries). Top: items
+that receive more than 1\,\% of queries. Bottom: share of queries on the busiest item, against the brief's
+collapse warning at 90\,\%; only $\lambda=1$ crosses it (\useLamOneBusiest\,\%).}
+\label{fig:memory-usage-ablations}
+\end{figure}
+\Finding{The memory settings act only through the distance term. Across all ten models the PSNR-only AUC stays
+within \retrainPsnrMin--\retrainPsnrMax, while the fused AUC ranges from \retrainFusedMin{} to \retrainFusedMax; in A2 and A6
+the fused AUC ranks the settings exactly as the distance-only AUC does. \textbf{A2:} $M=5$ is worst (\retrainMFive; its distance is at chance,
+\retrainMFiveDist), $M=20$ best (\retrainMTwenty) and uses \useMTwentyItems{} of its 20 items instead of
+\usePaperItems{} of 10. \textbf{A3:} a smaller weight than the paper's is better ($\lambda=0.01$:
+\retrainLamHundredth{}, \useLamHundredthItems{} items used); $\lambda=1$ pushes \useLamOneBusiest\,\% of queries
+onto one item, the brief's collapse warning; with no memory loss at all every item is used but items are no
+longer distinct (mean item--item cosine \useLamZeroCos), and the distance alone reaches \retrainLamZeroDist{}, the best
+of any model, presumably because the compactness loss no longer pulls the queries onto the items. \textbf{A6:} a sharp read ($\tau=0.1$,
+\retrainTauTenth) hurts; $\tau=0.5$ and the paper's $\tau=1$ tie. \retrainOutsideSeedBand{} settings land above the
+seed range, all by less than its width, so the evidence that any of them beats the paper is one run each; the
+pattern, distance quality driving the fused score, is consistent across all three sweeps.}
+
+\subsubsection*{Reconstruction learning rate under the two-epoch budget}
+The brief (Section 7.1) warns that the paper's reconstruction learning rate of $2\times10^{-5}$ may be too small for
+two epochs, and asks for both. Both were trained, for the memory and the no-memory model.
+\begin{table}[H]
+\centering\small
+\caption{Ped2 reconstruction, frame AUC (\%), 2 epochs. $2\times10^{-4}$ is a deviation from the paper.}
+\label{tab:reconlr}
+\input{generated/tab_recon_lr.tex}
+\tabsrc{results/ablations/recon\_lr.csv}
+\end{table}
+\Finding{The faster learning rate helps the no-memory model (\reconLrNomemChange{} points) and hurts the memory
+model (\reconLrMemChange), so the memory gain on Ped2 reconstruction flips from \reconLrGainSlow{} to
+\reconLrGainFast. The A1 reconstruction gain therefore depends on a learning rate that is too low for the
+no-memory model at this budget, which is one more reason the memory gain is not reliable at two epochs.}
 
 \subsection{Where the per-video protocol misleads}\label{sec:minmax}
 \begin{table}[H]
@@ -690,6 +790,33 @@ models rise on the abnormal intervals; in the entirely abnormal videos 08--11 pe
 stretches the score to fill $[0,1]$.}
 \label{fig:timelines}
 \end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{avenue_score_timelines.pdf}
+\caption{The same view for all 21 CUHK Avenue test videos (2-epoch prediction models; per-video AUC at top
+right, memory / no memory). Most events are short peaks that both models catch, and the two curves move
+together. Of the five videos below 70 in AUC, 08 and 18 are short and mostly abnormal, so per-video
+normalisation stretches their few normal frames upwards; in 10, 16 and 20 normal frames carry peaks as high as
+the event's.}
+\label{fig:avenue-timelines}
+\end{figure}
+
+\subsubsection*{How much do the Avenue labels matter?}
+Avenue has two sets of frame labels in circulation: the official frame-level ground truth used by Park et al.,
+and the labels derived from the CUHK pixel masks (a frame is abnormal when its mask is non-empty). They
+disagree on \labelSensFrames{} frames. We rescored the saved scores under both.
+\begin{table}[H]
+\centering\small
+\caption{Avenue frame AUC (\%) of the same scores under the two label sets.}
+\label{tab:labelsens}
+\input{generated/tab_label_sensitivity.tex}
+\tabsrc{results/analysis/label\_sensitivity\_avenue.csv}
+\end{table}
+\Finding{The label set alone moves Avenue AUC by \labelSensMin{} to \labelSensMax{} points, the same order as
+the memory gain itself (\labelSensPredGainOfficial{} points under the official labels, \labelSensPredGainMask{}
+under the mask labels). Every Avenue number in this report uses the official labels, as the paper does; a
+comparison with another paper is only valid if it states which labels it used.}
 
 \begin{figure}[H]
 \centering
@@ -790,30 +917,92 @@ The memory distance map (third) fires on image borders and the walkway edge, not
 item (fourth) splits the image into walkway and background: the memory encodes \emph{scene layout}.}
 \label{fig:localisation}
 \end{figure}
-\Verdict{Not supported. The memory learned a spatial layout code (walkway vs.\ background), used the same way
-for normal and abnormal frames, and queries collapse onto their items (compactness $\approx10^{-6}$). This
-explains the weak distance-only AUC on Ped2 and the absence of a reliable memory gain.}
+The whole-frame view above samples positions at random, so most abnormal-frame queries come from the normal
+background around a small anomaly. To look at the anomaly itself, we took every query \emph{inside} the
+ground-truth mask of an abnormal Ped2 frame and paired it with a control: the query at the same grid position
+in the nearest normal frame of the same video (\mqPairs{} pairs, 2-epoch model with memory).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{memory_assignment.pdf}
+\caption{What each memory item stands for: for every query position the nearest item, painted over the scene.
+Only \mqItemsUsed{} items are used, one for the walkway (\mqTopShare\,\% of positions) and one for the
+background (\mqSecondShare\,\%); the other eight items are almost never the nearest.}
+\label{fig:memory-assignment}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{memory_attention.pdf}
+\caption{Read weights of the ten items over one abnormal frame (video \mqAttnVideo, frame \mqAttnFrame). The
+softmax over items is almost flat: weights range from \mqAttnMin{} to \mqAttnMax{} against a uniform 0.1, so
+every read mixes all items, and the two used items dominate only slightly.}
+\label{fig:memory-attention}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{memory_query_space.pdf}
+\caption{Queries at the anomaly against position-matched normal queries. Left: PCA of the residual from the
+nearest item. Centre: t-SNE of the queries. Right: distance to the nearest item ($1-\cos$, log axis); abnormal
+queries sit about \mqRatio{} times further from their item on average.}
+\label{fig:memory-query}
+\end{figure}
+\Verdict{Partly supported. The memory did not learn prototypes of normal \emph{appearance}: it learned a
+two-item layout code (walkway vs.\ background), reads are nearly uniform, and on whole frames normal and abnormal
+queries look alike, which explains the weak distance-only AUC on Ped2. At the anomaly itself the picture
+changes: abnormal queries sit \mqRatio{} times further from their nearest item than position-matched normal
+ones (mean $1-\cos$ of $\mqAbnormal\times10^{-5}$ against $\mqNormal\times10^{-5}$); that distance alone separates
+them with an AUC of \mqNearestAuc, and a linear probe on the queries reaches \mqProbeAuc{} (5-fold). The signal
+exists but is local and tiny, and the frame-wide mean distance dilutes it, the same mechanism that E1 exploits
+for PSNR.}
 
 \subsection{E4: Robustness to camera corruptions}
 \textbf{Hypothesis.} Prototypes of normal appearance should make the memory model more robust to global
 image changes than the no-memory model.
+
+\textbf{Setup.} The full grid of the brief: Gaussian noise, brightness scaling, Gaussian blur and JPEG
+compression, \robustCells{} corrupted copies of the Ped2 test set in all, each scored by five models: the
+20- and 2-epoch pairs with and without memory, and the memory model retrained with photometric augmentation
+(E13, below). Every cell of \cref{tab:e4} is the change from that model's own clean AUC, so models of
+different clean accuracy can be compared.
 \begin{table}[H]
 \centering\small
 \input{generated/tab_e4_robustness.tex}
-\caption{E4: AUC (\%) under synthetic corruptions of the test frames, 20-epoch Ped2 models.}\label{tab:e4}
+\caption{E4 and E13: change in Ped2 frame AUC (points) under each corruption, relative to the model's clean AUC
+(first row). Same frames, same labels, same scoring for every model.}\label{tab:e4}
 \tabsrc{results/ablations/E4.csv}
 \end{table}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth]{robustness.pdf}
-\caption{E4. Arrows run from clean to corrupted AUC. The memory model loses more under brightness and blur;
-under noise and JPEG compression the memory model gains slightly and the no-memory model loses at most about one point.}
+\includegraphics[width=\linewidth]{robustness_grid.pdf}
+\caption{E4 and E13: frame AUC against corruption strength. Brightness is the only corruption that breaks the
+models, and the augmented model (violet) breaks earliest.}
 \label{fig:robustness}
 \end{figure}
-\Verdict{Not supported. Under blur the memory model's AUC changes by \robustBlurMem{} points against
-\robustBlurNomem{} for the no-memory model, and by \robustBrightMem{} under brightness;
-under noise and JPEG it slightly gains. Brightness and blur, the corruptions a real camera produces at dusk
-or out of focus, hurt the memory model most.}
+\Verdict{Not supported. The 20-epoch memory model loses more than its no-memory twin in
+\robustMemWorseCells{} of the \robustCells{} cells (mean change \robustMeanMemTwenty{} against
+\robustMeanNomemTwenty{} points). Under blur 5 it loses \robustBlurMem{} against \robustBlurNomem{}, and under
+brightness $\times1.5$ \robustBrightMem{} against \robustBrightNomem{}; only strong noise ($\sigma=0.1$) favours it
+(\robustNoiseHighMem{} against \robustNoiseHighNomem). Brightening is the corruption that matters: at $\times1.5$ the four
+models without augmentation lose between \robustWorstNomemTwoTxt{} and \robustWorstMemTwoTxt{} points, while
+darkening, JPEG and mild noise cost each of them only a few.}
+
+\subsection{E13: Does training with corruptions help?}
+\textbf{Hypothesis.} Training the memory model on frames with random brightness ($\times0.7$ to $\times1.3$) and
+noise ($\sigma\le0.05$), the same factor for every frame of a training window, should shrink the E4 losses
+at a small cost in clean AUC.
+
+\textbf{Result.} The augmented model (\cref{tab:e4}, last column; same 2-epoch budget and seed as the baseline)
+costs \augCleanCost{} points of clean AUC (\augCleanAuc). Its change under corruption is smaller than the
+baseline's in \augBetterCells{} of the \robustCells{} cells, but its absolute AUC is higher in only
+\augAbsBetterCells. Its mean change is \robustMeanAug{} points against \robustMeanMemTwo{} for the baseline.
+At the bright end it collapses: \brightMidAugAuc{} at $\times1.2$, a factor inside its training range
+(baseline \brightMidBaseAuc), and \brightHighAugAuc{} at $\times1.5$ (baseline \brightHighBaseAuc). At
+$\times1.5$ its PSNR-only AUC is \brightHighAugPsnrAuc, below chance: the augmented model predicts the
+abnormal frames of the brightened clips \emph{better} than the normal ones, so the ranking inverts. We have
+not isolated why; clipping at white removes texture that the anomalies (cyclists, carts) and the
+background lose to different degrees, which is the first thing to test.
+\Verdict{Not supported. One retrained run of photometric augmentation made the model less robust where it
+mattered most and cost clean accuracy. A wider brightness range, augmentation applied to inputs only, or
+per-frame contrast normalisation are untested alternatives.}
 
 % ================================================================== 7
 \section{FYP components: from benchmark to stream}\label{sec:fyp}
@@ -907,24 +1096,72 @@ The right threshold is a site decision that trades false alarms (at P95 on Avenu
 offline replay reproduces the live pipeline's alert and event counts on every video at the default
 (\cref{tab:alerts}); alert boundaries can differ by a few frames.}
 
+\subsubsection*{Does persistence actually cut false alarms?}
+The brief's claim for persistence is that, at the same event recall, it lowers the false-alarm count. Testing it
+needs the whole trade-off, not one threshold, so we swept the threshold finely over the calibrated scale
+(161 values) for each persistence window and kept, for every recall level, the fewest false alarms
+that reach it.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{operating_curve_log.pdf}
+\caption{Event recall against false alarms per hour of normal footage (log axis; ``0'' is drawn at the
+left edge), one Pareto line per persistence window. Diamonds: the calibrated percentiles; star: the deployed
+default. Right: the fewest false alarms on Avenue that reach a given event recall.}
+\label{fig:operating-log}
+\end{figure}
+\begin{table}[H]
+\centering\small
+\caption{Avenue: the fewest false alarms (count, over \opAvenueNormalSeconds\,s of normal footage) that reach
+each event recall, for each persistence window.}
+\label{tab:persistence}
+\input{generated/tab_persistence_claim.tex}
+\tabsrc{results/analysis/persistence\_claim.csv; results/analysis/operating\_dense.csv}
+\end{table}
+\Finding{Supported on Avenue: to detect 80\,\% of events, the detector needs \persistNoneFa{} false alarms without
+persistence, \persistHalfFa{} with the deployed 0.5\,s and \persistOneFa{} with 1\,s. Persistence removes the
+short, isolated threshold crossings that make up most false alarms, while real events last long enough to
+survive it. On Ped2 every recall the detector reaches (up to \persistPedMaxRecall\,\%) is reached with no false
+alarm at all, so the test cannot discriminate there.}
+
+\subsubsection*{How late is an alert?}
+Persistence has a price: an alert can only fire once the score has stayed high for the window. We measured, for
+every ground-truth event at the default operating point, the time from the event's first abnormal frame to the
+alert that detects it.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{latency_and_separation.pdf}
+\caption{Left and centre: the causal score of normal and abnormal test frames, with the calibrated P90 and
+P99.5 thresholds. On Avenue the P99.5 threshold lies at the top of the calibrated range, so only the abnormal
+frames whose score is clipped at the ceiling can cross it. Right: time from event onset to alert for each
+detected event at the default (P99.5, 0.5\,s), against event length; dashed line: the persistence window;
+missed events are drawn in the grey band below.}
+\label{fig:latency}
+\end{figure}
+\Finding{Detected events are flagged a median \latPedMedian\,s after onset on Ped2 (at most \latPedMax\,s) and
+\latAvenueMedian\,s on Avenue, longer than the \latPedPersist\,s persistence window: the causal score crosses the
+strict P99.5 threshold well after onset, so most of the delay comes from the score, not from the alert rule. At the
+default, \latPedDetected{} of \latPedEvents{} Ped2 events and \latAvenueDetected{} of \latAvenueEvents{} Avenue
+events are detected; the missed Avenue events are short (\latAvenueMissedMeanLength\,s on average).}
+
 \subsection{Localisation and crops}
 At the peak frame of each alert, the prediction-error map is blurred, thresholded at half its maximum, and the
 largest connected region above a minimum area becomes the box; the crop is saved for the FYP's
 super-resolution stage. \Cref{fig:localisation} shows that the prediction error, not the memory distance, is
 the signal that localises.
 
-Ped2 ships pixel masks for all twelve test videos, so the brief's localisation metrics are measured
+Ped2 ships pixel masks for all twelve test videos, and Avenue ships one mask volume per test video
+(\file{testing\_label\_mask}), so the brief's localisation metrics are measured on both
 (\cref{tab:localisation}). The evaluation pass that produced the boxes reproduces the logged PSNR of every frame
 exactly. A frame is a \emph{hit} when the box centre lies inside the ground-truth mask; IoU is taken against
 the bounding box of the best-matching ground-truth region (a connected component of the mask). Frames without
 ground truth count as misses.
 \begin{table}[H]
 \centering\small
-\caption{Localisation on Ped2 against the pixel masks, 20-epoch model, causal score with persistence.
-The last row scores every ground-truth abnormal frame, whether or not an alert was raised.}
+\caption{Localisation against the pixel masks, causal score with persistence. The last row of each block scores
+every ground-truth abnormal frame, whether or not an alert was raised.}
 \label{tab:localisation}
 \input{generated/tab_localisation.tex}
-\tabsrc{results/analysis/localisation\_ped2.csv}
+\tabsrc{results/analysis/localisation\_ped2.csv; results/analysis/localisation\_avenue.csv}
 \end{table}
 \begin{figure}[H]
 \centering
@@ -935,12 +1172,29 @@ frames where the cyclist is at the frame edge and the error peaks on a pedestria
 the full frame.}
 \label{fig:localisation-alerts}
 \end{figure}
-\Finding{At the default operating point (\locAlerts{} alerts, \locFrames{} alert frames) the box centre is on the
+\Finding{On Ped2, at the default operating point (\locAlerts{} alerts, \locFrames{} alert frames) the box centre is on the
 anomaly in \locHit\,\% of alert frames and the box overlaps it with IoU$\ge$0.3 in \locIou\,\%; the cropped peak frame
 is a hit in \locPeakHits{} of \locPeakFrames{} alerts. Alert frames localise better than the average abnormal frame
 (\locRefHit\,\% hits over all \locRefFrames{}), because an alert fires when the error is strong. A looser
 threshold (P90) brings in weaker frames and the hit rate drops to \locLooseHit\,\%. So the crops handed to the
-FYP's super-resolution stage mostly contain the anomaly. These are five alerts on one dataset; Avenue localisation is \notrun.}
+FYP's super-resolution stage mostly contain the anomaly.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{localisation_alerts_avenue.pdf}
+\caption{The same rule on Avenue (2-epoch model). The box centre lands on the person in almost every alert
+frame, but the box covers only the fastest-moving part (a shoulder, a swinging bag) of a person who fills a
+large part of the frame. The lowest-IoU frames include a person leaving at the left edge after the
+ground-truth event has ended.}
+\label{fig:localisation-alerts-avenue}
+\end{figure}
+\Finding{On Avenue the box centre is on the anomaly in \locAvHit\,\% of the \locAvFrames{} alert frames
+(\locAvAlerts{} alerts), as on Ped2, but IoU$\ge$0.3 is reached in only \locAvIou\,\% (mean IoU \locAvMeanIou).
+The error map points at the anomaly, but the half-maximum box covers only its fastest-moving part, while the
+Avenue masks cover whole people close to the camera. So the crops show \emph{where} to look, not the whole
+object; for the FYP's super-resolution stage the box should be grown to the connected moving region, or
+replaced by a person detector seeded at the box centre. A looser threshold (P90, \locAvLooseFrames{} frames)
+drops the hit rate to \locAvLooseHit\,\%.}
 
 \subsection{Speed}
 \begin{table}[H]
@@ -1035,11 +1289,13 @@ campus footage, which is \notrun.
   \item \textbf{Noisy false-alarm rates.} The benchmarks contain \opPedNormalSeconds\,s (Ped2) and
         \opAvenueNormalSeconds\,s (Avenue) of normal footage; hourly rates extrapolated from them are proxies.
   \item \textbf{Calibration} uses two normal training videos per dataset (\calVideos).
-  \item \textbf{Single seed} for everything except A8; A8 shows that seed variation exceeds the memory effect.
-  \item \textbf{Not run:} A2, A3, A6, reconstruction LR $2\times10^{-4}$ (need training);
-        Avenue localisation (its masks are in the Avenue download but were not converted); ShanghaiTech (archive missing parts \texttt{ae} and
-        \texttt{ag}); campus footage (none recorded); Jetson deployment (no device); an Avenue mask-label
-        sensitivity check.
+  \item \textbf{Single seed} for everything except A8; A8 shows that seed variation exceeds the memory effect, and
+        the video bootstrap (\cref{tab:bootstrap}) shows the test set alone is as uncertain. Each A2, A3, A6 and
+        E13 setting is one retrained run.
+  \item \textbf{Localisation boxes are partial on Avenue.} The box finds the anomaly but covers only its
+        fastest-moving part (\cref{fig:localisation-alerts-avenue}).
+  \item \textbf{Not run:} ShanghaiTech (the archive on disk lacks parts \texttt{ae} and \texttt{ag}); campus footage
+        (none recorded); Jetson deployment (no device).
 \end{itemize}
 
 % ================================================================== 10
@@ -1139,7 +1395,8 @@ python -m pytest                              # 280 tests; see tests/README.md
 \subsection{Experiment log summary}
 \file{EXPERIMENT\_LOG.md} records, in order: environment and data checks; the one-epoch pilot (excluded from
 results); the eight Level A runs; the 20-epoch Ped2 pair, including the resume at epoch 5; seeds 2021 and
-2022; ablations A1, A4, A5, A8, A9, A10; extensions E1, E2, E4, E12; calibration, alerts, speed and ONNX;
+2022; ablations A1, A4, A5, A8, A9, A10; extensions E1, E2, E4, E12; the retraining queue (A2, A3, A6,
+E13, the reconstruction learning rate) and the full E4 grid; calibration, alerts, speed and ONNX;
 the code review and refactor; the evaluator extensions and the GPU evaluations for the E1 sweep, A7 and fp16;
 the offline analyses; the speed table; the qualitative figures; the operations console; the report
 assets and their verification; and the web app. Every row names its command and output files.

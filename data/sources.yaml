@@ -1,0 +1,42 @@
+# Where every dataset comes from, and the exact bytes we trained on.
+# scripts/ingest.py downloads anything missing, refuses any file whose SHA-256
+# differs, extracts, converts to the frame layout, validates and writes a
+# manifest under data/manifests/. Change a checksum only with a new version.
+schema_version: 1
+datasets:
+  ped2:
+    version: "1.0.0"
+    archives:
+      - file: data/UCSD_Anomaly_Dataset.tar.gz
+        url: http://www.svcl.ucsd.edu/projects/anomaly/UCSD_Anomaly_Dataset.tar.gz
+        bytes: 740306953
+        sha256: 2329af326951f5097fdd114c50e853957d3e569493a49d22fc082a9fd791915b
+    labels:
+      - file: data/frame_labels_ped2.npy
+        url: https://github.com/cvlab-yonsei/MNAD/raw/master/data/frame_labels_ped2.npy
+        bytes: 16208
+        sha256: 229b1561a7b45f6dd694bae837820e92171c97e18243ec8d9693518bc0f33c22
+    expected:
+      training_videos: 16
+      testing_videos: 12
+      testing_frames: 2010
+  avenue:
+    version: "1.0.0"
+    archives:
+      - file: data/Avenue_Dataset.zip
+        url: http://www.cse.cuhk.edu.hk/leojia/projects/detectabnormal/Avenue_Dataset.zip
+        bytes: 813227845
+        sha256: fc9cb8432a11ca79c18aa180c72524011411b69d3b0ff27c8816e41c0de61531
+      - file: data/ground_truth_demo.zip
+        url: http://www.cse.cuhk.edu.hk/leojia/projects/detectabnormal/ground_truth_demo.zip
+        bytes: 931269
+        sha256: 60fec1728ec8f73a58aad3aeb5729d70a805a47e0b8eb4bf91ab67ef06386d77
+    labels:
+      - file: data/frame_labels_avenue.npy
+        url: https://github.com/cvlab-yonsei/MNAD/raw/master/data/frame_labels_avenue.npy
+        bytes: 15452
+        sha256: 72df559ad321e9a06892cd41f4e6731031d9a8a51c06685f0497bc6b9d3ef5c6
+    expected:
+      training_videos: 16
+      testing_videos: 21
+      testing_frames: 15324

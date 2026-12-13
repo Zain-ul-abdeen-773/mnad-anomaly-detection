@@ -16,6 +16,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from src.data.dataset import WindowDataset
+from src.ext.augment import augment_windows
 from src.models.mnad import MNAD
 from src.utils.io import git_revision, load_checkpoint, load_config
 from src.utils.seed import seed_worker, set_seed
@@ -119,6 +120,8 @@ def train(
         if "data_loader_generator_state" in saved:
             generator.set_state(saved["data_loader_generator_state"].cpu())
 
+    augment = config.get("augment")
+    augment_generator = torch.Generator().manual_seed(int(config["seed"]) + 1)
     use_amp = bool(config.get("amp", False)) and device.type == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     variant_is_prediction = config["variant"] == "pred"
@@ -154,6 +157,13 @@ def train(
             progress = tqdm(loader, desc=f"{run_name} epoch {epoch_index + 1}")
             for iteration, windows in enumerate(progress):
                 windows = windows.to(device, non_blocking=True)
+                if augment:
+                    windows = augment_windows(
+                        windows,
+                        augment_generator,
+                        tuple(augment.get("brightness", (0.7, 1.3))),
+                        float(augment.get("max_noise_sigma", 0.05)),
+                    )
                 inputs, target = (
                     (windows[:, :12], windows[:, 12:])
                     if variant_is_prediction

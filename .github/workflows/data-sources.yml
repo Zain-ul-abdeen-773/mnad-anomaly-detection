@@ -1,0 +1,30 @@
+name: Data sources
+
+# Weekly check that every dataset source in data/sources.yaml is still online and unchanged:
+# small files (the frame labels) are downloaded and hashed, the large archives are compared by
+# size. A changed source fails the run; an unreachable one is reported as a warning (the CUHK
+# server that hosts Avenue is often slow to answer).
+
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  push:
+    branches: [main]
+    paths: ["data/sources.yaml", "scripts/ingest.py", ".github/workflows/data-sources.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: python -m pip install numpy pyyaml opencv-python-headless torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Probe the sources
+        run: python -m scripts.ingest --probe

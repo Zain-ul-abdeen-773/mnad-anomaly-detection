@@ -2,14 +2,23 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MNAD dataset registry",
   "type": "object",
-  "required": ["schema_version", "datasets"],
+  "required": [
+    "schema_version",
+    "datasets"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {
+      "const": 1
+    },
     "datasets": {
       "type": "object",
       "properties": {
-        "ped2": {"$ref": "#/$defs/dataset"},
-        "avenue": {"$ref": "#/$defs/dataset"}
+        "ped2": {
+          "$ref": "#/$defs/dataset"
+        },
+        "avenue": {
+          "$ref": "#/$defs/dataset"
+        }
       },
       "additionalProperties": false
     }
@@ -28,15 +37,51 @@
         "sha256_manifest"
       ],
       "properties": {
-        "status": {"enum": ["not_registered", "registered", "blocked"]},
-        "dataset_root": {"type": "string"},
-        "labels": {"type": "string"},
-        "citation": {"type": "string"},
-        "license_review": {"enum": ["pending", "approved", "restricted"]},
-        "version": {"type": ["string", "null"]},
-        "dvc_pointer": {"type": "string"},
-        "sha256_manifest": {"type": ["string", "null"]},
-        "notes": {"type": "string"}
+        "status": {
+          "enum": [
+            "not_registered",
+            "registered",
+            "blocked"
+          ]
+        },
+        "dataset_root": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "license_review": {
+          "enum": [
+            "pending",
+            "approved",
+            "restricted"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dvc_pointer": {
+          "type": "string"
+        },
+        "sha256_manifest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       },
       "additionalProperties": false
     }

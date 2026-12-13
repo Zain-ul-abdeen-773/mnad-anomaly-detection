@@ -1,0 +1,59 @@
+name: Model registry
+
+# models/registry.yaml is the model registry: every trained version, its stage (production,
+# candidate, archived), the data version it was trained on and the SHA-256 of its files.
+# Production models are published as GitHub Releases (tag model-<name>-v<version>) by
+#   python -m scripts.register_models --release <name>@<version>
+# This workflow checks that the registry is well formed and that every released production model
+# downloads, matches its registered SHA-256 and runs end to end on a CPU.
+
+on:
+  push:
+    branches: [main]
+    paths: ["models/**", "data/registry.yaml", "data/manifests/**", "pipeline/runs.yaml",
+            "serve/models.py", "serve/smoke.py", ".github/workflows/models.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["models/**", "data/registry.yaml", "data/manifests/**", "pipeline/runs.yaml"]
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 4 * * 1"      # weekly: release assets can be deleted or replaced
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    name: Validate and smoke-test the production models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-serve.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-serve.txt jsonschema pytest
+      - name: Registries follow their schemas and agree with the data manifests
+        run: pytest -q -p no:cacheprovider tests/unit/test_devops.py -k "registr or version or manifest"
+      - name: Production releases download, verify and run
+        run: python -m serve.smoke
+      - name: Summary
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import yaml
+          registry = yaml.safe_load(open("models/registry.yaml"))
+          print("| Model | Version | Stage | Frame AUC | Release |\n|---|---|---|---|---|")
+          for m in registry["models"]:
+              if m["stage"] != "archived":
+                  url = m.get("release", {}).get("url", "")
+                  print(f"| {m['name']} | {m['version']} | {m['stage']} | {100 * m['metrics']['auc']:.2f} | {url} |")
+          print(f"\n{sum(m['stage'] == 'archived' for m in registry['models'])} archived versions not listed.")
+          EOF

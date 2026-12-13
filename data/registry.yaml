@@ -1,22 +1,26 @@
 schema_version: 1
 datasets:
   ped2:
-    status: not_registered
+    status: registered
     dataset_root: dataset/ped2
     labels: data/frame_labels_ped2.npy
     citation: UCSD Anomaly Detection Dataset, Ped2 subset
     license_review: pending
-    version: null
-    dvc_pointer: dataset/ped2.dvc
-    sha256_manifest: null
-    notes: Frames and labels are staged locally and evaluated; DVC registration is still pending. Never commit raw frames.
+    version: 1.0.0
+    dvc_pointer: dvc.lock (stage ingest_ped2)
+    sha256_manifest: data/manifests/ped2.json
+    notes: Ingested by scripts/ingest.py from the pinned archives in data/sources.yaml;
+      frames versioned by DVC (dvc.yaml stage ingest). Never commit raw frames.
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
   avenue:
-    status: not_registered
+    status: registered
     dataset_root: dataset/avenue
     labels: data/frame_labels_avenue.npy
     citation: CUHK Avenue Dataset
     license_review: pending
-    version: null
-    dvc_pointer: dataset/avenue.dvc
-    sha256_manifest: null
-    notes: Frames and labels are staged locally and evaluated; DVC registration is still pending. Avenue mask-label sensitivity remains unrun. Never commit raw frames.
+    version: 1.0.0
+    dvc_pointer: dvc.lock (stage ingest_avenue)
+    sha256_manifest: data/manifests/avenue.json
+    notes: Ingested by scripts/ingest.py from the pinned archives in data/sources.yaml;
+      frames versioned by DVC (dvc.yaml stage ingest). Never commit raw frames.
+    content_sha256: 0a23626cf8c2e4221da385121b6e4bedca965c5511201acf388fb5a2a9b931a0

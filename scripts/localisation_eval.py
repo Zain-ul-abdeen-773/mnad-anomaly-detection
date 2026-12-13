@@ -54,13 +54,46 @@ from src.ext.persistence import persistence_alerts, smooth_ema  # noqa: E402
 from src.models.mnad import load_model  # noqa: E402
 from src.viz.style import apply_style, save  # noqa: E402
 
+SETTINGS = {
+    # dataset: (run, checkpoint file, calibration, fps)
+    "ped2": ("ped2_pred_mem_e20_s2020", "epoch_20.pt", "calibration_ped2_e20.json", 15.0),
+    "avenue": ("avenue_pred_mem_e2_s2020", "best.pt", "calibration_avenue_e2.json", 25.0),
+}
+DATASET = "ped2"
 RUN = "ped2_pred_mem_e20_s2020"
 CHECKPOINT = Path("checkpoints") / RUN / "epoch_20.pt"
 CALIBRATION = Path("results/calibration_ped2_e20.json")
 MASKS = Path("dataset/raw/ped2_source")
+AVENUE_MASKS = Path("dataset/raw/ground_truth_demo.zip")
 FRAMES = Path("dataset/ped2/testing/frames")
 OUT = Path("results/analysis")
 FPS, OFFSET, EMA_ALPHA = 15.0, 4, 0.3
+_AVENUE_CACHE: dict[str, list[np.ndarray]] = {}
+
+
+def use(dataset: str) -> None:
+    """Point the module at one dataset (Ped2 is the default)."""
+    global DATASET, RUN, CHECKPOINT, CALIBRATION, FRAMES, FPS
+    run, checkpoint, calibration, fps = SETTINGS[dataset]
+    DATASET, RUN, FPS = dataset, run, fps
+    CHECKPOINT = Path("checkpoints") / run / checkpoint
+    CALIBRATION = Path("results") / calibration
+    FRAMES = Path("dataset") / dataset / "testing" / "frames"
+
+
+def avenue_masks(video: str) -> list[np.ndarray]:
+    """CUHK Avenue pixel masks of one test video, from the official ``testing_label_mask/<n>_label.mat``."""
+    if video not in _AVENUE_CACHE:
+        import io
+        import zipfile
+
+        from scipy.io import loadmat
+        _AVENUE_CACHE.clear()
+        with zipfile.ZipFile(AVENUE_MASKS) as archive:
+            raw = archive.read(f"ground_truth_demo/testing_label_mask/{int(video)}_label.mat")
+        volume = loadmat(io.BytesIO(raw))["volLabel"]
+        _AVENUE_CACHE[video] = [np.asarray(volume[0, i]) for i in range(volume.shape[1])]
+    return _AVENUE_CACHE[video]
 PERSISTENCE_SECONDS = (0.3, 0.5, 1.0)
 DEFAULT = ("99.5", 0.5)
 IOU_HIT = 0.3
@@ -81,6 +114,14 @@ def mask_files(video: str) -> list[Path]:
 
 
 def gt_mask(video: str, frame: int, shape: tuple[int, int]) -> np.ndarray:
+    if DATASET == "avenue":
+        masks = avenue_masks(video)
+        if len(masks) != len(list((FRAMES / video).iterdir())):
+            raise ValueError(f"video {video}: mask count does not match frame count")
+        mask = masks[frame].astype(np.uint8)
+        if mask.shape != shape:
+            mask = cv2.resize(mask, shape[::-1], interpolation=cv2.INTER_NEAREST)
+        return mask > 0
     files = mask_files(video)
     if len(files) != len(list((FRAMES / video).iterdir())):
         raise ValueError(f"video {video}: mask count does not match frame count")
@@ -199,15 +240,16 @@ def figure(selected: list[tuple[str, dict[str, Any]]]) -> None:
     for slot in range(len(selected), 12):
         for axis in (axes[2 * (slot // 6), slot % 6], axes[2 * (slot // 6) + 1, slot % 6]):
             axis.axis("off")
-    fig.suptitle("Ped2 alert frames at the default operating point: box (red), ground-truth mask (green), crop below",
+    fig.suptitle(f"{'Ped2' if DATASET == 'ped2' else 'Avenue'} alert frames at the default operating point: box (red), ground-truth mask (green), crop below",
                  fontsize=10)
     fig.tight_layout()
-    save(fig, "localisation_alerts")
+    save(fig, "localisation_alerts" if DATASET == "ped2" else f"localisation_alerts_{DATASET}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.parse_args()
+    parser.add_argument("--dataset", choices=sorted(SETTINGS), default="ped2")
+    use(parser.parse_args().dataset)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     records, psnr_gap = localise_every_frame(device)
     worst = max(float(gap.max()) for gap in psnr_gap.values())
@@ -215,7 +257,7 @@ def main() -> None:
     if worst > 0.05:
         raise RuntimeError("This pass does not reproduce the logged evaluation; stop.")
     by_frame = {(r["video"], r["frame"]): r for rows in records.values() for r in rows}
-    labels = np.load("data/frame_labels_ped2.npy").reshape(-1)
+    labels = np.load(f"data/frame_labels_{DATASET}.npy").reshape(-1)
     payload = json.loads(CALIBRATION.read_text(encoding="utf-8"))
 
     rows: list[dict[str, Any]] = []
@@ -239,8 +281,8 @@ def main() -> None:
             if (percentile, seconds) == DEFAULT:
                 default_frames = inside
     OUT.mkdir(parents=True, exist_ok=True)
-    write_csv(OUT / "localisation_ped2.csv", rows)
-    write_csv(OUT / "localisation_ped2_default_frames.csv",
+    write_csv(OUT / f"localisation_{DATASET}.csv", rows)
+    write_csv(OUT / f"localisation_{DATASET}_default_frames.csv",
               [{**r, "box": " ".join(map(str, r["box"]))} for r in default_frames])
 
     with_gt = [r for r in default_frames]
