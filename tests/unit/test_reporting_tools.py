@@ -24,6 +24,16 @@ def test_macros_configuration_constants_and_cross_references_are_not_flagged():
     assert check_literals(text) == []
 
 
+def test_section_ranges_are_cross_references_not_data():
+    assert check_literals(doc("See Sections 8.4--8.5, Sections 6.1, 6.2 and 6.3, and Appendix A.2.")) == []
+    assert len(check_literals(doc("See Section 8.4: AUC 91.25 here."))) == 1
+
+
+def test_a_number_ending_a_sentence_is_still_flagged_but_versions_are_one_literal():
+    assert [f.split(":")[0] for f in check_literals(doc("The AUC was 91.25. Then 3.7, and 3.11.4 ran."))] == \
+        ["91.25", "3.7", "3.11.4"]
+
+
 def test_tikz_coordinates_are_ignored():
     assert check_literals(doc("\\begin{tikzpicture}\\draw (0.24,1.75) -- (3.5,2.25);\\end{tikzpicture}")) == []
 

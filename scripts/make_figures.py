@@ -421,10 +421,11 @@ def fig_sweeps() -> None:
 def fig_policies() -> None:
     """A5 test-time memory update policies and A7 feature distance."""
     rows = read_csv(ABL / "A5.csv")
-    names = {"gated_update": "Gated update (paper)", "no_update": "No test-time update",
-             "reset_per_video": "Gated update, reset per video"}
+    names = {"gated_update": "Gated, \u03b3 = 0.01 (paper)", "gamma_0.005": "Gated, \u03b3 = 0.005",
+             "gamma_0.02": "Gated, \u03b3 = 0.02", "gamma_inf": "Every frame (no threshold)",
+             "no_update": "No test-time update", "reset_per_video": "\u03b3 = 0.01, reset per video"}
     have_a7 = (ABL / "A7.csv").is_file()
-    fig, axes = plt.subplots(1, 2 if have_a7 else 1, figsize=(10.5 if have_a7 else 6, 2.8), squeeze=False)
+    fig, axes = plt.subplots(1, 2 if have_a7 else 1, figsize=(10.5 if have_a7 else 6, 3.6), squeeze=False)
     axis = axes[0, 0]
     for y, r in enumerate(rows):
         v = 100 * float(r["auc"])
@@ -432,7 +433,7 @@ def fig_policies() -> None:
         axis.scatter(v, y, s=80, color=MEMORY, edgecolor="white", linewidth=2, zorder=3)
         axis.annotate(f"{v:.2f}", (v, y), xytext=(8, 0), textcoords="offset points", va="center",
                       fontsize=8.5, weight="semibold")
-    axis.set_yticks(range(len(rows)), [names[r["policy"]] for r in rows])
+    axis.set_yticks(range(len(rows)), [names[r["setting"]] for r in rows])
     axis.set_xlim(86, 93)
     axis.invert_yaxis()
     axis.grid(axis="y", visible=False)
@@ -457,9 +458,8 @@ def fig_policies() -> None:
         axis.set_xlabel("Frame-level ROC AUC (%)")
         axis.legend(handles=[Line2D([], [], marker="o", color="none", markerfacecolor=INK, markersize=8, label="Fused"),
                              Line2D([], [], marker="o", color="none", markerfacecolor=AQUA, markersize=8,
-                                    label="Distance only")], loc="upper right", bbox_to_anchor=(1.0, 1.2),
-                    ncol=2, fontsize=8)
-        axis.set_title("A7  Feature distance D_t: MSE vs L2", pad=22)
+                                    label="Distance only")], loc="center left", bbox_to_anchor=(0.0, 0.62), ncol=1, fontsize=8, frameon=False)
+        axis.set_title("A7  Feature distance D_t: MSE vs L2")
     fig.tight_layout(w_pad=3)
     save(fig, "update_policy_distance")
 

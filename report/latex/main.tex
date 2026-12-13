@@ -459,10 +459,24 @@ which we verified by re-evaluating a checkpoint and reproducing its logged AUC t
   \item Smaller items: a deprecated mixed-precision API, a duplicated normalisation helper, unused
         variables, and a dataset-specific axis label.
 \end{itemize}
-The final state passes \texttt{ruff} with no findings and 76 unit and integration tests (one GPU test
-deselected on CPU-only runs), including new tests for the model factory, fp32 memory under autocast, the
-console's data layer and report-asset helpers, and an E1 self-test showing that a full-frame patch reproduces
-the global score.
+The final state passes \texttt{ruff} with no findings and a test suite of 280 tests, mapped requirement by
+requirement to the brief in \file{tests/README.md}:
+\begin{itemize}[nosep]
+  \item the model contract of brief Section 5.8 (shapes, unit-norm items, only the assigned item moves,
+        gradients, checkpoint round trip, overfitting one batch, seed determinism);
+  \item the evaluator pitfalls and cross-checks of Sections 8.4--8.5: an oracle model run through the real
+        evaluator scores AUC 1.0, shuffled labels about 0.5, an untrained model near chance; the $\gamma$ gate
+        updates the memory only after the frame is scored;
+  \item persistence and alert metrics identical to the brief's printed reference code on thousands of
+        random inputs, ONNX parity, localisation and robustness properties;
+  \item every logged AUC, ablation row and operating point recomputed from the saved score arrays, the
+        report's macros, the web app's data and the absence of student identifiers in the public PDFs;
+  \item the web app's JavaScript pipeline run in Node against the Python, and a GPU re-evaluation of a
+        saved checkpoint that reproduces its logged AUC.
+\end{itemize}
+The tests also documented two edge cases: a video with constant PSNR scores 1 on every frame (the official
+formula; it cannot occur on real footage), and unassigned memory items move by about $10^{-7}$ when the
+memory is renormalised (float32 rounding).
 
 % ================================================================== 5
 \needspace{12\baselineskip}
@@ -627,12 +641,17 @@ almost as informative as PSNR on its own.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{update_policy_distance.pdf}
-\caption{A5 and A7. The paper's gated, carried-over update is best by a small margin. The L2 distance is
-a better anomaly signal on its own than MSE, but only improves the fused score at 2 epochs.}
+\caption{A5 and A7. Updating the memory at test time helps; the gate value matters at the low end
+($\gamma=0.005$ rarely updates and scores like a frozen memory), not between the paper's value and twice it.
+The L2 distance is a better anomaly signal on its own than MSE, but only improves the fused score at 2 epochs.}
 \label{fig:policy}
 \end{figure}
 \Finding{A5: freezing the memory at test time costs \policyNoUpdateCost{} points (\policyNoUpdateAuc{} vs.\
-\policyGatedAuc), resetting it per video \policyResetCost{} points; the gated update is worth keeping. A7: the L2
+\policyGatedAuc), resetting it per video \policyResetCost{} points. A tighter gate behaves like no update
+(\policyGammaLowAuc{} at $\gamma=0.005$), a looser one is as good as the paper's (\policyGammaHighAuc{} at
+$\gamma=0.02$), and updating after every frame costs \policyUngatedCost{} points (\policyUngatedAuc). So the
+update is worth keeping and the threshold protects it a little; all four gate settings lie within
+\policyGammaSpread{} points, on one checkpoint, which is inside the seed spread of A8. A7: the L2
 distance alone is \distOnlyGainMin{} to \distOnlyGainMax{} points better than MSE alone, yet the fused score improves only at 2 epochs
 (\distFusedLtwoTwo{} vs.\ \distFusedMseTwo) and drops at 20 (\distFusedLtwoTwenty{} vs.\
 \distFusedMseTwenty), so following the official MSE is the safer default.}
@@ -892,7 +911,36 @@ offline replay reproduces the live pipeline's alert and event counts on every vi
 At the peak frame of each alert, the prediction-error map is blurred, thresholded at half its maximum, and the
 largest connected region above a minimum area becomes the box; the crop is saved for the FYP's
 super-resolution stage. \Cref{fig:localisation} shows that the prediction error, not the memory distance, is
-the signal that localises. Box IoU on Avenue needs pixel masks that were not prepared and is \notrun.
+the signal that localises.
+
+Ped2 ships pixel masks for all twelve test videos, so the brief's localisation metrics are measured
+(\cref{tab:localisation}). The evaluation pass that produced the boxes reproduces the logged PSNR of every frame
+exactly. A frame is a \emph{hit} when the box centre lies inside the ground-truth mask; IoU is taken against
+the bounding box of the best-matching ground-truth region (a connected component of the mask). Frames without
+ground truth count as misses.
+\begin{table}[H]
+\centering\small
+\caption{Localisation on Ped2 against the pixel masks, 20-epoch model, causal score with persistence.
+The last row scores every ground-truth abnormal frame, whether or not an alert was raised.}
+\label{tab:localisation}
+\input{generated/tab_localisation.tex}
+\tabsrc{results/analysis/localisation\_ped2.csv}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{localisation_alerts.pdf}
+\caption{Twelve alert frames at the default operating point, chosen by a fixed rule: the first six, then the
+six with the lowest IoU. Red: box; green: ground-truth mask; the crop is below each frame. The misses are
+frames where the cyclist is at the frame edge and the error peaks on a pedestrian; the last one falls back to
+the full frame.}
+\label{fig:localisation-alerts}
+\end{figure}
+\Finding{At the default operating point (\locAlerts{} alerts, \locFrames{} alert frames) the box centre is on the
+anomaly in \locHit\,\% of alert frames and the box overlaps it with IoU$\ge$0.3 in \locIou\,\%; the cropped peak frame
+is a hit in \locPeakHits{} of \locPeakFrames{} alerts. Alert frames localise better than the average abnormal frame
+(\locRefHit\,\% hits over all \locRefFrames{}), because an alert fires when the error is strong. A looser
+threshold (P90) brings in weaker frames and the hit rate drops to \locLooseHit\,\%. So the crops handed to the
+FYP's super-resolution stage mostly contain the anomaly. These are five alerts on one dataset; Avenue localisation is \notrun.}
 
 \subsection{Speed}
 \begin{table}[H]
@@ -989,7 +1037,7 @@ campus footage, which is \notrun.
   \item \textbf{Calibration} uses two normal training videos per dataset (\calVideos).
   \item \textbf{Single seed} for everything except A8; A8 shows that seed variation exceeds the memory effect.
   \item \textbf{Not run:} A2, A3, A6, reconstruction LR $2\times10^{-4}$ (need training);
-        Avenue localisation IoU (masks not prepared); ShanghaiTech (archive missing parts \texttt{ae} and
+        Avenue localisation (its masks are in the Avenue download but were not converted); ShanghaiTech (archive missing parts \texttt{ae} and
         \texttt{ag}); campus footage (none recorded); Jetson deployment (no device); an Avenue mask-label
         sensitivity check.
 \end{itemize}
@@ -1049,8 +1097,10 @@ lr: 2.0e-4         betas: [0.9, 0.999]                  lam_c: 0.1      lam_s: 0
 margin: 1.0        seed: 2020        score_lambda: 0.6  gamma: 0.01     amp: false
 \end{verbatim}
 \end{minipage}
-Reconstruction configurations differ in \texttt{variant: recon}, \texttt{lr: 2.0e-5} and
-\texttt{score\_lambda: 0.7}; no-memory configurations set \texttt{use\_memory: false}.
+Reconstruction configurations follow the paper's reconstruction column: \texttt{variant: recon},
+\texttt{t\_length: 1}, \texttt{lr: 2.0e-5}, \texttt{lam\_c} $=$ \texttt{lam\_s} $=$ \texttt{0.01},
+\texttt{gamma: 0.015} and \texttt{score\_lambda: 0.7}. No-memory configurations set \texttt{use\_memory: false}
+and both memory-loss weights to zero; nothing else differs (checked by the test suite).
 
 \subsection{Full operating curve}
 \begin{table}[H]
@@ -1078,10 +1128,12 @@ python -m scripts.run_on_video --source <video> --checkpoint <ckpt> --calibratio
 python -m scripts.run_offline_analyses   # online price, operating curve, E1, A7, fp16
 python -m scripts.speed_table                 # speed table and end-to-end run
 python -m scripts.qualitative_figures         # localisation, failure cases, memory space
+python -m scripts.run_a5_sweep --checkpoint <ckpt>   # A5 update policy and gamma sweep
+python -m scripts.localisation_eval           # box hit rate and IoU against Ped2 masks
 python -m scripts.make_figures                # every figure in report/figures
 python -m scripts.make_report_assets          # every number and table in this report
 python -m demo.app                            # operations console
-python -m pytest -m "not gpu"                 # tests
+python -m pytest                              # 280 tests; see tests/README.md
 \end{verbatim}
 
 \subsection{Experiment log summary}

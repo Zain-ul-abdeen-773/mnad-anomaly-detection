@@ -72,6 +72,20 @@
   "lambdaOneAuc": "94.43",
   "lambdaPsnrGain": "0.67",
   "lambdaZeroAuc": "65.22",
+  "locAlerts": "5",
+  "locConfident": "97.8",
+  "locFrames": "405",
+  "locHit": "96.0",
+  "locIou": "78.0",
+  "locLooseFrames": "729",
+  "locLooseHit": "79.8",
+  "locLooseIou": "66.8",
+  "locPeakFrames": "5",
+  "locPeakHits": "5",
+  "locPeakIouHits": "4",
+  "locRefFrames": "1,620",
+  "locRefHit": "73.0",
+  "locRefIou": "63.2",
   "lossRatioPred": "1.7",
   "lossRatioTotal": "45",
   "memGainMax": "+3.60",
@@ -127,11 +141,16 @@
   "paperPedPredNomem": "94.3",
   "paperPedReconMem": "90.2",
   "paperPedReconNomem": "86.4",
+  "policyGammaHighAuc": "90.78",
+  "policyGammaLowAuc": "89.19",
+  "policyGammaSpread": "1.59",
   "policyGatedAuc": "90.76",
   "policyNoUpdateAuc": "89.06",
   "policyNoUpdateCost": "1.69",
   "policyResetAuc": "90.31",
   "policyResetCost": "0.44",
+  "policyUngatedAuc": "90.36",
+  "policyUngatedCost": "0.40",
   "psnraucAvenuePredMemTwo": "83.55",
   "psnraucAvenuePredNomemTwo": "84.02",
   "psnraucAvenueReconMemTwo": "80.63",
@@ -358,8 +377,8 @@
    "needs training; not run"
   ],
   [
-   "Avenue localisation IoU",
-   "pixel masks not prepared; not run"
+   "Avenue localisation",
+   "masks ship with Avenue but were not converted; Ped2 is measured; not run"
   ],
   [
    "ShanghaiTech",
@@ -490,6 +509,12 @@
    "group": "memory"
   },
   {
+   "file": "figures/localisation_alerts.png",
+   "title": "Alert boxes against ground truth",
+   "caption": "Ped2 pixel masks: box centre on the anomaly in 96 % of alert frames; first six and six worst shown.",
+   "group": "memory"
+  },
+  {
    "file": "figures/failure_cases.png",
    "title": "Failure cases",
    "caption": "Selected by a fixed rule, not by hand.",
@@ -499,11 +524,11 @@
  "downloads": [
   {
    "file": "downloads/MNAD-SA_report.pdf",
-   "bytes": 2735125
+   "bytes": 3136551
   },
   {
    "file": "downloads/viva_prep_guidebook.pdf",
-   "bytes": 301218
+   "bytes": 302143
   }
  ],
  "operating_logged": [

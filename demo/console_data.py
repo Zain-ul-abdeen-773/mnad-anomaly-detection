@@ -72,6 +72,8 @@ MEMORY_FIGURES: tuple[Figure, ...] = (
            "Queries sit on two or three items, the same for normal and abnormal frames."),
     Figure("localisation_maps", "Localisation maps",
            "Prediction error highlights the anomaly; the memory distance map fires on borders."),
+    Figure("localisation_alerts", "Alert boxes against ground truth",
+           "Ped2 pixel masks: box centre on the anomaly in 96 % of alert frames; first six and six worst shown."),
     Figure("failure_cases", "Failure cases", "Selected by a fixed rule, not by hand."),
 )
 
@@ -80,7 +82,7 @@ NOT_RUN: tuple[tuple[str, str], ...] = (
     ("A3 loss-weight sweep", "needs training; not run"),
     ("A6 temperature sweep", "needs training; not run"),
     ("Reconstruction with LR 2e-4", "needs training; not run"),
-    ("Avenue localisation IoU", "pixel masks not prepared; not run"),
+    ("Avenue localisation", "masks ship with Avenue but were not converted; Ped2 is measured; not run"),
     ("ShanghaiTech", "archive incomplete (parts ae/ag missing); not run"),
     ("Campus footage", "no consented footage; not run"),
     ("Jetson deployment", "no device; not run"),

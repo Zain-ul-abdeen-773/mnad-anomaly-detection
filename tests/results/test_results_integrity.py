@@ -256,9 +256,20 @@ def test_a7_mse_row_matches_the_run():
     assert close(mse["auc_dist_only"], BY_RUN[mse["run_name"]]["auc_dist_only"])
 
 
-def test_a5_gated_update_is_the_logged_evaluation():
-    rows = {r["policy"]: r for r in read_csv(ABLATIONS / "A5.csv")}
-    assert close(rows["gated_update"]["auc"], BY_RUN["ped2_pred_mem_e20_s2020"]["auc"])
+def test_a5_covers_the_brief_settings_and_reuses_the_logged_run():
+    rows = {r["setting"]: r for r in read_csv(ABLATIONS / "A5.csv")}
+    assert set(rows) == {"gated_update", "gamma_0.005", "gamma_0.02", "gamma_inf", "no_update", "reset_per_video"}
+    gated = rows["gated_update"]
+    assert close(gated["auc"], BY_RUN[gated["run_name"]]["auc"]) and gated["gamma"] == "0.01"
+    for name, row in rows.items():
+        if name == "gated_update":
+            continue
+        logged = json.loads((ABLATIONS / "A5_runs" / name / "metrics.json").read_text(encoding="utf-8"))
+        assert close(row["auc"], logged["auc"]) and logged["scored_frames"] == int(row["scored_frames"])
+        assert logged["memory_update"] is (name != "no_update")
+        assert logged["reset_per_video"] is (name == "reset_per_video")
+        if "gamma" in logged:
+            assert str(logged["gamma"]) == row["gamma"]
 
 
 def test_e1_self_test_reproduces_the_paper_score():
@@ -465,3 +476,44 @@ def test_public_pdfs_contain_no_student_ids():
             text = "".join(page.get_text() for page in document)
         for student_id in ids:
             assert student_id not in text, pdf.name
+
+
+# Section 11.3: localisation against the Ped2 pixel masks -------------------------------------
+LOCALISATION = RESULTS / "analysis" / "localisation_ped2.csv"
+
+
+@pytest.mark.skipif(not LOCALISATION.is_file(), reason="localisation not evaluated")
+def test_localisation_alert_counts_match_the_operating_curve():
+    curve = {(float(r["threshold_percentile"]), float(r["persistence_seconds"])): r
+             for r in read_csv(RESULTS / "analysis" / "operating_curve.csv") if r["dataset"] == "ped2"}
+    rows = [r for r in read_csv(LOCALISATION) if r["threshold_percentile"]]
+    assert len(rows) == 2 * len(curve)
+    for row in rows:
+        point = curve[(float(row["threshold_percentile"]), float(row["persistence_seconds"]))]
+        assert int(row["alerts"]) == int(point["alerts"])
+        if row["frame_set"].startswith("peak"):
+            assert int(row["frames"]) == int(point["alerts"])
+        if int(row["frames"]):
+            for key in ("confident_rate", "hit_rate", "iou03_rate", "mean_iou"):
+                assert 0.0 <= float(row[key]) <= 1.0
+            assert float(row["iou03_rate"]) <= 1.0 and int(row["frames_with_gt"]) <= int(row["frames"])
+
+
+@pytest.mark.skipif(not LOCALISATION.is_file(), reason="localisation not evaluated")
+def test_localisation_reference_covers_every_abnormal_ped2_frame():
+    reference = read_csv(LOCALISATION)[0]
+    r = run("ped2_pred_mem_e20_s2020")
+    assert int(reference["frames"]) == int(sum(r.labels[v].sum() for v in r.videos))
+
+
+@pytest.mark.skipif(not (RESULTS / "analysis" / "localisation_ped2_default_frames.csv").is_file(),
+                    reason="localisation not evaluated")
+def test_localisation_default_frames_lie_inside_the_default_alerts():
+    frames = read_csv(RESULTS / "analysis" / "localisation_ped2_default_frames.csv")
+    payload = json.loads((RESULTS / "alert_metrics_ped2_e20.json").read_text(encoding="utf-8"))
+    alerting_videos = {v["video"] for v in payload["videos"] if v["alert_count"]}
+    assert {f["video"] for f in frames} == alerting_videos
+    for f in frames:
+        hit, iou = f["hit"] == "True", float(f["iou"])
+        assert (f["iou_hit"] == "True") == (iou >= 0.3)
+        assert f["has_gt"] == "True" or not hit

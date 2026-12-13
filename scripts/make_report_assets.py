@@ -238,16 +238,27 @@ def a9_decomposition() -> None:
 @guarded(ABL / "A5.csv")
 def a5_policy() -> None:
     rows = read_csv(ABL / "A5.csv")
-    label = {"gated_update": "Gated update, carried across videos (paper)",
-             "no_update": "No test-time update", "reset_per_video": "Gated update, reset per video"}
-    body = [[label[r["policy"]], pct(r["auc"]), pct(r["macro_auc"])] for r in rows]
+    label = {"gated_update": "Gated update, $\\gamma=0.01$, carried across videos (paper)",
+             "gamma_0.005": "Gated update, $\\gamma=0.005$",
+             "gamma_0.02": "Gated update, $\\gamma=0.02$",
+             "gamma_inf": "Update after every frame (no threshold)",
+             "no_update": "No test-time update",
+             "reset_per_video": "Gated update, $\\gamma=0.01$, reset per video"}
+    body = [[label[r["setting"]], pct(r["auc"]), pct(r["macro_auc"])] for r in rows]
     table("a5_policy", "lrr", ["Test-time memory policy", "Frame AUC", "Macro AUC"], body)
-    values = {r["policy"]: float(r["auc"]) for r in rows}
+    values = {r["setting"]: float(r["auc"]) for r in rows}
     macro("policyGatedAuc", pct(values["gated_update"]))
     macro("policyNoUpdateAuc", pct(values["no_update"]))
     macro("policyResetAuc", pct(values["reset_per_video"]))
     macro("policyNoUpdateCost", f"{100 * (values['gated_update'] - values['no_update']):.2f}")
     macro("policyResetCost", f"{100 * (values['gated_update'] - values['reset_per_video']):.2f}")
+    if {"gamma_0.005", "gamma_0.02", "gamma_inf"} <= values.keys():
+        macro("policyGammaLowAuc", pct(values["gamma_0.005"]))
+        macro("policyGammaHighAuc", pct(values["gamma_0.02"]))
+        macro("policyUngatedAuc", pct(values["gamma_inf"]))
+        macro("policyUngatedCost", f"{100 * (values['gated_update'] - values['gamma_inf']):.2f}")
+        spread = [values[k] for k in ("gated_update", "gamma_0.005", "gamma_0.02", "gamma_inf")]
+        macro("policyGammaSpread", f"{100 * (max(spread) - min(spread)):.2f}")
 
 
 @guarded(ABL / "A7.csv")
@@ -614,9 +625,45 @@ def cover_curve() -> None:
     macro("coverAuc", pct(best_auc, 1))
 
 
+@guarded(ANALYSIS / "localisation_ped2.csv")
+def localisation() -> None:
+    """Brief 11.3 localisation metrics against the Ped2 pixel masks."""
+    rows = read_csv(ANALYSIS / "localisation_ped2.csv")
+    reference = rows[0]
+    default = [r for r in rows if r["threshold_percentile"] and float(r["threshold_percentile"]) == 99.5
+               and float(r["persistence_seconds"]) == 0.5]
+    every = next(r for r in default if r["frame_set"].startswith("every"))
+    peak = next(r for r in default if r["frame_set"].startswith("peak"))
+    loose = [r for r in rows if r["threshold_percentile"] and float(r["threshold_percentile"]) == 90.0
+             and float(r["persistence_seconds"]) == 0.5 and r["frame_set"].startswith("every")][0]
+    body = []
+    for label, row in (("Every frame inside an alert, P99.5, 0.5 s", every),
+                       ("Peak (cropped) frame of each alert, P99.5, 0.5 s", peak),
+                       ("Every frame inside an alert, P90, 0.5 s", loose),
+                       ("All ground-truth abnormal frames (reference)", reference)):
+        body.append([label, row["frames"], pct(row["confident_rate"], 1), pct(row["hit_rate"], 1),
+                     pct(row["iou03_rate"], 1), f"{float(row['mean_iou']):.2f}"])
+    table("localisation", "lrrrrr", ["Frames evaluated", "$n$", "Confident (\\%)", "Hit (\\%)",
+                                       "IoU$\\ge$0.3 (\\%)", "Mean IoU"], body, midrules=[3])
+    macro("locAlerts", every["alerts"])
+    macro("locFrames", every["frames"])
+    macro("locConfident", pct(every["confident_rate"], 1))
+    macro("locHit", pct(every["hit_rate"], 1))
+    macro("locIou", pct(every["iou03_rate"], 1))
+    macro("locPeakHits", round(float(peak["hit_rate"]) * int(peak["frames"])))
+    macro("locPeakIouHits", round(float(peak["iou03_rate"]) * int(peak["frames"])))
+    macro("locPeakFrames", peak["frames"])
+    macro("locRefFrames", f"{int(reference['frames']):,}".replace(",", "{,}"))
+    macro("locRefHit", pct(reference["hit_rate"], 1))
+    macro("locRefIou", pct(reference["iou03_rate"], 1))
+    macro("locLooseFrames", loose["frames"])
+    macro("locLooseHit", pct(loose["hit_rate"], 1))
+    macro("locLooseIou", pct(loose["iou03_rate"], 1))
+
+
 SECTIONS = (cover_curve, memory_usage, loss_ratio, training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs,
             e1_local, e2_smoothing, e4_robustness, e12_ensemble, e9_fp16, online_price, operating, speed,
-            minmax, alerts_per_video, memory_stats, calibration, datasets)
+            minmax, alerts_per_video, memory_stats, calibration, datasets, localisation)
 
 
 def main() -> None:
