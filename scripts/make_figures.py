@@ -172,7 +172,9 @@ def fig_epochs() -> None:
     """A10: AUC versus epoch for the matched 20-epoch runs and, when trained, the 60-epoch runs."""
     fig, axis = plt.subplots(figsize=(7.6, 4.0))
     lowest = 100.0
-    for schedule, style in ((20, "-"), (60, "--")):
+    longest = 60 if (ABL / "A10" / "ped2_pred_mem_e60_s2020" / "auc_vs_epoch.csv").exists() else 20
+    for schedule in (20, 60):
+        main = schedule == longest  # the longest schedule is drawn solid; a shorter one thin, dashed and faded
         for memory, color, name in ((True, MEMORY, "Memory"), (False, NO_MEMORY, "No memory")):
             path = ABL / "A10" / f"ped2_pred_{'mem' if memory else 'nomem'}_e{schedule}_s2020" / "auc_vs_epoch.csv"
             if not path.exists():
@@ -181,11 +183,12 @@ def fig_epochs() -> None:
             x = [int(r["epoch"]) for r in rows]
             y = [100 * float(r["auc"]) for r in rows]
             lowest = min(lowest, *y)
-            axis.plot(x, y, color=color, linestyle=style, linewidth=2, marker="o", markeredgecolor="white",
-                      markeredgewidth=1.5, markersize=7 if schedule == 20 else 6,
-                      label=f"{name}, T_max = {schedule}", zorder=3)
-            axis.annotate(f"{y[-1]:.1f}", (x[-1], y[-1]), xytext=(7, 0), textcoords="offset points",
-                          va="center", fontsize=8.5, weight="semibold")
+            axis.plot(x, y, color=color, linestyle="-" if main else (0, (4, 2.5)), linewidth=2.2 if main else 1.4,
+                      alpha=1 if main else 0.55, marker="o", markeredgecolor="white", markeredgewidth=1.2,
+                      markersize=6.5 if main else 4.5, label=f"{name}, T_max = {schedule}", zorder=3 if main else 2)
+            if main:
+                axis.annotate(f"{y[-1]:.2f}", (x[-1], y[-1]), xytext=(-4, -12 if memory else 12), textcoords="offset points",
+                              ha="right", va="center", fontsize=8.5, weight="semibold", color=color)
     for memory, color in ((True, MEMORY), (False, NO_MEMORY)):
         level_a = 100 * metrics(f"ped2_pred_{'mem' if memory else 'nomem'}_e2_s2020")["auc"]
         axis.scatter(2, level_a, s=70, facecolor="white", edgecolor=color, linewidth=2, zorder=4)
@@ -202,7 +205,7 @@ def fig_epochs() -> None:
     handles.append(Line2D([], [], marker="o", color="none", markerfacecolor="white",
                           markeredgecolor=INK_2, markersize=8, markeredgewidth=2))
     labels.append("Separate 2-epoch run (T_max = 2)")
-    axis.legend(handles, labels, loc="lower right", fontsize=8)
+    axis.legend(handles, labels, loc="lower right", fontsize=8, handlelength=3)
     axis.set_title("A10  How long does the memory need? Ped2 prediction, seed 2020")
     fig.tight_layout()
     save(fig, "auc_vs_epoch")

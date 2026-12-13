@@ -8,13 +8,17 @@ export function EpochChart() {
   const web = useWeb();
   const { c } = useTheme();
   const axis = useAxis();
-  const RUNS = [
-    { run: "ped2_pred_mem_e20_s2020", name: "memory, 20-epoch schedule", color: c.memory, dash: undefined },
-    { run: "ped2_pred_nomem_e20_s2020", name: "no memory, 20-epoch schedule", color: c.nomem, dash: undefined },
-    { run: "ped2_pred_mem_e60_s2020", name: "memory, 60-epoch schedule", color: c.memory, dash: "6 4" },
-    { run: "ped2_pred_nomem_e60_s2020", name: "no memory, 60-epoch schedule", color: c.nomem, dash: "6 4" },
-  ];
   const curves = web.training.auc_vs_epoch;
+  // The longest schedule that was run is drawn solid; a shorter one is drawn thin, dashed and faded.
+  const longest = curves["ped2_pred_mem_e60_s2020"]?.length ? 60 : 20;
+  const RUNS = [20, 60].flatMap((schedule) => {
+    const main = schedule === longest;
+    return [true, false].map((memory) => ({
+      run: `ped2_pred_${memory ? "mem" : "nomem"}_e${schedule}_s2020`,
+      name: `${memory ? "memory" : "no memory"}, ${schedule}-epoch schedule`,
+      color: memory ? c.memory : c.nomem, dash: main ? undefined : "5 4", width: main ? 2.25 : 1.5, opacity: main ? 1 : 0.5,
+    }));
+  });
   const runs = RUNS.filter((r) => curves[r.run]?.length);
   const epochs = [...new Set(runs.flatMap((r) => curves[r.run].map((p) => p.epoch)))].sort((a, b) => a - b);
   const data = epochs.map((epoch) => {
@@ -49,8 +53,9 @@ export function EpochChart() {
               );
             })}
             {runs.map((r) => (
-              <Line key={r.run} dataKey={r.run} name={r.name} stroke={r.color} strokeWidth={2} strokeDasharray={r.dash}
-                connectNulls dot={{ r: 3, fill: r.color, stroke: c.surface, strokeWidth: 1.5 }} isAnimationActive={false} />
+              <Line key={r.run} dataKey={r.run} name={r.name} stroke={r.color} strokeWidth={r.width} strokeDasharray={r.dash}
+                strokeOpacity={r.opacity} connectNulls isAnimationActive={false}
+                dot={{ r: r.dash ? 2.5 : 3.5, fill: r.color, fillOpacity: r.opacity, stroke: c.surface, strokeWidth: 1.5 }} />
             ))}
           </LineChart>
         </ResponsiveContainer>

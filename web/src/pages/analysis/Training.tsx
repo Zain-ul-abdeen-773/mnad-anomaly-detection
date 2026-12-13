@@ -5,6 +5,12 @@ import { useWeb } from "../../lib/data";
 import { useAxis, useTheme } from "../../lib/theme";
 import { SectionHead } from "../Analysis";
 
+/** "2.2 below" or "0.5 above" from a gap defined as paper minus ours. */
+function versus(gap: string | undefined) {
+  const g = Number((gap ?? "").replace("\u2212", "-"));
+  return Number.isFinite(g) ? `${Math.abs(g).toFixed(1)} ${g > 0 ? "below" : "above"}` : "";
+}
+
 export default function Training() {
   const web = useWeb();
   const { c } = useTheme();
@@ -20,8 +26,8 @@ export default function Training() {
         lead="How the test AUC changes as training goes on. Every saved checkpoint of the Ped2 prediction runs was evaluated, for a 20-epoch and, where run, the paper's 60-epoch schedule. The learning rate follows a cosine curve over the whole schedule, so the same epoch number means a different learning rate in each." />
       {long && (
         <div className="row g-3 mb-3">
-          <div className="col-6 col-xl-3"><Stat label="Memory, epoch 60" value={n.sixtyMemEnd} unit="%" detail={<>paper 97.0, gap {n.sixtyGapToPaperMem}</>} /></div>
-          <div className="col-6 col-xl-3"><Stat label="No memory, epoch 60" value={n.sixtyNomemEnd} unit="%" detail={<>paper 94.3, gap {n.sixtyGapToPaperNomem}</>} /></div>
+          <div className="col-6 col-xl-3"><Stat label="Memory, epoch 60" value={n.sixtyMemEnd} unit="%" detail={<>paper 97.0 · {versus(n.sixtyGapToPaperMem)}</>} /></div>
+          <div className="col-6 col-xl-3"><Stat label="No memory, epoch 60" value={n.sixtyNomemEnd} unit="%" detail={<>paper 94.3 · {versus(n.sixtyGapToPaperNomem)}</>} /></div>
           <div className="col-6 col-xl-3"><Stat label="Memory gain at 60" value={n.sixtyGainEnd} unit="pts" detail="one seed" /></div>
           <div className="col-6 col-xl-3"><Stat label="Memory ahead" value={`${n.sixtyMemWins} / ${n.sixtyCheckpoints}`} detail="checkpoints of the 60-epoch runs" /></div>
         </div>
@@ -34,9 +40,10 @@ export default function Training() {
         </div>
         <div className="col-12">
           {long ? (
-            <Finding>With the paper's 60-epoch schedule the memory model ends at {n.sixtyMemEnd} and the no-memory model at
-              {" "}{n.sixtyNomemEnd}. The memory model's AUC swings widely while the learning rate is high and settles only
-              as it decays. These are single runs with one seed, and the seed study shows seed-to-seed swings of several points.</Finding>
+            <Finding>With the paper's 60-epoch schedule the no-memory model ends at {n.sixtyNomemEnd}, {versus(n.sixtyGapToPaperNomem)} the
+              paper, and the memory model at {n.sixtyMemEnd}, {versus(n.sixtyGapToPaperMem)} it. The memory model is ahead at only
+              {" "}{n.sixtyMemWins} of {n.sixtyCheckpoints} checkpoints: it swings widely while the learning rate is high and
+              catches up only as the rate decays. These are single runs with one seed, and seeds alone move the AUC by several points.</Finding>
           ) : (
             <Finding>Under the 20-epoch schedule the no-memory model improves almost steadily, while the memory model
               swings between {n.epochTwoOfTwentyMem} and {n.epochFiveMem} and ends below it. The 60-epoch runs are in progress.</Finding>

@@ -23,7 +23,8 @@ configurations, plus a training-free spatial/temporal extension called
 
 **Headline (frame AUC %, Ped2 prediction, 2 epochs):** 93.76 with memory against 90.16 without (paper:
 97.0 / 94.3). Across three seeds the memory gain is −1.05, which is inside seed noise. At 20 epochs the
-order flips (90.76 vs 94.84). Going online costs −7.74 AUC on Ped2 and gains +1.63 on Avenue. The full
+order flips (90.76 vs 94.84). At the paper's 60 epochs the two end level: 94.78 with memory, 94.84 without, so the
+no-memory model reaches the paper's 94.3 but the memory model stays short of its 97.0. Going online costs −7.74 AUC on Ped2 and gains +1.63 on Avenue. The full
 pipeline runs at 32.2 frames/s on a laptop RTX 4050.
 
 ## What this repository provides
@@ -299,7 +300,8 @@ python -m pytest -m "not gpu and not results"     # fresh clone: code only
 python -m pytest -m results                       # recompute every logged number from results/
 ```
 
-Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings, and **280 tests pass**.
+Latest run (2026-12-13): `ruff check src scripts demo tests serve` reports no findings, **432 Python tests pass**
+(9 skipped: experiments that were not run), and `npm test` in `web/` passes 15 tests.
 [`tests/README.md`](tests/README.md) maps every brief requirement to its test. Among them:
 
 - the model contract of brief 5.8;

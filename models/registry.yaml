@@ -812,3 +812,33 @@ models:
   registered:
     commit: 8f5e8fd8f01254cfabb6b44ba8ec1c73fcceed39
     at: '2026-12-13'
+- name: mnad-ped2-pred-nomem
+  version: 60.0.0
+  stage: candidate
+  run: ped2_pred_nomem_e60_s2020
+  dataset: ped2
+  variant: pred
+  memory: false
+  training:
+    config:
+      path: configs/ped2_pred_nomem.yaml
+      bytes: 281
+      sha256: 4bee00265b62e5712394d4866283767b7050cb8b2d78404eb14b3e9ddf5c895d
+    epochs: 60
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_nomem_e60_s2020/epoch_60.pt
+    bytes: 53228163
+    sha256: 52240825b854b05a1db0fb33ac8ee5c815b7dcd4969b24f1f4344e10e478ef0f
+  metrics:
+    auc: 0.9483873005559166
+    auc_psnr_only: 0.9483873005559166
+    auc_dist_only: null
+    macro_auc: 0.9824931544189697
+    scored_frames: 1962
+  registered:
+    commit: ef62c3c1032301a94ebd00cc3a4c933dcebcf086
+    at: '2026-12-13'

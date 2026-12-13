@@ -16,7 +16,7 @@ export default function Summary() {
   const findings = [
     { to: "accuracy", t: <>Trained for 2 epochs, the re-implementation lands {n.paperGapMin} to {n.paperGapMax} points of frame AUC below the paper.</> },
     { to: "accuracy", t: <>Across {n.seedCount} random seeds the memory's gain on Ped2 ranges from {n.seedGainMin} to {n.seedGainMax} points: one run cannot show that the memory helps.</> },
-    ...(n.sixtyMemEnd ? [{ to: "training", t: <>Trained for 60 epochs, as the paper does, the memory model reaches {n.sixtyMemEnd} on Ped2 against {n.sixtyNomemEnd} without memory.</> }] : []),
+    ...(n.sixtyMemEnd ? [{ to: "training", t: <>Trained for 60 epochs, as the paper does, the no-memory model reaches {n.sixtyNomemEnd} on Ped2 (paper 94.3) and the memory model {n.sixtyMemEnd} (paper 97.0): at the paper's schedule the memory adds nothing here.</> }] : []),
     { to: "memory", t: <>With the paper's settings two of the ten memory items take most of the reads; the busiest takes {n.usePaperBusiest} %.</> },
     { to: "robustness", t: <>Under synthetic camera faults the memory model loses more than its no-memory twin in {n.robustMemWorseCells} of {n.robustCells} conditions.</> },
     { to: "streaming", t: <>At the default alert setting the streaming system catches {n.opPedDefaultDetected} of {n.opPedEvents} Ped2 events and {n.opAvenueDefaultDetected} of {n.opAvenueEvents} Avenue events, with no false alarm on either.</> },

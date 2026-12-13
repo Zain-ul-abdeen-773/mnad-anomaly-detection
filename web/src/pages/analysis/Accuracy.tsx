@@ -52,7 +52,7 @@ export default function Accuracy() {
   return (
     <>
       <SectionHead title="Accuracy"
-        lead="Frame-level ROC AUC on the test sets, computed with the paper's protocol (per-video min-max normalisation, fused score). The paper trained for 60 epochs; most runs here are 2 or 20." />
+        lead="Frame-level ROC AUC on the test sets, computed with the paper's protocol (per-video min-max normalisation, fused score). The paper trained for 60 epochs; most runs here are 2 or 20 epochs, and the Ped2 prediction pair was also trained for 60." />
       <div className="row g-3">
         <div className="col-12">
           <Figure title="Ours against the paper" sub="Frame-level AUC (%), filled = ours, hollow = paper" source="results/summary.csv · Park et al. 2020, Table 1">

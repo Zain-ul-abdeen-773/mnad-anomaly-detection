@@ -1,0 +1,3219 @@
+schema: '2.0'
+stages:
+  train_ped2_pred_mem_e60_s2020:
+    cmd: python -m src.train --config configs/ped2_pred_mem.yaml --run_name 
+      ped2_pred_mem_e60_s2020 --epochs 60 --keep_epochs 
+      1,2,3,5,10,15,20,25,30,40,50,60
+    deps:
+    - path: configs/ped2_pred_mem.yaml
+      hash: md5
+      md5: 95012dc6de372d798b5c5d77ebbecedc
+      size: 280
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_e60_s2020
+      hash: md5
+      md5: 566110ff0229156091c3bd777f32e316.dir
+      size: 1002853555
+      nfiles: 14
+    - path: results/ped2_pred_mem_e60_s2020/run_info.json
+      hash: md5
+      md5: ade52a4bbe3554d50268123cab4c029e
+      size: 880
+    - path: results/ped2_pred_mem_e60_s2020/train_log.csv
+      hash: md5
+      md5: 388662142eb0c6d87c33b7977943c1b6
+      size: 101727
+  evaluate_ped2_pred_mem_e60_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_e60_s2020/epoch_60.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_e60_s2020
+      hash: md5
+      md5: 566110ff0229156091c3bd777f32e316.dir
+      size: 1002853555
+      nfiles: 14
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_e60_s2020/metrics.json
+      hash: md5
+      md5: d760d69bd8a08e4bca8b8e451998b950
+      size: 1028
+    - path: results/ped2_pred_mem_e60_s2020/scores.npz
+      hash: md5
+      md5: 200df7fe631132157925a87c6aee0200
+      size: 101733
+  train_ped2_pred_nomem_e60_s2020:
+    cmd: python -m src.train --config configs/ped2_pred_nomem.yaml --run_name 
+      ped2_pred_nomem_e60_s2020 --epochs 60 --keep_epochs 
+      1,2,3,5,10,15,20,25,30,40,50,60
+    deps:
+    - path: configs/ped2_pred_nomem.yaml
+      hash: md5
+      md5: a387de2ed61d232d2d76487c067bdb5e
+      size: 281
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_nomem_e60_s2020
+      hash: md5
+      md5: e5bb669085c2fb1718e816686f40cb55.dir
+      size: 851566793
+      nfiles: 14
+    - path: results/ped2_pred_nomem_e60_s2020/run_info.json
+      hash: md5
+      md5: f4d272d0917258b6a84ed98f1e63f5ed
+      size: 882
+    - path: results/ped2_pred_nomem_e60_s2020/train_log.csv
+      hash: md5
+      md5: da6bc78fde6f70fee2d1540a4e021ca1
+      size: 76633
+  evaluate_ped2_pred_nomem_e60_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_nomem_e60_s2020/epoch_60.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_nomem_e60_s2020
+      hash: md5
+      md5: e5bb669085c2fb1718e816686f40cb55.dir
+      size: 851566793
+      nfiles: 14
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_nomem_e60_s2020/metrics.json
+      hash: md5
+      md5: 12f931500eb3976ca5e0393d89e6e0ca
+      size: 987
+    - path: results/ped2_pred_nomem_e60_s2020/scores.npz
+      hash: md5
+      md5: a5f3d85f178b958045f72c4f0157c23c
+      size: 64987
+  ingest_ped2:
+    cmd: python -m scripts.ingest --dataset ped2
+    deps:
+    - path: data/sources.yaml
+      hash: md5
+      md5: c699dd3df65ddaffec4d8f6696886be6
+      size: 1797
+    - path: scripts/ingest.py
+      hash: md5
+      md5: 2e3731a8b0def7dd28b5cc9cae8f914a
+      size: 14306
+    - path: scripts/prepare_ped2.py
+      hash: md5
+      md5: 19a3e70281b1e7ec69ed4a58613c9d25
+      size: 4665
+    outs:
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: data/manifests/ped2.json
+      hash: md5
+      md5: 45eb119b8c658e7fa64baf0bc0984270
+      size: 1127
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+  eda_ped2:
+    cmd: python -m scripts.run_eda --dataset ped2 --dataset-root dataset 
+      --data-dir data --output-root reports/generated/eda --max-frames-per-video
+      120 --seed 2020
+    deps:
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: scripts/run_eda.py
+      hash: md5
+      md5: 53acd5f54320f5be21c5878d5b846a2e
+      size: 1421
+    - path: src/analysis/eda.py
+      hash: md5
+      md5: 816633063ff35c17d1bbb6661fbfe4ec
+      size: 23199
+    outs:
+    - path: reports/generated/eda/ped2
+      hash: md5
+      md5: 316b8057f120f2b1aae30a7335f55275.dir
+      size: 1640444
+      nfiles: 17
+  ingest_avenue:
+    cmd: python -m scripts.ingest --dataset avenue
+    deps:
+    - path: data/sources.yaml
+      hash: md5
+      md5: c699dd3df65ddaffec4d8f6696886be6
+      size: 1797
+    - path: scripts/ingest.py
+      hash: md5
+      md5: 2e3731a8b0def7dd28b5cc9cae8f914a
+      size: 14306
+    - path: scripts/prepare_avenue.py
+      hash: md5
+      md5: a755ba70ede1075e051f3ab10fd052f7
+      size: 4563
+    outs:
+    - path: data/frame_labels_avenue.npy
+      hash: md5
+      md5: f596917e874bb6c98daad89f765035cc
+      size: 15452
+    - path: data/manifests/avenue.json
+      hash: md5
+      md5: 612c66d87e21ee2873abec17f2fe06cf
+      size: 1446
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+  eda_avenue:
+    cmd: python -m scripts.run_eda --dataset avenue --dataset-root dataset 
+      --data-dir data --output-root reports/generated/eda --max-frames-per-video
+      120 --seed 2020
+    deps:
+    - path: data/frame_labels_avenue.npy
+      hash: md5
+      md5: f596917e874bb6c98daad89f765035cc
+      size: 15452
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: scripts/run_eda.py
+      hash: md5
+      md5: 53acd5f54320f5be21c5878d5b846a2e
+      size: 1421
+    - path: src/analysis/eda.py
+      hash: md5
+      md5: 816633063ff35c17d1bbb6661fbfe4ec
+      size: 23199
+    outs:
+    - path: reports/generated/eda/avenue
+      hash: md5
+      md5: 98236cef87ec9efed76fe16cde1977f0.dir
+      size: 1816042
+      nfiles: 17
+  train_avenue_pred_mem_e2_s2020:
+    cmd: python -m src.train --config configs/avenue_pred_mem.yaml --run_name 
+      avenue_pred_mem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/avenue_pred_mem.yaml
+      hash: md5
+      md5: e45140de4ad4f358505f3f16d39b994c
+      size: 282
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/avenue_pred_mem_e2_s2020
+      hash: md5
+      md5: ac973c7b562698f18c84a2b5a190e399.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/avenue_pred_mem_e2_s2020/run_info.json
+      hash: md5
+      md5: 603302943b86161a8fe4a962785ab694
+      size: 879
+    - path: results/avenue_pred_mem_e2_s2020/train_log.csv
+      hash: md5
+      md5: 10157151bac733e09635f763ab7de61e
+      size: 18527
+  evaluate_avenue_pred_mem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/avenue_pred_mem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_avenue.npy
+    deps:
+    - path: checkpoints/avenue_pred_mem_e2_s2020
+      hash: md5
+      md5: ac973c7b562698f18c84a2b5a190e399.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_avenue.npy
+      hash: md5
+      md5: f596917e874bb6c98daad89f765035cc
+      size: 15452
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/avenue_pred_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: 710dcbd70508275e6b4a272269b553bc
+      size: 1265
+    - path: results/avenue_pred_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 3a0ad2f9ca55a7795965ec7c99d3dc1d
+      size: 709594
+  train_avenue_pred_nomem_e2_s2020:
+    cmd: python -m src.train --config configs/avenue_pred_nomem.yaml --run_name 
+      avenue_pred_nomem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/avenue_pred_nomem.yaml
+      hash: md5
+      md5: fc24be75e412dadb12c19f2ae03c8c0a
+      size: 283
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/avenue_pred_nomem_e2_s2020
+      hash: md5
+      md5: 019ad1f794c6705da207f2ea96e8fce7.dir
+      size: 319285291
+      nfiles: 4
+    - path: results/avenue_pred_nomem_e2_s2020/run_info.json
+      hash: md5
+      md5: 29bf8b678d70bc9b843902e547f77daf
+      size: 882
+    - path: results/avenue_pred_nomem_e2_s2020/train_log.csv
+      hash: md5
+      md5: e89124577486b2002efcd7121f03cbd7
+      size: 12100
+  evaluate_avenue_pred_nomem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/avenue_pred_nomem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_avenue.npy
+    deps:
+    - path: checkpoints/avenue_pred_nomem_e2_s2020
+      hash: md5
+      md5: 019ad1f794c6705da207f2ea96e8fce7.dir
+      size: 319285291
+      nfiles: 4
+    - path: data/frame_labels_avenue.npy
+      hash: md5
+      md5: f596917e874bb6c98daad89f765035cc
+      size: 15452
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/avenue_pred_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: 7e7ef90902fe0e7b87f5383175550550
+      size: 1250
+    - path: results/avenue_pred_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: e75322411a16bde712510f79cb17ff54
+      size: 465624
+  train_avenue_recon_mem_e2_s2020:
+    cmd: python -m src.train --config configs/avenue_recon_mem.yaml --run_name 
+      avenue_recon_mem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/avenue_recon_mem.yaml
+      hash: md5
+      md5: 872726c7ea01f041e6373b27044d122f
+      size: 286
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/avenue_recon_mem_e2_s2020
+      hash: md5
+      md5: 102e5abdd138ae01b8bf6666ade784a3.dir
+      size: 357287583
+      nfiles: 4
+    - path: results/avenue_recon_mem_e2_s2020/run_info.json
+      hash: md5
+      md5: ec70dae4eab784cd5396287350aef5e0
+      size: 884
+    - path: results/avenue_recon_mem_e2_s2020/train_log.csv
+      hash: md5
+      md5: 33ae8ed245e1ed4980cf0b35c52f827d
+      size: 18703
+  evaluate_avenue_recon_mem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/avenue_recon_mem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_avenue.npy
+    deps:
+    - path: checkpoints/avenue_recon_mem_e2_s2020
+      hash: md5
+      md5: 102e5abdd138ae01b8bf6666ade784a3.dir
+      size: 357287583
+      nfiles: 4
+    - path: data/frame_labels_avenue.npy
+      hash: md5
+      md5: f596917e874bb6c98daad89f765035cc
+      size: 15452
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/avenue_recon_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: 8e8b2d1af2bed2958bbbec87aa412f39
+      size: 1265
+    - path: results/avenue_recon_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 988b1df59d8a77252c2dcf6ede30010e
+      size: 704816
+  train_avenue_recon_nomem_e2_s2020:
+    cmd: python -m src.train --config configs/avenue_recon_nomem.yaml --run_name
+      avenue_recon_nomem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/avenue_recon_nomem.yaml
+      hash: md5
+      md5: 76ca29e6638dc4a5c082246fae675b74
+      size: 285
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/avenue_recon_nomem_e2_s2020
+      hash: md5
+      md5: 59ade0215048835884a7b5175b55512c.dir
+      size: 300581291
+      nfiles: 4
+    - path: results/avenue_recon_nomem_e2_s2020/run_info.json
+      hash: md5
+      md5: 5c36a156dc1aeeadf152f49695146361
+      size: 884
+    - path: results/avenue_recon_nomem_e2_s2020/train_log.csv
+      hash: md5
+      md5: 4ff4c88dff83d596fa6236334154f328
+      size: 11810
+  train_ped2_pred_mem_aug_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_aug.yaml 
+      --run_name ped2_pred_mem_aug_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_aug.yaml
+      hash: md5
+      md5: a59a58b05ac249be23b3e0b1fffebb1f
+      size: 430
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_aug_s2020
+      hash: md5
+      md5: 7448130421124627e5675237d8048226.dir
+      size: 375991839
+      nfiles: 4
+    - path: results/ped2_pred_mem_aug_s2020/run_info.json
+      hash: md5
+      md5: 6f635f97608edbf7b87bacd76b4f2b1f
+      size: 991
+    - path: results/ped2_pred_mem_aug_s2020/train_log.csv
+      hash: md5
+      md5: e0d3f6e61a8a0cc768f563da314fe2ef
+      size: 3270
+  train_ped2_pred_mem_e20_s2020:
+    cmd: python -m src.train --config configs/ped2_pred_mem.yaml --run_name 
+      ped2_pred_mem_e20_s2020 --epochs 20 --keep_epochs 1,2,3,5,10,20
+    deps:
+    - path: configs/ped2_pred_mem.yaml
+      hash: md5
+      md5: 95012dc6de372d798b5c5d77ebbecedc
+      size: 280
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_e20_s2020
+      hash: md5
+      md5: 05d5d1c15ec316a6a742f4dd1cebaafd.dir
+      size: 626737063
+      nfiles: 8
+    - path: results/ped2_pred_mem_e20_s2020/run_info.json
+      hash: md5
+      md5: c9c0d0c99474ef2f3bd82e145dfd5c30
+      size: 1095
+    - path: results/ped2_pred_mem_e20_s2020/train_log.csv
+      hash: md5
+      md5: 1819c02242ca6e8c3dfbfec51d756877
+      size: 36837
+  train_ped2_pred_mem_e2_s2020:
+    cmd: python -m src.train --config configs/ped2_pred_mem.yaml --run_name 
+      ped2_pred_mem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ped2_pred_mem.yaml
+      hash: md5
+      md5: 95012dc6de372d798b5c5d77ebbecedc
+      size: 280
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_e2_s2020
+      hash: md5
+      md5: a96f8eaf494a007fcdfb73ee722e959c.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_e2_s2020/run_info.json
+      hash: md5
+      md5: adc7b6c984dde79b05f75304220c5cd0
+      size: 874
+    - path: results/ped2_pred_mem_e2_s2020/train_log.csv
+      hash: md5
+      md5: 87e95068d16167e8a4e5aadb43468ee5
+      size: 3246
+  train_ped2_pred_mem_lam001_s2020:
+    cmd: python -m src.train --config 
+      configs/ablations/ped2_pred_mem_lam001.yaml --run_name 
+      ped2_pred_mem_lam001_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_lam001.yaml
+      hash: md5
+      md5: fa0b19a24400b65304704cafb9246469
+      size: 343
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_lam001_s2020
+      hash: md5
+      md5: 25071f61ce45b902c9bcad619f2980ba.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_lam001_s2020/run_info.json
+      hash: md5
+      md5: 429c32c0c2d650e5025712f3f10c90e7
+      size: 880
+    - path: results/ped2_pred_mem_lam001_s2020/train_log.csv
+      hash: md5
+      md5: 14070f8e5099df2136817cd3760d0285
+      size: 3343
+  train_ped2_pred_mem_lam0_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_lam0.yaml 
+      --run_name ped2_pred_mem_lam0_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_lam0.yaml
+      hash: md5
+      md5: 79e2e8b6856fac2232e40d53c74f2462
+      size: 340
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_lam0_s2020
+      hash: md5
+      md5: c72fb2cf04a1b824df8634479dab446a.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_lam0_s2020/run_info.json
+      hash: md5
+      md5: 0997afcb539bc0c481042291474359d1
+      size: 877
+    - path: results/ped2_pred_mem_lam0_s2020/train_log.csv
+      hash: md5
+      md5: 6155e9c5b23a5e7fcc247f17da286b2b
+      size: 3287
+  train_ped2_pred_mem_lam1_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_lam1.yaml 
+      --run_name ped2_pred_mem_lam1_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_lam1.yaml
+      hash: md5
+      md5: 488e0dcba1a677ef9afb3a21731abb66
+      size: 340
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_lam1_s2020
+      hash: md5
+      md5: dd716ebada7715f8b57c0c40f64df9f2.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_lam1_s2020/run_info.json
+      hash: md5
+      md5: 9924d638c92664953e5047a0c466b386
+      size: 874
+    - path: results/ped2_pred_mem_lam1_s2020/train_log.csv
+      hash: md5
+      md5: a976514647c63ae2ba4f1288eb787d48
+      size: 3287
+  train_ped2_pred_mem_m20_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_m20.yaml 
+      --run_name ped2_pred_mem_m20_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_m20.yaml
+      hash: md5
+      md5: 4d655fb6243cf29af80a849f133d3589
+      size: 362
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_m20_s2020
+      hash: md5
+      md5: 2dde5a22a56bfeaaf93621c5d555b2e4.dir
+      size: 376073375
+      nfiles: 4
+    - path: results/ped2_pred_mem_m20_s2020/run_info.json
+      hash: md5
+      md5: 61a0d19bc0093b9565b54ab5ca41ff47
+      size: 876
+    - path: results/ped2_pred_mem_m20_s2020/train_log.csv
+      hash: md5
+      md5: 225cfa8499f96ae08782e69e3cb5706c
+      size: 3328
+  train_ped2_pred_mem_m50_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_m50.yaml 
+      --run_name ped2_pred_mem_m50_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_m50.yaml
+      hash: md5
+      md5: c33c095fff8bd16893fd0c5a58eddbdf
+      size: 362
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_m50_s2020
+      hash: md5
+      md5: 56e7d40c7423119b3f7bd94b306f287d.dir
+      size: 376319135
+      nfiles: 4
+    - path: results/ped2_pred_mem_m50_s2020/run_info.json
+      hash: md5
+      md5: 0df92d0042066471c03120db071d8884
+      size: 875
+    - path: results/ped2_pred_mem_m50_s2020/train_log.csv
+      hash: md5
+      md5: 1e9a9741eeb11b08110e8acf532a9dee
+      size: 3295
+  train_ped2_pred_mem_m5_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_m5.yaml 
+      --run_name ped2_pred_mem_m5_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_m5.yaml
+      hash: md5
+      md5: 821c927135eedcdc049d256ef02a1472
+      size: 360
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_m5_s2020
+      hash: md5
+      md5: 5e4c750deb1a4526e1b699aaed96c3f4.dir
+      size: 375950495
+      nfiles: 4
+    - path: results/ped2_pred_mem_m5_s2020/run_info.json
+      hash: md5
+      md5: 3d6f1ea0c256cc5fb934c4f139f819a8
+      size: 874
+    - path: results/ped2_pred_mem_m5_s2020/train_log.csv
+      hash: md5
+      md5: be3bcc5c8d6ac6f5906dbf73d0d4e534
+      size: 3331
+  train_ped2_pred_mem_s2021:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_s2021.yaml
+      --run_name ped2_pred_mem_s2021 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_s2021.yaml
+      hash: md5
+      md5: aeec67a4f91912fc61a5ef8f31381e0c
+      size: 280
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_s2021
+      hash: md5
+      md5: 2706727ff6b0c2f0330bfc086cbb74b2.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_s2021/run_info.json
+      hash: md5
+      md5: 05aa868f99105c41743b494b2dad7856
+      size: 870
+    - path: results/ped2_pred_mem_s2021/train_log.csv
+      hash: md5
+      md5: fec164e3026a2499abe0975d445f4e42
+      size: 3316
+  train_ped2_pred_mem_s2022:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_s2022.yaml
+      --run_name ped2_pred_mem_s2022 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_s2022.yaml
+      hash: md5
+      md5: 1d6345a4815c3608e7fa77d68f07f054
+      size: 280
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_s2022
+      hash: md5
+      md5: 40f7bd9e928bee6dbba515036a33bd3d.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_s2022/run_info.json
+      hash: md5
+      md5: c434225a315b859a0c526bee357040f6
+      size: 872
+    - path: results/ped2_pred_mem_s2022/train_log.csv
+      hash: md5
+      md5: b2b0d054b76d53a0cb9f92f0f83fc21f
+      size: 3247
+  evaluate_ped2_pred_mem_s2022:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_s2022/best.pt --dataset-root dataset --labels 
+      data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_s2022
+      hash: md5
+      md5: 40f7bd9e928bee6dbba515036a33bd3d.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_s2022/metrics.json
+      hash: md5
+      md5: a50fbe1336dd76cb6a0b0337b695b02f
+      size: 964
+    - path: results/ped2_pred_mem_s2022/scores.npz
+      hash: md5
+      md5: 7b1c91da25661b07c6956a0ba23fe183
+      size: 102812
+  train_ped2_pred_mem_tau01_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_tau01.yaml
+      --run_name ped2_pred_mem_tau01_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_tau01.yaml
+      hash: md5
+      md5: 976b4989e5a33144fed6959fc4ef82ef
+      size: 327
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_tau01_s2020
+      hash: md5
+      md5: 9ba29b7fded0a4ee8e5d07c078fd04e8.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_tau01_s2020/run_info.json
+      hash: md5
+      md5: 380ca4aef7e80e1f9afe55df3aeb9331
+      size: 876
+    - path: results/ped2_pred_mem_tau01_s2020/train_log.csv
+      hash: md5
+      md5: 66961f7265628a396e1950c2c90b9265
+      size: 3322
+  evaluate_ped2_pred_mem_tau01_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_tau01_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_tau01_s2020
+      hash: md5
+      md5: 9ba29b7fded0a4ee8e5d07c078fd04e8.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_tau01_s2020/metrics.json
+      hash: md5
+      md5: c028b27ca84b8bb628803d2d1d2faf8b
+      size: 1010
+    - path: results/ped2_pred_mem_tau01_s2020/scores.npz
+      hash: md5
+      md5: 218945c2fdcb9b89623ae87eef2d7a58
+      size: 102960
+  train_ped2_pred_mem_tau05_s2020:
+    cmd: python -m src.train --config configs/ablations/ped2_pred_mem_tau05.yaml
+      --run_name ped2_pred_mem_tau05_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_mem_tau05.yaml
+      hash: md5
+      md5: b0c27853451562bade6885c1ff1271ba
+      size: 327
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_mem_tau05_s2020
+      hash: md5
+      md5: cf9ee7b25f154a1b0cf764514d618c94.dir
+      size: 375991455
+      nfiles: 4
+    - path: results/ped2_pred_mem_tau05_s2020/run_info.json
+      hash: md5
+      md5: f25a8b01fbdb89ce612dc127390f6163
+      size: 878
+    - path: results/ped2_pred_mem_tau05_s2020/train_log.csv
+      hash: md5
+      md5: dc23e97785a309105a3740237f0ff790
+      size: 3336
+  evaluate_ped2_pred_mem_tau05_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_tau05_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_tau05_s2020
+      hash: md5
+      md5: cf9ee7b25f154a1b0cf764514d618c94.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_tau05_s2020/metrics.json
+      hash: md5
+      md5: 255e7929ab115d107fe5731354ed2b5c
+      size: 1040
+    - path: results/ped2_pred_mem_tau05_s2020/scores.npz
+      hash: md5
+      md5: d3a1252a7d982a65a41a89d81e8640c3
+      size: 102093
+  train_ped2_pred_nomem_e20_s2020:
+    cmd: python -m src.train --config configs/ped2_pred_nomem.yaml --run_name 
+      ped2_pred_nomem_e20_s2020 --epochs 20 --keep_epochs 1,2,3,5,10,20
+    deps:
+    - path: configs/ped2_pred_nomem.yaml
+      hash: md5
+      md5: a387de2ed61d232d2d76487c067bdb5e
+      size: 281
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_nomem_e20_s2020
+      hash: md5
+      md5: fd4ca29fd51a66e4e6148f1717c05027.dir
+      size: 532197815
+      nfiles: 8
+    - path: results/ped2_pred_nomem_e20_s2020/run_info.json
+      hash: md5
+      md5: 31fbeab37c8b334d3842e80772d7b38c
+      size: 883
+    - path: results/ped2_pred_nomem_e20_s2020/train_log.csv
+      hash: md5
+      md5: ca48902f473466c032e6ac334e8e95bb
+      size: 25457
+  evaluate_ped2_pred_nomem_e20_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_nomem_e20_s2020/epoch_20.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_nomem_e20_s2020
+      hash: md5
+      md5: fd4ca29fd51a66e4e6148f1717c05027.dir
+      size: 532197815
+      nfiles: 8
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_nomem_e20_s2020/metrics.json
+      hash: md5
+      md5: b4df079e3a2807ab37d2dc44329a35b5
+      size: 944
+    - path: results/ped2_pred_nomem_e20_s2020/scores.npz
+      hash: md5
+      md5: 1d56286e33ceebb78045511cc8e987c1
+      size: 64931
+  train_ped2_pred_nomem_e2_s2020:
+    cmd: python -m src.train --config configs/ped2_pred_nomem.yaml --run_name 
+      ped2_pred_nomem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ped2_pred_nomem.yaml
+      hash: md5
+      md5: a387de2ed61d232d2d76487c067bdb5e
+      size: 281
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_nomem_e2_s2020
+      hash: md5
+      md5: 51884299f8dabe417043f52f82257b1c.dir
+      size: 319285163
+      nfiles: 4
+    - path: results/ped2_pred_nomem_e2_s2020/run_info.json
+      hash: md5
+      md5: 290f9f60a2862b795a5d746dee9d96a0
+      size: 878
+    - path: results/ped2_pred_nomem_e2_s2020/train_log.csv
+      hash: md5
+      md5: 22ebb276cc3d760a9c6c63011b384b49
+      size: 2169
+  evaluate_ped2_pred_nomem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_nomem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_nomem_e2_s2020
+      hash: md5
+      md5: 51884299f8dabe417043f52f82257b1c.dir
+      size: 319285163
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: f7ac3a4c2d3b2bb5709a8991ac3555e3
+      size: 885
+    - path: results/ped2_pred_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: 8a003325b2cee8246dd721ed1af637db
+      size: 64789
+  train_ped2_pred_nomem_s2021:
+    cmd: python -m src.train --config 
+      configs/ablations/ped2_pred_nomem_s2021.yaml --run_name 
+      ped2_pred_nomem_s2021 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_nomem_s2021.yaml
+      hash: md5
+      md5: de3d56c31f422138e6f8b0d3e9c13a98
+      size: 281
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_nomem_s2021
+      hash: md5
+      md5: 54a69ce3d99a8a0f42890bc7a6be0f04.dir
+      size: 319285163
+      nfiles: 4
+    - path: results/ped2_pred_nomem_s2021/run_info.json
+      hash: md5
+      md5: 29fbc42b3bd8349f090735e8be9f6d26
+      size: 875
+    - path: results/ped2_pred_nomem_s2021/train_log.csv
+      hash: md5
+      md5: e5d2b42ec8192b467c4b2cfc5d840712
+      size: 2167
+  evaluate_ped2_pred_nomem_s2021:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_nomem_s2021/best.pt --dataset-root dataset --labels 
+      data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_nomem_s2021
+      hash: md5
+      md5: 54a69ce3d99a8a0f42890bc7a6be0f04.dir
+      size: 319285163
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_nomem_s2021/metrics.json
+      hash: md5
+      md5: d51dad43c5e58ca4a30a805cf0f2866e
+      size: 937
+    - path: results/ped2_pred_nomem_s2021/scores.npz
+      hash: md5
+      md5: f52018a4daa73e0b2fbea76eb0446266
+      size: 64853
+  train_ped2_pred_nomem_s2022:
+    cmd: python -m src.train --config 
+      configs/ablations/ped2_pred_nomem_s2022.yaml --run_name 
+      ped2_pred_nomem_s2022 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_pred_nomem_s2022.yaml
+      hash: md5
+      md5: d5df8a58270a86fbf5df830c965241f0
+      size: 281
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_pred_nomem_s2022
+      hash: md5
+      md5: 007ee106fea433f5b8b85c0b78eb0a9b.dir
+      size: 319285163
+      nfiles: 4
+    - path: results/ped2_pred_nomem_s2022/run_info.json
+      hash: md5
+      md5: d4fce01fe6a4791e210d0fc2a9533c5f
+      size: 875
+    - path: results/ped2_pred_nomem_s2022/train_log.csv
+      hash: md5
+      md5: 4c6ca221658ff43c4819076f950e397c
+      size: 2166
+  evaluate_ped2_pred_nomem_s2022:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_nomem_s2022/best.pt --dataset-root dataset --labels 
+      data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_nomem_s2022
+      hash: md5
+      md5: 007ee106fea433f5b8b85c0b78eb0a9b.dir
+      size: 319285163
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_nomem_s2022/metrics.json
+      hash: md5
+      md5: 86ba7f7d11239474ea709d780422806d
+      size: 953
+    - path: results/ped2_pred_nomem_s2022/scores.npz
+      hash: md5
+      md5: cdb38c21ccdad4b6a0aeb9ecff8c5683
+      size: 64847
+  train_ped2_recon_mem_e2_s2020:
+    cmd: python -m src.train --config configs/ped2_recon_mem.yaml --run_name 
+      ped2_recon_mem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ped2_recon_mem.yaml
+      hash: md5
+      md5: dff4d224538d6192a565afffe42ade97
+      size: 284
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_recon_mem_e2_s2020
+      hash: md5
+      md5: 6a333e60e5f2adca896e4a6f8af76109.dir
+      size: 357287583
+      nfiles: 4
+    - path: results/ped2_recon_mem_e2_s2020/run_info.json
+      hash: md5
+      md5: 369d03554e75422f49ec9722b9bd2d12
+      size: 878
+    - path: results/ped2_recon_mem_e2_s2020/train_log.csv
+      hash: md5
+      md5: 62267d6f6212d144aaa9ef6b21d6b989
+      size: 3243
+  evaluate_ped2_recon_mem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_recon_mem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_recon_mem_e2_s2020
+      hash: md5
+      md5: 6a333e60e5f2adca896e4a6f8af76109.dir
+      size: 357287583
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_recon_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: 4a382df8edf6cfae27d0f9d7d08ee5e7
+      size: 914
+    - path: results/ped2_recon_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 038a6a9902b18834e1fbc2ad7fe94b28
+      size: 102596
+  train_ped2_recon_mem_lr2e4_s2020:
+    cmd: python -m src.train --config 
+      configs/ablations/ped2_recon_mem_lr2e4.yaml --run_name 
+      ped2_recon_mem_lr2e4_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_recon_mem_lr2e4.yaml
+      hash: md5
+      md5: 77d49eb05f9164c4fe35678a5364e2b3
+      size: 358
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_recon_mem_lr2e4_s2020
+      hash: md5
+      md5: e0eed75bcc470c6aa3544104d052af76.dir
+      size: 357287583
+      nfiles: 4
+    - path: results/ped2_recon_mem_lr2e4_s2020/run_info.json
+      hash: md5
+      md5: 82ec696a7b48151b7cfd696d837f040b
+      size: 882
+    - path: results/ped2_recon_mem_lr2e4_s2020/train_log.csv
+      hash: md5
+      md5: c6215e568bb03d69d8727b12c62e9885
+      size: 3297
+  evaluate_ped2_recon_mem_lr2e4_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_recon_mem_lr2e4_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_recon_mem_lr2e4_s2020
+      hash: md5
+      md5: e0eed75bcc470c6aa3544104d052af76.dir
+      size: 357287583
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_recon_mem_lr2e4_s2020/metrics.json
+      hash: md5
+      md5: 09d1f37cf8e0123aa90b8062042f6b56
+      size: 1029
+    - path: results/ped2_recon_mem_lr2e4_s2020/scores.npz
+      hash: md5
+      md5: d4439d0fc90d9b1173527d9dba08f342
+      size: 103889
+  train_ped2_recon_nomem_e2_s2020:
+    cmd: python -m src.train --config configs/ped2_recon_nomem.yaml --run_name 
+      ped2_recon_nomem_e2_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ped2_recon_nomem.yaml
+      hash: md5
+      md5: 47436fd7a449c2c9b4f395ae7784acb2
+      size: 283
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_recon_nomem_e2_s2020
+      hash: md5
+      md5: 61032b62e32823e53b0c7ee3fe74617a.dir
+      size: 300581291
+      nfiles: 4
+    - path: results/ped2_recon_nomem_e2_s2020/run_info.json
+      hash: md5
+      md5: 1b5d00bb8cfbe1bcae0bf65ac235608f
+      size: 879
+    - path: results/ped2_recon_nomem_e2_s2020/train_log.csv
+      hash: md5
+      md5: cf4a58ea1b22209591281f6fa8b7ad7e
+      size: 2100
+  evaluate_ped2_recon_nomem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_recon_nomem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_recon_nomem_e2_s2020
+      hash: md5
+      md5: 61032b62e32823e53b0c7ee3fe74617a.dir
+      size: 300581291
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_recon_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: 09f48ef52f9a55eb5411cf87df017935
+      size: 889
+    - path: results/ped2_recon_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: 1c75f175e1f85e007f800aed5cb00114
+      size: 66279
+  train_ped2_recon_nomem_lr2e4_s2020:
+    cmd: python -m src.train --config 
+      configs/ablations/ped2_recon_nomem_lr2e4.yaml --run_name 
+      ped2_recon_nomem_lr2e4_s2020 --epochs 2 --keep_epochs 1,2
+    deps:
+    - path: configs/ablations/ped2_recon_nomem_lr2e4.yaml
+      hash: md5
+      md5: eb53b1e6234bd57983c838cf3b0cf4b3
+      size: 338
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/ext/augment.py
+      hash: md5
+      md5: 5ef6f903102e8bfcaa2b4adb4ae9c5f4
+      size: 1253
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    - path: src/train.py
+      hash: md5
+      md5: aba88e854443af4db9eddba0f97ce488
+      size: 12460
+    - path: src/utils
+      hash: md5
+      md5: 1437bc6a9085f59448f6414e19337387.dir
+      size: 11263
+      nfiles: 7
+    outs:
+    - path: checkpoints/ped2_recon_nomem_lr2e4_s2020
+      hash: md5
+      md5: 0f77f1be39d7e5ee1442c7e9f15e1171.dir
+      size: 300581291
+      nfiles: 4
+    - path: results/ped2_recon_nomem_lr2e4_s2020/run_info.json
+      hash: md5
+      md5: 4a95b1c89e3c0ffdaed566e24daa360b
+      size: 884
+    - path: results/ped2_recon_nomem_lr2e4_s2020/train_log.csv
+      hash: md5
+      md5: 1031a07becc05e3eb8ccd845acf7285c
+      size: 2146
+  evaluate_ped2_recon_nomem_lr2e4_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_recon_nomem_lr2e4_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_recon_nomem_lr2e4_s2020
+      hash: md5
+      md5: 0f77f1be39d7e5ee1442c7e9f15e1171.dir
+      size: 300581291
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_recon_nomem_lr2e4_s2020/metrics.json
+      hash: md5
+      md5: 8a05ce6ff7fe611033b847b2be35a0f7
+      size: 1002
+    - path: results/ped2_recon_nomem_lr2e4_s2020/scores.npz
+      hash: md5
+      md5: 91332ca05980272621ca0a8de4bf4ed8
+      size: 66158
+  calibrate_ped2:
+    cmd: python -m scripts.calibrate --checkpoint 
+      checkpoints/ped2_pred_mem_e20_s2020/epoch_20.pt --dataset-root dataset 
+      --videos 01,02 --output results/calibration_ped2_e20.json
+    deps:
+    - path: checkpoints/ped2_pred_mem_e20_s2020
+      hash: md5
+      md5: 05d5d1c15ec316a6a742f4dd1cebaafd.dir
+      size: 626737063
+      nfiles: 8
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: scripts/calibrate.py
+      hash: md5
+      md5: d4ed7709532fe711f7d10a526c70d6b7
+      size: 7296
+    - path: src/ext
+      hash: md5
+      md5: 0dd4365d856b9aeb36da02b85ccccbe3.dir
+      size: 41147
+      nfiles: 16
+    outs:
+    - path: results/calibration_ped2_e20.json
+      hash: md5
+      md5: 8ca827957c4c598d17adc3f7a1035f3b
+      size: 1103
+  calibrate_avenue:
+    cmd: python -m scripts.calibrate --checkpoint 
+      checkpoints/avenue_pred_mem_e2_s2020/best.pt --dataset-root dataset 
+      --videos 01,02 --output results/calibration_avenue_e2.json
+    deps:
+    - path: checkpoints/avenue_pred_mem_e2_s2020
+      hash: md5
+      md5: ac973c7b562698f18c84a2b5a190e399.dir
+      size: 375991455
+      nfiles: 4
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: scripts/calibrate.py
+      hash: md5
+      md5: d4ed7709532fe711f7d10a526c70d6b7
+      size: 7296
+    - path: src/ext
+      hash: md5
+      md5: 0dd4365d856b9aeb36da02b85ccccbe3.dir
+      size: 41147
+      nfiles: 16
+    outs:
+    - path: results/calibration_avenue_e2.json
+      hash: md5
+      md5: 1c0c3e4fb39e438306b5197ac66935d5
+      size: 1103
+  report:
+    cmd: python -m scripts.build_all
+    deps:
+    - path: checkpoints/avenue_pred_mem_e2_s2020
+      hash: md5
+      md5: ac973c7b562698f18c84a2b5a190e399.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/avenue_pred_nomem_e2_s2020
+      hash: md5
+      md5: 019ad1f794c6705da207f2ea96e8fce7.dir
+      size: 319285291
+      nfiles: 4
+    - path: checkpoints/avenue_recon_mem_e2_s2020
+      hash: md5
+      md5: 102e5abdd138ae01b8bf6666ade784a3.dir
+      size: 357287583
+      nfiles: 4
+    - path: checkpoints/avenue_recon_nomem_e2_s2020
+      hash: md5
+      md5: 59ade0215048835884a7b5175b55512c.dir
+      size: 300581291
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_aug_s2020
+      hash: md5
+      md5: 7448130421124627e5675237d8048226.dir
+      size: 375991839
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_e20_s2020
+      hash: md5
+      md5: 05d5d1c15ec316a6a742f4dd1cebaafd.dir
+      size: 626737063
+      nfiles: 8
+    - path: checkpoints/ped2_pred_mem_e2_s2020
+      hash: md5
+      md5: a96f8eaf494a007fcdfb73ee722e959c.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_e60_s2020
+      hash: md5
+      md5: 566110ff0229156091c3bd777f32e316.dir
+      size: 1002853555
+      nfiles: 14
+    - path: checkpoints/ped2_pred_mem_lam001_s2020
+      hash: md5
+      md5: 25071f61ce45b902c9bcad619f2980ba.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_lam0_s2020
+      hash: md5
+      md5: c72fb2cf04a1b824df8634479dab446a.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_lam1_s2020
+      hash: md5
+      md5: dd716ebada7715f8b57c0c40f64df9f2.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_m20_s2020
+      hash: md5
+      md5: 2dde5a22a56bfeaaf93621c5d555b2e4.dir
+      size: 376073375
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_m50_s2020
+      hash: md5
+      md5: 56e7d40c7423119b3f7bd94b306f287d.dir
+      size: 376319135
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_m5_s2020
+      hash: md5
+      md5: 5e4c750deb1a4526e1b699aaed96c3f4.dir
+      size: 375950495
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_s2021
+      hash: md5
+      md5: 2706727ff6b0c2f0330bfc086cbb74b2.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_s2022
+      hash: md5
+      md5: 40f7bd9e928bee6dbba515036a33bd3d.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_tau01_s2020
+      hash: md5
+      md5: 9ba29b7fded0a4ee8e5d07c078fd04e8.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_mem_tau05_s2020
+      hash: md5
+      md5: cf9ee7b25f154a1b0cf764514d618c94.dir
+      size: 375991455
+      nfiles: 4
+    - path: checkpoints/ped2_pred_nomem_e20_s2020
+      hash: md5
+      md5: fd4ca29fd51a66e4e6148f1717c05027.dir
+      size: 532197815
+      nfiles: 8
+    - path: checkpoints/ped2_pred_nomem_e2_s2020
+      hash: md5
+      md5: 51884299f8dabe417043f52f82257b1c.dir
+      size: 319285163
+      nfiles: 4
+    - path: checkpoints/ped2_pred_nomem_e60_s2020
+      hash: md5
+      md5: e5bb669085c2fb1718e816686f40cb55.dir
+      size: 851566793
+      nfiles: 14
+    - path: checkpoints/ped2_pred_nomem_s2021
+      hash: md5
+      md5: 54a69ce3d99a8a0f42890bc7a6be0f04.dir
+      size: 319285163
+      nfiles: 4
+    - path: checkpoints/ped2_pred_nomem_s2022
+      hash: md5
+      md5: 007ee106fea433f5b8b85c0b78eb0a9b.dir
+      size: 319285163
+      nfiles: 4
+    - path: checkpoints/ped2_recon_mem_e2_s2020
+      hash: md5
+      md5: 6a333e60e5f2adca896e4a6f8af76109.dir
+      size: 357287583
+      nfiles: 4
+    - path: checkpoints/ped2_recon_mem_lr2e4_s2020
+      hash: md5
+      md5: e0eed75bcc470c6aa3544104d052af76.dir
+      size: 357287583
+      nfiles: 4
+    - path: checkpoints/ped2_recon_nomem_e2_s2020
+      hash: md5
+      md5: 61032b62e32823e53b0c7ee3fe74617a.dir
+      size: 300581291
+      nfiles: 4
+    - path: checkpoints/ped2_recon_nomem_lr2e4_s2020
+      hash: md5
+      md5: 0f77f1be39d7e5ee1442c7e9f15e1171.dir
+      size: 300581291
+      nfiles: 4
+    - path: report/latex/main.tex
+      hash: md5
+      md5: 9761f0b8811944b7f28978320366162b
+      size: 91697
+    - path: report/latex/viva_guidebook.tex
+      hash: md5
+      md5: b5906e3e21880fcbd3905363687fe25c
+      size: 49153
+    - path: results/avenue_pred_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: 710dcbd70508275e6b4a272269b553bc
+      size: 1265
+    - path: results/avenue_pred_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 3a0ad2f9ca55a7795965ec7c99d3dc1d
+      size: 709594
+    - path: results/avenue_pred_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: 7e7ef90902fe0e7b87f5383175550550
+      size: 1250
+    - path: results/avenue_pred_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: e75322411a16bde712510f79cb17ff54
+      size: 465624
+    - path: results/avenue_recon_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: 8e8b2d1af2bed2958bbbec87aa412f39
+      size: 1265
+    - path: results/avenue_recon_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 988b1df59d8a77252c2dcf6ede30010e
+      size: 704816
+    - path: results/avenue_recon_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: 86d9b2acffe9446bfe038edb6094229a
+      size: 1241
+    - path: results/avenue_recon_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: 80a25cd9e731998ad6f7aaf913b5bd6b
+      size: 465336
+    - path: results/calibration_avenue_e2.json
+      hash: md5
+      md5: 1c0c3e4fb39e438306b5197ac66935d5
+      size: 1103
+    - path: results/calibration_ped2_e20.json
+      hash: md5
+      md5: 8ca827957c4c598d17adc3f7a1035f3b
+      size: 1103
+    - path: results/ped2_pred_mem_aug_s2020/metrics.json
+      hash: md5
+      md5: d743e1e14d1418094f9cb07ff492329c
+      size: 1021
+    - path: results/ped2_pred_mem_aug_s2020/scores.npz
+      hash: md5
+      md5: c73f2f8a81fa6b339b59c31aca8b97a0
+      size: 102528
+    - path: results/ped2_pred_mem_e20_s2020/metrics.json
+      hash: md5
+      md5: 676c74de972aaab60afb39af24231573
+      size: 984
+    - path: results/ped2_pred_mem_e20_s2020/scores.npz
+      hash: md5
+      md5: 40e532f2534e7ade7e7fa0696dbabfe6
+      size: 102695
+    - path: results/ped2_pred_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: d389d95631519ce630994fba968090f0
+      size: 910
+    - path: results/ped2_pred_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 23f69e26736e580b30c92c73777a506b
+      size: 101142
+    - path: results/ped2_pred_mem_e60_s2020/metrics.json
+      hash: md5
+      md5: d760d69bd8a08e4bca8b8e451998b950
+      size: 1028
+    - path: results/ped2_pred_mem_e60_s2020/scores.npz
+      hash: md5
+      md5: 200df7fe631132157925a87c6aee0200
+      size: 101733
+    - path: results/ped2_pred_mem_lam001_s2020/metrics.json
+      hash: md5
+      md5: 797b75c80e1c8e59ef3f17b02f425bd4
+      size: 1012
+    - path: results/ped2_pred_mem_lam001_s2020/scores.npz
+      hash: md5
+      md5: f0e2ae398ad4acc79f8b94588febb6ae
+      size: 101777
+    - path: results/ped2_pred_mem_lam0_s2020/metrics.json
+      hash: md5
+      md5: c3d1602743bdb029ec3ac223be6e5b8e
+      size: 983
+    - path: results/ped2_pred_mem_lam0_s2020/scores.npz
+      hash: md5
+      md5: 03e63d84a25d91e5d979e9044ff6c148
+      size: 99701
+    - path: results/ped2_pred_mem_lam1_s2020/metrics.json
+      hash: md5
+      md5: 79f43d2b93676dff73418bf5e26306a9
+      size: 1022
+    - path: results/ped2_pred_mem_lam1_s2020/scores.npz
+      hash: md5
+      md5: 948f76cf06179f67b91c330abc0554e7
+      size: 102115
+    - path: results/ped2_pred_mem_m20_s2020/metrics.json
+      hash: md5
+      md5: e3a0efff7781decd284870cb2de95a20
+      size: 1006
+    - path: results/ped2_pred_mem_m20_s2020/scores.npz
+      hash: md5
+      md5: 7e0ebc0c05dada0813c37ba87da5a99c
+      size: 102380
+    - path: results/ped2_pred_mem_m50_s2020/metrics.json
+      hash: md5
+      md5: 2cc509c5395bff661c6b7c1020542e8c
+      size: 1022
+    - path: results/ped2_pred_mem_m50_s2020/scores.npz
+      hash: md5
+      md5: fce78b607d2e30f5ddbd80fc33faeb94
+      size: 100927
+    - path: results/ped2_pred_mem_m5_s2020/metrics.json
+      hash: md5
+      md5: c320c75e9ef6320f65f657c1ee878ac5
+      size: 1037
+    - path: results/ped2_pred_mem_m5_s2020/scores.npz
+      hash: md5
+      md5: 0dc90b4eccb9ba18ebacad75ddb7e23f
+      size: 103683
+    - path: results/ped2_pred_mem_s2021/metrics.json
+      hash: md5
+      md5: 12282009f90501e4c5ad46e044ca2e9a
+      size: 974
+    - path: results/ped2_pred_mem_s2021/scores.npz
+      hash: md5
+      md5: cb688df59f610b19805d59ce950ed563
+      size: 101509
+    - path: results/ped2_pred_mem_s2022/metrics.json
+      hash: md5
+      md5: a50fbe1336dd76cb6a0b0337b695b02f
+      size: 964
+    - path: results/ped2_pred_mem_s2022/scores.npz
+      hash: md5
+      md5: 7b1c91da25661b07c6956a0ba23fe183
+      size: 102812
+    - path: results/ped2_pred_mem_tau01_s2020/metrics.json
+      hash: md5
+      md5: c028b27ca84b8bb628803d2d1d2faf8b
+      size: 1010
+    - path: results/ped2_pred_mem_tau01_s2020/scores.npz
+      hash: md5
+      md5: 218945c2fdcb9b89623ae87eef2d7a58
+      size: 102960
+    - path: results/ped2_pred_mem_tau05_s2020/metrics.json
+      hash: md5
+      md5: 255e7929ab115d107fe5731354ed2b5c
+      size: 1040
+    - path: results/ped2_pred_mem_tau05_s2020/scores.npz
+      hash: md5
+      md5: d3a1252a7d982a65a41a89d81e8640c3
+      size: 102093
+    - path: results/ped2_pred_nomem_e20_s2020/metrics.json
+      hash: md5
+      md5: b4df079e3a2807ab37d2dc44329a35b5
+      size: 944
+    - path: results/ped2_pred_nomem_e20_s2020/scores.npz
+      hash: md5
+      md5: 1d56286e33ceebb78045511cc8e987c1
+      size: 64931
+    - path: results/ped2_pred_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: f7ac3a4c2d3b2bb5709a8991ac3555e3
+      size: 885
+    - path: results/ped2_pred_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: 8a003325b2cee8246dd721ed1af637db
+      size: 64789
+    - path: results/ped2_pred_nomem_e60_s2020/metrics.json
+      hash: md5
+      md5: 12f931500eb3976ca5e0393d89e6e0ca
+      size: 987
+    - path: results/ped2_pred_nomem_e60_s2020/scores.npz
+      hash: md5
+      md5: a5f3d85f178b958045f72c4f0157c23c
+      size: 64987
+    - path: results/ped2_pred_nomem_s2021/metrics.json
+      hash: md5
+      md5: d51dad43c5e58ca4a30a805cf0f2866e
+      size: 937
+    - path: results/ped2_pred_nomem_s2021/scores.npz
+      hash: md5
+      md5: f52018a4daa73e0b2fbea76eb0446266
+      size: 64853
+    - path: results/ped2_pred_nomem_s2022/metrics.json
+      hash: md5
+      md5: 86ba7f7d11239474ea709d780422806d
+      size: 953
+    - path: results/ped2_pred_nomem_s2022/scores.npz
+      hash: md5
+      md5: cdb38c21ccdad4b6a0aeb9ecff8c5683
+      size: 64847
+    - path: results/ped2_recon_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: 4a382df8edf6cfae27d0f9d7d08ee5e7
+      size: 914
+    - path: results/ped2_recon_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 038a6a9902b18834e1fbc2ad7fe94b28
+      size: 102596
+    - path: results/ped2_recon_mem_lr2e4_s2020/metrics.json
+      hash: md5
+      md5: 09d1f37cf8e0123aa90b8062042f6b56
+      size: 1029
+    - path: results/ped2_recon_mem_lr2e4_s2020/scores.npz
+      hash: md5
+      md5: d4439d0fc90d9b1173527d9dba08f342
+      size: 103889
+    - path: results/ped2_recon_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: 09f48ef52f9a55eb5411cf87df017935
+      size: 889
+    - path: results/ped2_recon_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: 1c75f175e1f85e007f800aed5cb00114
+      size: 66279
+    - path: results/ped2_recon_nomem_lr2e4_s2020/metrics.json
+      hash: md5
+      md5: 8a05ce6ff7fe611033b847b2be35a0f7
+      size: 1002
+    - path: results/ped2_recon_nomem_lr2e4_s2020/scores.npz
+      hash: md5
+      md5: 91332ca05980272621ca0a8de4bf4ed8
+      size: 66158
+    - path: scripts
+      hash: md5
+      md5: 254eb833bb79c5a3d248d754c0b6be6f.dir
+      size: 1109284
+      nfiles: 87
+    - path: src/ext
+      hash: md5
+      md5: 0dd4365d856b9aeb36da02b85ccccbe3.dir
+      size: 41147
+      nfiles: 16
+    - path: src/viz
+      hash: md5
+      md5: 77838ebd96fb016d208db4208323a9e2.dir
+      size: 19670
+      nfiles: 9
+    outs:
+    - path: docs/data
+      hash: md5
+      md5: c9028cf3d7c8172b23a40d5f258009f9.dir
+      size: 564517
+      nfiles: 3
+    - path: report/MNAD-SA_report.pdf
+      hash: md5
+      md5: 188dd25ab3a3783ea6709f9991560fee
+      size: 5069178
+    - path: report/figures
+      hash: md5
+      md5: 8f042440520c1e88a8ca96e028143008.dir
+      size: 18137501
+      nfiles: 70
+    - path: report/latex/generated
+      hash: md5
+      md5: 8024a7ee50d849a55c7837a4c268add4.dir
+      size: 37705
+      nfiles: 32
+    - path: report/viva_prep_guidebook.pdf
+      hash: md5
+      md5: cf7336c02e1f3b4497b1386ab985a68e
+      size: 310906
+    - path: results/ablations
+      hash: md5
+      md5: 9adebcc1e6b78e61515fc5168b6dd0df.dir
+      size: 11520653
+      nfiles: 279
+    - path: results/analysis
+      hash: md5
+      md5: 02a4ef53bb42df5620582ec214c0b7f3.dir
+      size: 1438042
+      nfiles: 23
+  evaluate_ped2_pred_mem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_e2_s2020/best.pt --dataset-root dataset --labels
+      data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_e2_s2020
+      hash: md5
+      md5: a96f8eaf494a007fcdfb73ee722e959c.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_e2_s2020/metrics.json
+      hash: md5
+      md5: d389d95631519ce630994fba968090f0
+      size: 910
+    - path: results/ped2_pred_mem_e2_s2020/scores.npz
+      hash: md5
+      md5: 23f69e26736e580b30c92c73777a506b
+      size: 101142
+  evaluate_avenue_recon_nomem_e2_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/avenue_recon_nomem_e2_s2020/best.pt --dataset-root dataset 
+      --labels data/frame_labels_avenue.npy
+    deps:
+    - path: checkpoints/avenue_recon_nomem_e2_s2020
+      hash: md5
+      md5: 59ade0215048835884a7b5175b55512c.dir
+      size: 300581291
+      nfiles: 4
+    - path: data/frame_labels_avenue.npy
+      hash: md5
+      md5: f596917e874bb6c98daad89f765035cc
+      size: 15452
+    - path: dataset/avenue
+      hash: md5
+      md5: d1fc4917e8dd171a9af052bff52c18aa.dir
+      size: 2263507284
+      nfiles: 30652
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/avenue_recon_nomem_e2_s2020/metrics.json
+      hash: md5
+      md5: 86d9b2acffe9446bfe038edb6094229a
+      size: 1241
+    - path: results/avenue_recon_nomem_e2_s2020/scores.npz
+      hash: md5
+      md5: 80a25cd9e731998ad6f7aaf913b5bd6b
+      size: 465336
+  evaluate_ped2_pred_mem_aug_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_aug_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_aug_s2020
+      hash: md5
+      md5: 7448130421124627e5675237d8048226.dir
+      size: 375991839
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_aug_s2020/metrics.json
+      hash: md5
+      md5: d743e1e14d1418094f9cb07ff492329c
+      size: 1021
+    - path: results/ped2_pred_mem_aug_s2020/scores.npz
+      hash: md5
+      md5: c73f2f8a81fa6b339b59c31aca8b97a0
+      size: 102528
+  evaluate_ped2_pred_mem_e20_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_e20_s2020/epoch_20.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_e20_s2020
+      hash: md5
+      md5: 05d5d1c15ec316a6a742f4dd1cebaafd.dir
+      size: 626737063
+      nfiles: 8
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_e20_s2020/metrics.json
+      hash: md5
+      md5: 676c74de972aaab60afb39af24231573
+      size: 984
+    - path: results/ped2_pred_mem_e20_s2020/scores.npz
+      hash: md5
+      md5: 40e532f2534e7ade7e7fa0696dbabfe6
+      size: 102695
+  evaluate_ped2_pred_mem_lam001_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_lam001_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_lam001_s2020
+      hash: md5
+      md5: 25071f61ce45b902c9bcad619f2980ba.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_lam001_s2020/metrics.json
+      hash: md5
+      md5: 797b75c80e1c8e59ef3f17b02f425bd4
+      size: 1012
+    - path: results/ped2_pred_mem_lam001_s2020/scores.npz
+      hash: md5
+      md5: f0e2ae398ad4acc79f8b94588febb6ae
+      size: 101777
+  evaluate_ped2_pred_mem_lam0_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_lam0_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_lam0_s2020
+      hash: md5
+      md5: c72fb2cf04a1b824df8634479dab446a.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_lam0_s2020/metrics.json
+      hash: md5
+      md5: c3d1602743bdb029ec3ac223be6e5b8e
+      size: 983
+    - path: results/ped2_pred_mem_lam0_s2020/scores.npz
+      hash: md5
+      md5: 03e63d84a25d91e5d979e9044ff6c148
+      size: 99701
+  evaluate_ped2_pred_mem_lam1_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_lam1_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_lam1_s2020
+      hash: md5
+      md5: dd716ebada7715f8b57c0c40f64df9f2.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_lam1_s2020/metrics.json
+      hash: md5
+      md5: 79f43d2b93676dff73418bf5e26306a9
+      size: 1022
+    - path: results/ped2_pred_mem_lam1_s2020/scores.npz
+      hash: md5
+      md5: 948f76cf06179f67b91c330abc0554e7
+      size: 102115
+  evaluate_ped2_pred_mem_m20_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_m20_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_m20_s2020
+      hash: md5
+      md5: 2dde5a22a56bfeaaf93621c5d555b2e4.dir
+      size: 376073375
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_m20_s2020/metrics.json
+      hash: md5
+      md5: e3a0efff7781decd284870cb2de95a20
+      size: 1006
+    - path: results/ped2_pred_mem_m20_s2020/scores.npz
+      hash: md5
+      md5: 7e0ebc0c05dada0813c37ba87da5a99c
+      size: 102380
+  evaluate_ped2_pred_mem_m50_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_m50_s2020/last.pt --dataset-root dataset 
+      --labels data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_m50_s2020
+      hash: md5
+      md5: 56e7d40c7423119b3f7bd94b306f287d.dir
+      size: 376319135
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_m50_s2020/metrics.json
+      hash: md5
+      md5: 2cc509c5395bff661c6b7c1020542e8c
+      size: 1022
+    - path: results/ped2_pred_mem_m50_s2020/scores.npz
+      hash: md5
+      md5: fce78b607d2e30f5ddbd80fc33faeb94
+      size: 100927
+  evaluate_ped2_pred_mem_m5_s2020:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_m5_s2020/last.pt --dataset-root dataset --labels
+      data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_m5_s2020
+      hash: md5
+      md5: 5e4c750deb1a4526e1b699aaed96c3f4.dir
+      size: 375950495
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_m5_s2020/metrics.json
+      hash: md5
+      md5: c320c75e9ef6320f65f657c1ee878ac5
+      size: 1037
+    - path: results/ped2_pred_mem_m5_s2020/scores.npz
+      hash: md5
+      md5: 0dc90b4eccb9ba18ebacad75ddb7e23f
+      size: 103683
+  evaluate_ped2_pred_mem_s2021:
+    cmd: python -m src.evaluate --checkpoint 
+      checkpoints/ped2_pred_mem_s2021/best.pt --dataset-root dataset --labels 
+      data/frame_labels_ped2.npy
+    deps:
+    - path: checkpoints/ped2_pred_mem_s2021
+      hash: md5
+      md5: 2706727ff6b0c2f0330bfc086cbb74b2.dir
+      size: 375991455
+      nfiles: 4
+    - path: data/frame_labels_ped2.npy
+      hash: md5
+      md5: 9a96f0c36c2c6af25d9dcb15c8b8037c
+      size: 16208
+    - path: dataset/ped2
+      hash: md5
+      md5: da2509ffcf8835a1a993a501621f0203.dir
+      size: 183295692
+      nfiles: 4560
+    - path: src/data
+      hash: md5
+      md5: c4eee567f396313a840ed841b9750a48.dir
+      size: 10672
+      nfiles: 4
+    - path: src/eval
+      hash: md5
+      md5: 9286abc62d25702fbfa391d743d45d93.dir
+      size: 13204
+      nfiles: 8
+    - path: src/evaluate.py
+      hash: md5
+      md5: 972b798ccfede0a5b22ef65c1223d990
+      size: 15066
+    - path: src/models
+      hash: md5
+      md5: 4dba9414cb1b93f9b6d95d7f3a68d9da.dir
+      size: 33976
+      nfiles: 8
+    outs:
+    - path: results/ped2_pred_mem_s2021/metrics.json
+      hash: md5
+      md5: 12282009f90501e4c5ad46e044ca2e9a
+      size: 974
+    - path: results/ped2_pred_mem_s2021/scores.npz
+      hash: md5
+      md5: cb688df59f610b19805d59ce950ed563
+      size: 101509

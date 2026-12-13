@@ -10,7 +10,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["web/**", "docs/**", "models/registry.yaml", "scripts/fetch_web_models.py", ".github/workflows/pages.yml"]
+    paths: ["web/**", "docs/**", "report/*.pdf", "models/registry.yaml", "scripts/fetch_web_models.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -58,7 +58,10 @@ jobs:
           cp -r web/dist/. site/
           mkdir -p site/legacy site/downloads
           cp -r docs/. site/legacy/
-          cp docs/downloads/*.pdf site/downloads/ 2>/dev/null || true
+          # The PDFs come from report/, the files build.ps1 writes, so the site never serves a stale copy.
+          cp report/MNAD-SA_report.pdf report/viva_prep_guidebook.pdf site/downloads/
+          mkdir -p site/legacy/downloads
+          cp report/MNAD-SA_report.pdf report/viva_prep_guidebook.pdf site/legacy/downloads/
           touch site/.nojekyll
           du -sh site
       - uses: actions/upload-pages-artifact@v3

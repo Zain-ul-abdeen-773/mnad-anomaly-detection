@@ -177,7 +177,8 @@
 Video anomaly detection learns only from normal footage and must flag events nobody labelled in advance.
 We re-implemented MNAD (Park, Noh and Ham, CVPR 2020), which adds a ten-item memory of normal feature
 prototypes to a frame-prediction or reconstruction network. We trained all eight memory/no-memory
-configurations on UCSD Ped2 and CUHK Avenue at a two-epoch budget, plus a 20-epoch Ped2 pair and three seeds.
+configurations on UCSD Ped2 and CUHK Avenue at a two-epoch budget, plus a 20-epoch Ped2 pair, the paper's
+60-epoch schedule for the same pair, and three seeds.
 Memory improves frame-level AUC in all four matched two-epoch pairs (Ped2 prediction \aucPedPredNomemTwo{} to
 \aucPedPredMemTwo; \paper{\paperPedPredMem}), but the gain is inside seed noise
 (\seedMemMean{}~$\pm$~\seedMemSd{} vs.\ \seedNomemMean{}~$\pm$~\seedNomemSd) and reverses at 20 epochs
@@ -230,7 +231,7 @@ localisation, false alarms per hour and throughput (\cref{sec:fyp}).
 \begin{enumerate}
   \item A clean PyTorch re-implementation of MNAD (prediction and reconstruction, with and without memory)
         that follows the official code where it differs from the paper (\cref{tab:deviations}).
-  \item The full eight-run baseline at a short budget, a 20-epoch Ped2 pair, three seeds and seven ablations,
+  \item The full eight-run baseline at a short budget, a 20-epoch and a 60-epoch Ped2 pair, three seeds and seven ablations,
         each with a one-sentence finding.
   \item MNAD-SA: local scoring, temporal smoothing, a recon+pred ensemble, memory visualisation and
         corruption robustness, each tested against a stated hypothesis.
@@ -427,7 +428,7 @@ Order in a step & not stated & losses, update, read & same \\
 LR schedule & cosine annealing & \texttt{CosineAnnealingLR}\allowbreak\texttt{(T\_max=epochs)}, per epoch & same; with 2 epochs the LR is halved in epoch 2 \\
 Test-time memory & update if regular score $<\gamma$ & same, carried across frames & same, plus reset-per-video flag (A5) \\
 \midrule
-Training budget & long schedules & -- & Level A: 2 epochs; Level B: 20 epochs (Ped2 prediction) \\
+Training budget & long schedules & -- & Level A: 2 epochs; Level B: 20 and 60 epochs (Ped2 prediction) \\
 Checkpoint & -- & -- & final epoch of the fixed schedule, never selected by test AUC \\
 Reconstruction LR & $2\times10^{-5}$ & -- & $2\times10^{-5}$; $2\times10^{-4}$ also run (\cref{tab:reconlr}) \\
 Online scoring & per-video min-max (offline) & -- & added: fixed bounds from normal training videos, clipping, EMA (\cref{sec:fyp}) \\
@@ -596,15 +597,32 @@ alone is as large as the effect being measured, which is the statistical form of
 \begin{minipage}[c]{0.57\linewidth}
 \includegraphics[width=\linewidth]{auc_vs_epoch.pdf}
 \end{minipage}
-\captionof{figure}{A10: AUC of the saved checkpoints of the two 20-epoch Ped2 runs. The no-memory model
-improves almost monotonically; the memory model oscillates between \epochTwoOfTwentyMem{} and
-\epochFiveMem.}
+\captionof{figure}{A10: AUC of the saved checkpoints of the Ped2 prediction runs. Solid: the paper's 60-epoch
+schedule; dashed and faded: the 20-epoch schedule, in which the memory model oscillates between
+\epochTwoOfTwentyMem{} and \epochFiveMem. Table: the 20-epoch runs.}
 \label{fig:epochs}
 \end{table}
 \Finding{More training helps the no-memory model and not the memory model. Epoch 2 of the 20-epoch
 schedule scores \epochTwoOfTwentyMem, far below the \aucPedPredMemTwo{} of the 2-epoch run at the same epoch:
 with \texttt{T\_max = 2} the learning rate has already decayed by epoch 2, with \texttt{T\_max = 20} it has
 not. The 2-epoch memory result is partly an artefact of an early, annealed stop.}
+
+\begin{table}[H]
+\centering\small
+\caption{A10, paper schedule: AUC (\%) of the saved checkpoints of the 60-epoch Ped2 prediction runs
+(\texttt{T\_max = 60}, seed 2020). $\Delta$ = memory $-$ no memory.}
+\label{tab:a10long}
+\input{generated/tab_a10_long.tex}
+\tabsrc{results/ablations/A10/ped2\_pred\_\{mem,nomem\}\_e60\_s2020/auc\_vs\_epoch.csv}
+\end{table}
+\Finding{With the paper's own schedule the no-memory model ends at \sixtyNomemEnd{} (paper
+\paperPedPredNomem) and the memory model at \sixtyMemEnd{} (paper \paperPedPredMem): a gain of \sixtyGainEnd{}
+points, where the paper reports \paperPedPredMem{} against \paperPedPredNomem. The memory model is ahead at only
+\sixtyMemWins{} of \sixtyCheckpoints{} checkpoints (\cref{tab:a10long}). It falls to \sixtyMemTwenty{} at epoch 20,
+while the learning rate is still high, and catches up only as the rate decays; its best checkpoint is the last one.
+The no-memory model peaks at \sixtyNomemBest{} (epoch \sixtyNomemBestEpoch). Longer training therefore lifts the
+no-memory model to the paper's number and beyond, but leaves the memory model short of its own, and the memory gain
+the paper reports does not appear in this single-seed run.}
 
 \begin{figure}[H]
 \centering
@@ -1281,8 +1299,9 @@ campus footage, which is \notrun.
 % ================================================================== 9
 \section{Limitations and honest statements}\label{sec:limits}
 \begin{itemize}
-  \item \textbf{Short budget.} Level A uses 2 epochs and Level B 20 epochs on Ped2 only; the paper trains far
-        longer. Our numbers are a short-budget reproduction, not a full one.
+  \item \textbf{Short budget.} Level A uses 2 epochs on all eight configurations; only the Ped2 prediction pair
+        was also trained for 20 epochs and for the paper's 60 (\cref{tab:a10long}). The other configurations are
+        a short-budget reproduction, not a full one, and the 60-epoch pair is a single seed.
   \item \textbf{Scene-specific models.} Each model is trained for one camera; nothing here transfers to a new
         scene without retraining and recalibration.
   \item \textbf{Test-set sweeps.} A4, E1-sweep, E2 and E12 read test labels; they are exploratory. The
@@ -1304,7 +1323,9 @@ campus footage, which is \notrun.
 At a short budget our re-implementation reaches within a few points of the published MNAD numbers on both
 benchmarks, and memory improves all four matched configurations with seed 2020. The careful answer is less
 flattering: across seeds, at longer training, and in the memory's own feature space, there is no reliable
-evidence that the memory module helps on these benchmarks. The memory learned scene layout, its distance
+evidence that the memory module helps on these benchmarks. Trained for the paper's 60 epochs, our no-memory
+model reaches the published no-memory number (\sixtyNomemEnd{} against \paperPedPredNomem) while the memory model
+stays \sixtyGapToPaperMem{} points short of the published memory number. The memory learned scene layout, its distance
 signal is weak for prediction, and the prediction PSNR does most of the work.
 
 For the FYP the useful results are the deployment ones. A causal, calibrated detector is feasible at

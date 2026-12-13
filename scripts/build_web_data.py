@@ -83,10 +83,13 @@ def datasets() -> dict[str, Any]:
 def headline() -> list[dict[str, Any]]:
     summary = {r["run_name"]: r for r in rows(RESULTS / "summary.csv")}
     out = []
-    for dataset, variant, epochs in (("ped2", "pred", 2), ("ped2", "pred", 20), ("ped2", "recon", 2),
+    for dataset, variant, epochs in (("ped2", "pred", 2), ("ped2", "pred", 20), ("ped2", "pred", 60), ("ped2", "recon", 2),
                                      ("avenue", "pred", 2), ("avenue", "recon", 2)):
+        pair = [f"{dataset}_{variant}_{tag}_e{epochs}_s2020" for tag in ("nomem", "mem")]
+        if not all(run in summary for run in pair):
+            continue  # the 60-epoch pair is optional
         for memory in (False, True):
-            run = f"{dataset}_{variant}_{'mem' if memory else 'nomem'}_e{epochs}_s2020"
+            run = pair[memory]
             r = summary[run]
             out.append({"run": run, "dataset": dataset, "variant": variant, "epochs": epochs, "memory": memory,
                         "auc": pct(r["auc"]), "psnr_only": pct(r["auc_psnr_only"]), "dist_only": pct(r["auc_dist_only"]),
