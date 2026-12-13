@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNAD-SA · Video Anomaly Surveillance · Results Console</title>
+<meta name="description" content="MNAD video anomaly detection, reproduced and turned into a causal streaming detector. Replay the deployed pipeline on real per-frame scores in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1b2d'/%3E%3Cpath d='M4 22 L10 20 L14 21 L17 9 L20 18 L28 17' stroke='%2300b894' stroke-width='3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the stream replay</a>
+
+<header class="strip">
+  <div class="strip-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-name">MNAD-SA</div>
+        <div class="brand-sub">Video anomaly surveillance · results console</div>
+      </div>
+    </div>
+    <dl class="chips">
+      <div><dt>Model</dt><dd>MNAD prediction + memory</dd></div>
+      <div><dt>Pipeline</dt><dd>causal · calibrated · EMA</dd></div>
+      <div><dt>Data</dt><dd>UCSD Ped2 · CUHK Avenue</dd></div>
+      <div><dt>Build</dt><dd id="build-id">loading…</dd></div>
+    </dl>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#replay">Stream replay</a>
+    <a href="#operating">Operating point</a>
+    <a href="#results">Results</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#system">System</a>
+    <a href="#downloads">Downloads</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="wrap">
+      <p class="kicker">AI-441 Computer Vision · semester project</p>
+      <h1>Can a memory of normal scenes help a camera notice what it has never seen?</h1>
+      <p class="lede">We re-implemented MNAD (Park, Noh &amp; Ham, CVPR 2020), measured it honestly, and turned it into a
+        streaming detector. Everything on this page is computed from the project's logged results; the replay below
+        re-runs the deployed alert pipeline in your browser.</p>
+      <div class="kpis" id="kpis"></div>
+      <div class="cta">
+        <a class="btn primary" id="dl-report" href="downloads/MNAD-SA_report.pdf">Read the report (PDF)</a>
+        <a class="btn" id="dl-viva" href="downloads/viva_prep_guidebook.pdf">Viva guidebook (PDF)</a>
+        <a class="btn ghost" href="https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection">Source code</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ replay -->
+  <section id="replay" class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Stream replay</h2>
+        <p>Each point is our model's real score for one test frame. Your browser replays the deployed pipeline frame by
+          frame: scale PSNR and memory distance with bounds measured on <em>normal training</em> footage, fuse them,
+          smooth with a causal EMA, and raise an alert when the score stays above the threshold for the persistence
+          window. No future frame is used.</p>
+      </div>
+
+      <div class="controls" role="group" aria-label="Replay settings">
+        <div class="field">
+          <span class="label">Dataset</span>
+          <div class="seg" id="ds-seg"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="video">Test video</label>
+          <select id="video"></select>
+        </div>
+        <div class="field">
+          <label class="label" for="pct">Threshold</label>
+          <select id="pct"></select>
+        </div>
+        <div class="field grow">
+          <label class="label" for="thr">Threshold value <span id="thr-val" class="mono"></span></label>
+          <input type="range" id="thr" min="0" max="1" step="0.001">
+        </div>
+        <div class="field">
+          <span class="label">Persistence</span>
+          <div class="seg" id="pers-seg"></div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="banner idle" id="banner" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span><span id="banner-text">READY</span>
+        </div>
+        <div class="tiles" id="live-tiles"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-toolbar">
+          <div class="transport">
+            <button class="btn small primary" id="play" aria-pressed="false">▶ Play</button>
+            <button class="btn small" id="restart">↺ Restart</button>
+            <button class="btn small" id="toend">⇥ Show all</button>
+            <div class="seg small" id="speed-seg" aria-label="Playback speed"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="show-offline"> offline score (per-video min-max)</label>
+        </div>
+        <div id="chart" class="chart" aria-label="Score timeline"></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Alert log</h3>
+          <div class="table-wrap"><table class="data" id="alert-log"></table></div>
+          <p class="note" id="alert-note"></p>
+        </div>
+        <div class="card">
+          <h3>How the score is made</h3>
+          <ol class="steps" id="steps"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ operating -->
+  <section id="operating">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Operating point, all test videos</h2>
+        <p>The same pipeline run over every test video of the selected dataset with the current threshold and
+          persistence. An alert that overlaps a ground-truth event detects it; one that overlaps none is a false alarm.
+          Click a cell to load its setting into the replay.</p>
+      </div>
+      <div class="tiles wide" id="op-tiles"></div>
+      <p class="note" id="op-logged"></p>
+      <div class="card">
+        <h3 id="matrix-title">Events detected · false alarms</h3>
+        <div class="table-wrap"><table class="matrix" id="matrix"></table></div>
+        <p class="note">Thresholds are percentiles of the fused score on normal training videos; false-alarm rates use very
+          little normal test footage, so read the count and the duration, not only the hourly rate.</p>
+      </div>
+      <div class="selfcheck" id="selfcheck" role="status">Checking the browser replay against the logged results…</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ results -->
+  <section id="results" class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Results</h2>
+        <p>Frame-level ROC AUC (%), seed 2020. Paper numbers come from 60-epoch training; ours from two epochs unless
+          stated.</p>
+      </div>
+      <div class="findings" id="findings"></div>
+      <div class="card">
+        <h3>Headline table</h3>
+        <div class="table-wrap"><table class="data" id="headline"></table></div>
+        <p class="note">Source: <span class="mono">results/summary.csv</span>; paper values from Park et al., Table 1.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ evidence -->
+  <section id="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Evidence</h2>
+        <p>Every figure of the report, generated from <span class="mono">results/</span>. Select one to enlarge.</p>
+      </div>
+      <div class="seg" id="fig-filter"></div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ system -->
+  <section id="system" class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>System record</h2>
+        <p>Measured on one laptop RTX 4050. Model-only rows exclude video decoding; the end-to-end row decodes, scores,
+          localises and writes an annotated video.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Throughput</h3>
+          <div class="table-wrap"><table class="data" id="speed"></table></div>
+        </div>
+        <div class="card">
+          <h3>Not run, and why</h3>
+          <ul class="notrun" id="notrun"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Reproduce</h3>
+<pre class="code">python -m scripts.run_offline_analyses   # online price, operating curve, E1, A7, fp16, min-max
+python -m scripts.make_figures           # every report figure
+python -m scripts.make_report_assets     # every number and table in the report
+python -m scripts.verify_report          # report and guidebook checked against results/
+python -m scripts.build_site             # this page's data
+python -m demo.app                       # live operations console (needs checkpoints; GPU optional)</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ downloads -->
+  <section id="downloads">
+    <div class="wrap">
+      <div class="section-head"><h2>Downloads</h2></div>
+      <div class="grid-2">
+        <a class="card doc" href="downloads/MNAD-SA_report.pdf">
+          <span class="doc-kicker">Report · PDF</span>
+          <span class="doc-title">MNAD-SA: memory-guided video anomaly detection</span>
+          <span class="doc-sub">Method, every experiment, extensions, streaming pipeline, failure cases and limitations.</span>
+          <span class="doc-size" id="size-report"></span>
+        </a>
+        <a class="card doc" href="downloads/viva_prep_guidebook.pdf">
+          <span class="doc-kicker">Guidebook · PDF</span>
+          <span class="doc-title">Viva preparation guidebook</span>
+          <span class="doc-sub">The pitch, the numbers to know, five equations, every expected question and the traps.</span>
+          <span class="doc-size" id="size-viva"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p id="provenance">Built from the project's logged results.</p>
+    <p>Datasets: UCSD Ped2 (Mahadevan et al., CVPR 2010) and CUHK Avenue (Lu et al., ICCV 2013). Method: Park, Noh
+      &amp; Ham, CVPR 2020. This page hosts per-frame scores and the report's figures; it hosts no video.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lb-close" aria-label="Close">×</button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+</div>
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,943 @@
+{
+ "generated": "2026-12-13",
+ "numbers": {
+  "abnormalShareAvenue": "25",
+  "abnormalSharePed": "82",
+  "aucAvenuePredMemTwo": "85.47",
+  "aucAvenuePredNomemTwo": "84.02",
+  "aucAvenueReconMemTwo": "81.86",
+  "aucAvenueReconNomemTwo": "80.03",
+  "aucPedPredMemSeedB": "89.13",
+  "aucPedPredMemSeedC": "92.91",
+  "aucPedPredMemTwenty": "90.76",
+  "aucPedPredMemTwo": "93.76",
+  "aucPedPredNomemSeedB": "94.76",
+  "aucPedPredNomemSeedC": "94.03",
+  "aucPedPredNomemTwenty": "94.84",
+  "aucPedPredNomemTwo": "90.16",
+  "aucPedReconMemTwo": "85.63",
+  "aucPedReconNomemTwo": "82.97",
+  "calDistHigh": "1.0e\u221206",
+  "calPsnrHigh": "39.81",
+  "calPsnrLow": "37.83",
+  "calThreshold": "0.676",
+  "calVideos": "01, 02",
+  "coverAuc": "99.7",
+  "coverVideo": "02",
+  "distFusedLtwoTwenty": "88.10",
+  "distFusedLtwoTwo": "93.98",
+  "distFusedMseTwenty": "90.76",
+  "distFusedMseTwo": "93.76",
+  "distOnlyGainMax": "8.7",
+  "distOnlyGainMin": "4.6",
+  "distOnlyLtwoTwenty": "52.38",
+  "distOnlyLtwoTwo": "73.88",
+  "distOnlyMseTwenty": "47.78",
+  "distOnlyMseTwo": "65.22",
+  "distaucAvenuePredMemTwo": "79.70",
+  "distaucAvenueReconMemTwo": "81.12",
+  "distaucPedPredMemSeedB": "46.03",
+  "distaucPedPredMemSeedC": "65.29",
+  "distaucPedPredMemTwenty": "47.78",
+  "distaucPedPredMemTwo": "65.22",
+  "distaucPedReconMemTwo": "82.94",
+  "eOneGlobal": "90.76",
+  "eOneLocal": "91.44",
+  "eOneMixed": "92.71",
+  "eOneSelfTestAuc": "7.2e\u221206",
+  "eOneSelfTestDb": "5.9e\u221204",
+  "eOneSelfTestPassed": "passed",
+  "eOneShortBest": "94.06",
+  "eOneShortBestK": "1",
+  "eOneShortBestPatch": "32",
+  "eOneShortPrereg": "93.65",
+  "epochFiveMem": "91.32",
+  "epochOneMem": "90.63",
+  "epochTenMem": "85.48",
+  "epochTwoOfTwentyMem": "79.13",
+  "fpSixteenMemChange": "\u22120.31",
+  "fpSixteenMemMaxDiff": "0.39",
+  "fpsCpu": "0.9",
+  "fpsEndToEnd": "32.2",
+  "fpsMemFp": "67.4",
+  "fpsMemHalf": "105.7",
+  "fpsNomemBest": "138.3",
+  "fpsNomemFp": "68.9",
+  "fpsOnnx": "1.0",
+  "framesAvenue": "15,324",
+  "framesPed": "2,010",
+  "halfSpeedup": "1.6",
+  "itemShareLast": "0.75",
+  "lambdaDefaultAuc": "93.76",
+  "lambdaOneAuc": "94.43",
+  "lambdaPsnrGain": "0.67",
+  "lambdaZeroAuc": "65.22",
+  "lossRatioPred": "1.7",
+  "lossRatioTotal": "45",
+  "memGainMax": "+3.60",
+  "memGainMin": "+1.45",
+  "memItemsTotal": "10",
+  "memItemsUsed": "3",
+  "memMedianAbnormal": "4.8e\u221206",
+  "memMedianNormal": "4.4e\u221206",
+  "memOffDiagTwenty": "\u22120.06",
+  "memOffDiagTwo": "\u22120.08",
+  "memQueryCount": "5,824",
+  "memSecondShare": "47.6",
+  "memThirdShare": "0.1",
+  "memTopShare": "52.3",
+  "memUsageList": "0/0.00,1/0.00,2/0.00,3/0.00,4/47.56,5/0.00,6/0.10,7/0.00,8/52.34,9/0.00",
+  "minmaxCostMax": "3.3",
+  "minmaxCostMin": "0.8",
+  "minmaxFrames": "614",
+  "minmaxVideos": "08, 09, 10, 11",
+  "msEndToEnd": "31",
+  "msMemFp": "14.8",
+  "onlineAvenueClipped": "3.1",
+  "onlineAvenueOffline": "85.47",
+  "onlineAvenueOnline": "87.10",
+  "onlineAvenuePrice": "+1.63",
+  "onlinePedClipped": "4.8",
+  "onlinePedOffline": "90.76",
+  "onlinePedOnline": "83.02",
+  "onlinePedPrice": "\u22127.74",
+  "opAvenueDefaultDetected": "4",
+  "opAvenueDefaultFa": "0",
+  "opAvenueEvents": "47",
+  "opAvenueLooseDetected": "46",
+  "opAvenueLooseFa": "9",
+  "opAvenueMiddleDetected": "39",
+  "opAvenueMiddleFa": "11",
+  "opAvenueNormalSeconds": "458",
+  "opPedDefaultDetected": "4",
+  "opPedDefaultFa": "0",
+  "opPedEvents": "12",
+  "opPedLooseDetected": "8",
+  "opPedLooseFa": "0",
+  "opPedMiddleDetected": "5",
+  "opPedMiddleFa": "0",
+  "opPedNormalSeconds": "24",
+  "paperAvenuePredMem": "88.5",
+  "paperAvenuePredNomem": "84.5",
+  "paperAvenueReconMem": "82.8",
+  "paperAvenueReconNomem": "80.6",
+  "paperGapMax": "4.6",
+  "paperGapMin": "0.5",
+  "paperPedPredMem": "97.0",
+  "paperPedPredNomem": "94.3",
+  "paperPedReconMem": "90.2",
+  "paperPedReconNomem": "86.4",
+  "policyGatedAuc": "90.76",
+  "policyNoUpdateAuc": "89.06",
+  "policyNoUpdateCost": "1.69",
+  "policyResetAuc": "90.31",
+  "policyResetCost": "0.44",
+  "psnraucAvenuePredMemTwo": "83.55",
+  "psnraucAvenuePredNomemTwo": "84.02",
+  "psnraucAvenueReconMemTwo": "80.63",
+  "psnraucAvenueReconNomemTwo": "80.03",
+  "psnraucPedPredMemSeedB": "93.50",
+  "psnraucPedPredMemSeedC": "92.71",
+  "psnraucPedPredMemTwenty": "93.05",
+  "psnraucPedPredMemTwo": "94.43",
+  "psnraucPedPredNomemSeedB": "94.76",
+  "psnraucPedPredNomemSeedC": "94.03",
+  "psnraucPedPredNomemTwenty": "94.84",
+  "psnraucPedPredNomemTwo": "90.16",
+  "psnraucPedReconMemTwo": "83.15",
+  "psnraucPedReconNomemTwo": "82.97",
+  "robustBlurMem": "\u22123.6",
+  "robustBlurNomem": "\u22122.5",
+  "robustBrightMem": "\u22123.1",
+  "seedCount": "3",
+  "seedGainMax": "+3.60",
+  "seedGainMean": "\u22121.05",
+  "seedGainMin": "\u22125.64",
+  "seedMemMean": "91.93",
+  "seedMemSd": "2.47",
+  "seedNomemMean": "92.99",
+  "seedNomemSd": "2.47",
+  "smoothEmaDefault": "94.90",
+  "smoothGaussBest": "95.57",
+  "smoothNone": "93.76",
+  "trainRunCount": "14",
+  "trainTotalHours": "4.0"
+ },
+ "headline": {
+  "headers": [
+   "Dataset",
+   "Variant",
+   "Memory",
+   "Epochs",
+   "AUC % (ours)",
+   "AUC % (paper)",
+   "Gap (pts)"
+  ],
+  "rows": [
+   [
+    "CUHK Avenue",
+    "prediction",
+    "memory",
+    2,
+    85.47,
+    88.5,
+    -3.03
+   ],
+   [
+    "CUHK Avenue",
+    "prediction",
+    "no memory",
+    2,
+    84.02,
+    84.5,
+    -0.48
+   ],
+   [
+    "CUHK Avenue",
+    "reconstruction",
+    "memory",
+    2,
+    81.86,
+    82.8,
+    -0.94
+   ],
+   [
+    "CUHK Avenue",
+    "reconstruction",
+    "no memory",
+    2,
+    80.03,
+    80.6,
+    -0.57
+   ],
+   [
+    "UCSD Ped2",
+    "prediction",
+    "memory",
+    2,
+    93.76,
+    97.0,
+    -3.24
+   ],
+   [
+    "UCSD Ped2",
+    "prediction",
+    "no memory",
+    2,
+    90.16,
+    94.3,
+    -4.14
+   ],
+   [
+    "UCSD Ped2",
+    "prediction",
+    "memory",
+    20,
+    90.76,
+    97.0,
+    -6.24
+   ],
+   [
+    "UCSD Ped2",
+    "prediction",
+    "no memory",
+    20,
+    94.84,
+    94.3,
+    0.54
+   ],
+   [
+    "UCSD Ped2",
+    "reconstruction",
+    "memory",
+    2,
+    85.63,
+    90.2,
+    -4.57
+   ],
+   [
+    "UCSD Ped2",
+    "reconstruction",
+    "no memory",
+    2,
+    82.97,
+    86.4,
+    -3.43
+   ]
+  ]
+ },
+ "speed": {
+  "headers": [
+   "Setting",
+   "Device",
+   "ms / frame",
+   "Frames / s",
+   "Note"
+  ],
+  "rows": [
+   [
+    "PyTorch fp32, memory",
+    "RTX 4050 Laptop GPU",
+    14.8,
+    67.4,
+    ""
+   ],
+   [
+    "PyTorch fp16 autocast, memory",
+    "RTX 4050 Laptop GPU",
+    9.5,
+    105.7,
+    "memory maths kept in fp32"
+   ],
+   [
+    "PyTorch fp16 + channels_last, memory",
+    "RTX 4050 Laptop GPU",
+    9.5,
+    105.0,
+    ""
+   ],
+   [
+    "PyTorch fp32, no memory",
+    "RTX 4050 Laptop GPU",
+    14.5,
+    68.9,
+    ""
+   ],
+   [
+    "PyTorch fp16 autocast, no memory",
+    "RTX 4050 Laptop GPU",
+    8.2,
+    122.1,
+    "memory maths kept in fp32"
+   ],
+   [
+    "PyTorch fp16 + channels_last, no memory",
+    "RTX 4050 Laptop GPU",
+    7.2,
+    138.3,
+    ""
+   ],
+   [
+    "PyTorch fp32 CPU (demo fallback), memory",
+    "CPU",
+    1115.6,
+    0.9,
+    ""
+   ],
+   [
+    "ONNX Runtime CPU, memory",
+    "CPU",
+    1023.9,
+    1.0,
+    "opset 17, memory read inside the graph"
+   ],
+   [
+    "End-to-end streaming pipeline, memory",
+    "RTX 4050 Laptop GPU",
+    31.0,
+    32.2,
+    "Ped2 test video 04: decode to annotated MP4 and crops"
+   ]
+  ]
+ },
+ "not_run": [
+  [
+   "A2 memory size sweep",
+   "needs training; not run"
+  ],
+  [
+   "A3 loss-weight sweep",
+   "needs training; not run"
+  ],
+  [
+   "A6 temperature sweep",
+   "needs training; not run"
+  ],
+  [
+   "Reconstruction with LR 2e-4",
+   "needs training; not run"
+  ],
+  [
+   "Avenue localisation IoU",
+   "pixel masks not prepared; not run"
+  ],
+  [
+   "ShanghaiTech",
+   "archive incomplete (parts ae/ag missing); not run"
+  ],
+  [
+   "Campus footage",
+   "no consented footage; not run"
+  ],
+  [
+   "Jetson deployment",
+   "no device; not run"
+  ]
+ ],
+ "figures": [
+  {
+   "file": "figures/headline_vs_paper.png",
+   "title": "Headline AUC against the paper",
+   "caption": "Filled dots are our runs, hollow grey diamonds are the published numbers (paper).",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/memory_effect_seeds.png",
+   "title": "Memory effect across seeds",
+   "caption": "Ped2 prediction, 2 epochs, three seeds: the memory gain is inside seed noise.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/auc_vs_epoch.png",
+   "title": "AUC against training length",
+   "caption": "Longer training helps the no-memory model and not the memory model on Ped2.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/training_dynamics.png",
+   "title": "Training dynamics",
+   "caption": "Loss, busiest-item share and the two memory losses over the 20-epoch runs.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/roc_curves.png",
+   "title": "ROC curves",
+   "caption": "Frame-level ROC on the full test sets.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/ped2_score_timelines.png",
+   "title": "Score timelines",
+   "caption": "Per-frame score with ground-truth intervals shaded.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/per_video_auc_heatmap.png",
+   "title": "Per-video AUC",
+   "caption": "Where each model wins and loses, video by video.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/score_decomposition.png",
+   "title": "Score decomposition",
+   "caption": "Prediction PSNR carries the score; the memory distance adds little.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/score_sweeps.png",
+   "title": "Score sweeps (test set)",
+   "caption": "Lambda and smoothing sweeps, labelled as test-set sweeps.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/update_policy_distance.png",
+   "title": "Update policy and distance",
+   "caption": "A5 test-time update policy and A7 MSE vs L2 feature distance.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/spatial_scoring.png",
+   "title": "Local scoring (E1)",
+   "caption": "Worst-patch PSNR and top-k distance against the global score.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/ensemble.png",
+   "title": "Reconstruction + prediction ensemble (E12)",
+   "caption": "Late fusion of the two variants.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/robustness.png",
+   "title": "Robustness (E4)",
+   "caption": "AUC under camera corruptions, clean to corrupted.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/online_price.png",
+   "title": "Price of online scoring",
+   "caption": "Offline per-video min-max against causal calibrated scoring.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/operating_curve.png",
+   "title": "Operating curve",
+   "caption": "Event recall and false-alarm count against the threshold.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/speed.png",
+   "title": "Throughput",
+   "caption": "Frames per second by precision and runtime; bars start at zero.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/dataset_labels.png",
+   "title": "Test-set label balance",
+   "caption": "Ped2 is 82 % abnormal frames; Avenue is 25 %.",
+   "group": "evidence"
+  },
+  {
+   "file": "figures/memory_space.png",
+   "title": "Memory space",
+   "caption": "Queries sit on two or three items, the same for normal and abnormal frames.",
+   "group": "memory"
+  },
+  {
+   "file": "figures/localisation_maps.png",
+   "title": "Localisation maps",
+   "caption": "Prediction error highlights the anomaly; the memory distance map fires on borders.",
+   "group": "memory"
+  },
+  {
+   "file": "figures/failure_cases.png",
+   "title": "Failure cases",
+   "caption": "Selected by a fixed rule, not by hand.",
+   "group": "memory"
+  }
+ ],
+ "downloads": [
+  {
+   "file": "downloads/MNAD-SA_report.pdf",
+   "bytes": 2735039
+  },
+  {
+   "file": "downloads/viva_prep_guidebook.pdf",
+   "bytes": 301218
+  }
+ ],
+ "operating_logged": [
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "90.0",
+   "threshold": "0.5874257454969656",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "4",
+   "alerts": "9",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "8"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "90.0",
+   "threshold": "0.5874257454969656",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "8",
+   "alerts": "9",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "8"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "90.0",
+   "threshold": "0.5874257454969656",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "15",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "6"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "95.0",
+   "threshold": "0.6161604801310581",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "4",
+   "alerts": "8",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "7"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "95.0",
+   "threshold": "0.6161604801310581",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "8",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "5"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "95.0",
+   "threshold": "0.6161604801310581",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "15",
+   "alerts": "5",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.0",
+   "threshold": "0.6703970059695792",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "4",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "5"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.0",
+   "threshold": "0.6703970059695792",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "8",
+   "alerts": "5",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.0",
+   "threshold": "0.6703970059695792",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "15",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.5",
+   "threshold": "0.6758764313179764",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "4",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "5"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.5",
+   "threshold": "0.6758764313179764",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "8",
+   "alerts": "5",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.5",
+   "threshold": "0.6758764313179764",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "15",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.9",
+   "threshold": "0.6783788563893406",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "4",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "5"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.9",
+   "threshold": "0.6783788563893406",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "8",
+   "alerts": "5",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.9",
+   "threshold": "0.6783788563893406",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "15",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.99",
+   "threshold": "0.6784375557926987",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "4",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "5"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.99",
+   "threshold": "0.6784375557926987",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "8",
+   "alerts": "5",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "ped2",
+   "threshold_percentile": "99.99",
+   "threshold": "0.6784375557926987",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "15",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.006703703703703704",
+   "events": "12",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "90.0",
+   "threshold": "0.45818667771901983",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "8",
+   "alerts": "51",
+   "false_alarms": "13",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "46"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "90.0",
+   "threshold": "0.45818667771901983",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "12",
+   "alerts": "47",
+   "false_alarms": "9",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "46"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "90.0",
+   "threshold": "0.45818667771901983",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "25",
+   "alerts": "37",
+   "false_alarms": "6",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "42"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "95.0",
+   "threshold": "0.5516020427011968",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "8",
+   "alerts": "57",
+   "false_alarms": "14",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "42"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "95.0",
+   "threshold": "0.5516020427011968",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "12",
+   "alerts": "51",
+   "false_alarms": "11",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "39"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "95.0",
+   "threshold": "0.5516020427011968",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "25",
+   "alerts": "40",
+   "false_alarms": "5",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "33"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.0",
+   "threshold": "0.9447023113240413",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "8",
+   "alerts": "10",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "10"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.0",
+   "threshold": "0.9447023113240413",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "12",
+   "alerts": "8",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "8"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.0",
+   "threshold": "0.9447023113240413",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "25",
+   "alerts": "6",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "6"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.5",
+   "threshold": "0.9922056386697818",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "8",
+   "alerts": "7",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "7"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.5",
+   "threshold": "0.9922056386697818",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "12",
+   "alerts": "4",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.5",
+   "threshold": "0.9922056386697818",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "25",
+   "alerts": "2",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "2"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.9",
+   "threshold": "0.9998350243033485",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "8",
+   "alerts": "4",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "4"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.9",
+   "threshold": "0.9998350243033485",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "12",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.9",
+   "threshold": "0.9998350243033485",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "25",
+   "alerts": "2",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "2"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.99",
+   "threshold": "0.9999338017055149",
+   "persistence_seconds": "0.3",
+   "persistence_frames": "8",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.99",
+   "threshold": "0.9999338017055149",
+   "persistence_seconds": "0.5",
+   "persistence_frames": "12",
+   "alerts": "3",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "3"
+  },
+  {
+   "dataset": "avenue",
+   "threshold_percentile": "99.99",
+   "threshold": "0.9999338017055149",
+   "persistence_seconds": "1.0",
+   "persistence_frames": "25",
+   "alerts": "2",
+   "false_alarms": "0",
+   "normal_hours": "0.12730000000000002",
+   "events": "47",
+   "events_detected": "2"
+  }
+ ]
+}

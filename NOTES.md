@@ -31,6 +31,42 @@
 - Detailed staged execution and local console-log locations are recorded in
   [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md).
 
+## Deviations of this project (beyond paper vs code)
+
+- Training budget: Level A is 2 epochs, Level B is 20 epochs (Ped2 prediction only); the paper uses 60.
+- Checkpoint: the final epoch of the fixed schedule, never selected by test AUC.
+- With a 2-epoch cosine schedule the learning rate is halved in epoch 2; A10 shows this flatters the
+  2-epoch memory model (epoch 2 of the 20-epoch run scores 79.13 against 93.76).
+- Online scoring (MNAD-SA) replaces per-video min-max with fixed bounds from normal training videos 01
+  and 02, clipping and a causal EMA (alpha 0.3). Ped2 timing assumes 15 fps because it ships as frames.
+- The reconstruction learning-rate comparison at 2e-4, A2, A3 and A6 are not run (they need training).
+
+## Bugs found and fixed during the final review (none changed a reported number)
+
+- Silent configuration drift: speed benchmark, calibration, ONNX export and memory visualisation rebuilt
+  the model by hand and dropped the `distance` option. All construction now goes through
+  `MNAD.from_config`; `load_model` refuses a memory checkpoint without `memory.items`.
+- Memory maths could run in fp16 under autocast, where distances of order 1e-6 lose precision; the
+  memory module now computes in fp32.
+- `run_on_video.py` wrote MPEG-4 Part 2, which browsers do not play; it now writes H.264 with a fallback.
+- Console: chained Gradio `.change` events froze the browser; replaced with `.input`/`.then`.
+- Regression caught during the console's live run: inserting a helper moved `@torch.no_grad()` off
+  `process_video`; restored.
+- Deprecated `torch.cuda.amp.GradScaler`, a duplicated min-max helper, unused variables and a
+  dataset-specific axis label.
+- Verified afterwards: re-evaluating `ped2_pred_mem_e20_s2020` reproduces its logged AUC exactly.
+
+## Findings that change how results should be read
+
+- The memory gain at seed 2020 (+1.45 to +3.60) is inside seed noise: three seeds give 91.93 ± 2.47
+  (memory) against 92.99 ± 2.47; at 20 epochs no memory wins (94.84 vs 90.76).
+- Only 3 of 10 memory items are used, identically for normal and abnormal frames (E3): the memory
+  encodes scene layout. The distance term adds nothing to Ped2 prediction (PSNR alone 94.43).
+- Per-video min-max costs 0.8-3.3 AUC points on Ped2 because videos 08-11 contain no normal frame; the
+  three "missed anomalies" in the failure figure are this artefact.
+- All numbers in the report come from `report/latex/generated/` (written by
+  `scripts/make_report_assets.py`) and are checked by `scripts/verify_report.py`.
+
 ## Paper/code choices encoded here
 
 - Queries and items are L2-normalized; the memory is a registered, non-gradient
