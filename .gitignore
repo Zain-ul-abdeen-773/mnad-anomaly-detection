@@ -69,3 +69,4 @@ report/latex/*.fdb_latexmk
 report/latex/*.synctex.gz
 report/latex/main.pdf
 report/latex/build/
+report/latex/viva_guidebook.pdf

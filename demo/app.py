@@ -212,17 +212,24 @@ def _pick(options: list[str], preferred: float) -> str | None:
     return next((o for o in options if float(o) == preferred), options[0] if options else None)
 
 
+def _labelled(values: list[str], kind: str) -> list[tuple[str, str]]:
+    """Radio choices with operator labels: ("P99.5", "99.5") or ("0.5 s", "0.5")."""
+    if kind == "percentile":
+        return [(f"P{float(v):g}", v) for v in values]
+    return [(f"{float(v):g} s", v) for v in values]
+
+
 def operating_choices(dataset: str):
     percentiles, persistence = data.operating_options(data.operating_rows(), dataset)
-    return (gr.update(choices=percentiles, value=_pick(percentiles, 99.5)),
-            gr.update(choices=persistence, value=_pick(persistence, 0.5)))
+    return (gr.update(choices=_labelled(percentiles, "percentile"), value=_pick(percentiles, 99.5)),
+            gr.update(choices=_labelled(persistence, "seconds"), value=_pick(persistence, 0.5)))
 
 
 # -------------------------------------------------------------------- layout
 def _figure_panel(figure: data.Figure) -> None:
     if figure.path.is_file():
-        gr.Image(str(figure.path), label=figure.title, show_label=True, interactive=False,
-                 buttons=["download", "fullscreen"])
+        gr.HTML(f'<div class="section-label">{_e(figure.title)}</div>')
+        gr.Image(str(figure.path), show_label=False, interactive=False, buttons=["download", "fullscreen"])
         gr.HTML(f'<div class="caption">{_e(figure.caption)}</div>')
     else:
         gr.Markdown(data.missing_note(figure.path, "python -m scripts.make_figures"))
@@ -278,7 +285,7 @@ def build_app() -> gr.Blocks:
                     with gr.Column(scale=5):
                         record = gr.HTML(label="Run record")
 
-                sample.change(model_for_source, inputs=sample, outputs=[checkpoint, calibration])
+                sample.input(model_for_source, inputs=sample, outputs=[checkpoint, calibration])
                 run.click(
                     run_analysis,
                     inputs=[sample, upload, checkpoint, calibration, threshold, persistence, local],
@@ -292,22 +299,26 @@ def build_app() -> gr.Blocks:
                     "false-alarm count on the benchmark test footage. Values are looked up from "
                     "`results/analysis/operating_curve.csv`; nothing is recomputed here."
                 )
+                percentiles, persistences = data.operating_options(data.operating_rows(), "avenue")
+                first_p, first_s = _pick(percentiles, 99.5), _pick(persistences, 0.5)
+                first_tiles, first_caveat = describe_operating_point("avenue", first_p, first_s)
                 with gr.Row():
                     op_dataset = gr.Radio([("UCSD Ped2", "ped2"), ("CUHK Avenue", "avenue")],
                                           value="avenue", label="Benchmark")
-                    percentiles, persistences = data.operating_options(data.operating_rows(), "avenue")
-                    op_percentile = gr.Dropdown(percentiles, value=_pick(percentiles, 99.5),
-                                                label="Threshold percentile")
-                    op_persistence = gr.Radio(persistences, value=_pick(persistences, 0.5),
-                                              label="Persistence (s)")
-                op_tiles = gr.HTML()
-                op_caveat = gr.HTML()
+                    op_percentile = gr.Radio(_labelled(percentiles, "percentile"), value=first_p,
+                                             label="Threshold: percentile of normal training scores")
+                    op_persistence = gr.Radio(_labelled(persistences, "seconds"), value=first_s,
+                                              label="Persistence before an alert")
+                op_tiles = gr.HTML(first_tiles)
+                op_caveat = gr.HTML(first_caveat)
                 _figure_panel(next(f for f in data.EVIDENCE_FIGURES if f.name == "operating_curve"))
                 op_inputs = [op_dataset, op_percentile, op_persistence]
-                op_dataset.change(operating_choices, inputs=op_dataset, outputs=[op_percentile, op_persistence])
-                for control in op_inputs:
-                    control.change(describe_operating_point, inputs=op_inputs, outputs=[op_tiles, op_caveat])
-                app.load(describe_operating_point, inputs=op_inputs, outputs=[op_tiles, op_caveat])
+                # `.input` fires only on user interaction. `.change` also fires on programmatic
+                # updates, and chaining it here froze the browser when the tab first rendered.
+                op_dataset.input(operating_choices, inputs=op_dataset, outputs=[op_percentile, op_persistence]
+                                 ).then(describe_operating_point, inputs=op_inputs, outputs=[op_tiles, op_caveat])
+                for control in (op_percentile, op_persistence):
+                    control.input(describe_operating_point, inputs=op_inputs, outputs=[op_tiles, op_caveat])
 
             # ------------------------------------------------------ 03 evidence
             with gr.Tab("03  Evidence"):
@@ -326,7 +337,7 @@ def build_app() -> gr.Blocks:
                 evidence_image = gr.Image(first_path, interactive=False, show_label=False,
                                           buttons=["download", "fullscreen"])
                 evidence_caption = gr.HTML(first_caption)
-                picker.change(show_evidence, inputs=picker, outputs=[evidence_image, evidence_caption])
+                picker.input(show_evidence, inputs=picker, outputs=[evidence_image, evidence_caption])
 
             # -------------------------------------------------------- 04 memory
             with gr.Tab("04  Memory and localisation"):

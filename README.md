@@ -8,13 +8,22 @@ Detection (MNAD)** with reconstruction and future-frame prediction
 configurations, plus a training-free spatial/temporal extension called
 **MNAD-SA**. The intended benchmarks are UCSD Ped2 and CUHK Avenue.
 
-> **Experiment status (2026-12-13):** all eight two-epoch Ped2/Avenue Level A
-> baselines and a matched 20-epoch Ped2 prediction pair are complete. A
-> three-seed comparison, score/update/spatial/smoothing/ensemble ablations,
-> four corruption checks, calibrated demo samples, speed measurements and an
-> ONNX parity check are recorded in `results/` and `report/`. The local
-> ShanghaiTech split is incomplete, and no campus footage or Jetson hardware
-> was supplied.
+> **Status (2026-12-13): complete.** All eight Level A baselines, a matched 20-epoch Ped2 pair, three
+> seeds, seven ablations, five extensions, the streaming pipeline (MNAD-SA), the report and the viva
+> guidebook are done. ShanghaiTech (incomplete archive), campus footage and Jetson are **not run**.
+
+| Deliverable | Where |
+|---|---|
+| Report (PDF, 25 pages) | [`report/MNAD-SA_report.pdf`](report/MNAD-SA_report.pdf) |
+| Viva preparation guidebook (PDF) | [`report/viva_prep_guidebook.pdf`](report/viva_prep_guidebook.pdf) |
+| Web app: results plus an in-browser replay of the streaming pipeline | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`docs/`](docs/)) |
+| Operations console (live inference; needs checkpoints) | `python -m demo.app` |
+| Every number, figure and check | `scripts/make_report_assets.py`, `scripts/make_figures.py`, `scripts/verify_report.py` |
+
+**Headline (frame AUC %, Ped2 prediction, 2 epochs):** 93.76 with memory against 90.16 without (paper:
+97.0 / 94.3). Across three seeds the memory gain is −1.05, which is inside seed noise. At 20 epochs the
+order flips (90.76 vs 94.84). Going online costs −7.74 AUC on Ped2 and gains +1.63 on Avenue. The full
+pipeline runs at 32.2 frames/s on a laptop RTX 4050.
 
 ## What this repository provides
 
@@ -27,7 +36,8 @@ configurations, plus a training-free spatial/temporal extension called
 - DVC data-version pointers and optional MLflow experiment/model registry.
 - Pull-request CI, CodeQL/dependency review, dependency auditing, and manual
   release/model-publishing workflows.
-- Unit/integration/GPU test organization and an honest report/viva scaffold.
+- Unit/integration/GPU tests; a data-driven LaTeX report, viva guidebook and verifier.
+- An operations console (`demo/app.py`) and a static results web app (`docs/`).
 
 ## Method at a glance
 
@@ -263,16 +273,11 @@ python -m pytest -m "not gpu" --cov=src --cov-report=term-missing
 python -m pytest tests/gpu -m gpu
 ```
 
-Latest staged run: **62 CPU-accessible tests passed** (including the slow model
-checks), with **82% source coverage**; the dedicated CUDA acceptance test and a
-small synthetic GPU forward/backward check also passed. Synthetic tests verify
-contracts, not benchmark performance. The real-dataset EDA and eight Level A
-training/evaluation runs, the Level B pair and the analyses above have completed.
-Those test results date from the earlier staged setup and the full suite was not
-rerun during the extended model experiments. See
-[`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md) for
-the commands, outcomes, fixes, and limitations. CI runs only on pull requests
-or manual dispatch; code pushes do not launch training or tests.
+Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings, and **76 tests pass**
+(one GPU test is deselected on CPU-only runs). They cover the model factory, fp32 memory under autocast, the
+evaluator, the MNAD-SA extensions, the console's data layer and the report-asset helpers. Synthetic tests
+verify contracts, not benchmark performance. CI runs only on pull requests or manual dispatch; code pushes do
+not launch training or tests.
 
 ## Data lineage and model registry
 
@@ -363,12 +368,28 @@ merges. Workflows are definitions only; none were dispatched during setup.
 
 ## Reporting and evidence policy
 
-`report/report.md` contains structured paper/baseline/ablation/extension/
-deployment tables. `report/eda_report.md` guides the dataset analysis and
-`report/viva_notes.md` prepares method explanations. Every “ours” number and
-figure must link to an actual generated `results/` or EDA artifact. Unrun
-experiments remain **not run**; campus metrics without consented footage remain
-**pending data**. Commands and outcomes belong in `EXPERIMENT_LOG.md`.
+The report is `report/latex/main.tex`, built by `report/latex/build.ps1` into `report/MNAD-SA_report.pdf`.
+Nothing in it is typed by hand. `scripts/make_report_assets.py` writes every number and table from
+`results/` into `report/latex/generated/`, and the viva guidebook and the web app read the same numbers.
+
+`python -m scripts.verify_report` fails if any of these is wrong:
+
+- a generated file is stale;
+- a figure or source file is missing;
+- a reference is unresolved;
+- a number macro is undefined;
+- a decimal number appears in the prose that is not a configuration constant.
+
+Unrun experiments remain **not run**; campus metrics without consented footage remain **pending data**.
+Commands and outcomes belong in `EXPERIMENT_LOG.md`, and deviations and bugs in `NOTES.md`.
+
+### Web app
+
+`python -m scripts.build_site` writes the data for the static site in `docs/`, which GitHub Pages serves from
+`main`. The page re-implements the streaming pipeline in JavaScript (calibration, fusion, EMA, persistence,
+alert metrics) and runs it on the logged per-frame scores. On load it checks itself against
+`results/analysis/operating_curve.csv`. To view it locally, run `python -m http.server -d docs` and open
+<http://localhost:8000>.
 
 ## Reference
 

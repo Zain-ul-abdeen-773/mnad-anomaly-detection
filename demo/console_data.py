@@ -189,6 +189,13 @@ def operating_point(
     return None
 
 
+def _device(name: str) -> str:
+    """Short device label: GPU model name, or "CPU" for a CPU identification string."""
+    if "NVIDIA" in name:
+        return name.replace("NVIDIA GeForce ", "")
+    return "CPU"
+
+
 SPEED_HEADERS = ["Setting", "Device", "ms / frame", "Frames / s", "Note"]
 
 
@@ -197,7 +204,7 @@ def speed_rows(results: Path = RESULTS) -> list[list[Any]]:
     for row in read_csv(results / "analysis" / "speed_table.csv"):
         rows.append([
             row["setting"],
-            row["device_name"].replace("NVIDIA GeForce ", ""),
+            _device(row["device_name"]),
             round(float(row["ms_per_frame"]), 1),
             round(float(row["fps"]), 1),
             row.get("note", ""),

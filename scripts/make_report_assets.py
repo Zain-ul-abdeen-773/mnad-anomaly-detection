@@ -56,8 +56,13 @@ def macro(name: str, value: Any) -> None:
     if name in _macros:
         raise ValueError(f"Duplicate macro {name!r}")
     text = str(value)
-    # Signed numbers get a true minus sign in text and in math mode alike.
-    _macros[name] = rf"\ensuremath{{{text}}}" if re.fullmatch(r"[+-]\d+(\.\d+)?", text) else text
+    # Signed numbers get a true minus sign in text and in math mode alike, plus a
+    # ``<name>Txt`` variant in the surrounding text font for display use (the cover).
+    if re.fullmatch(r"[+-]\d+(\.\d+)?", text):
+        _macros[name] = rf"\ensuremath{{{text}}}"
+        _macros[name + "Txt"] = text.replace("-", r"\textminus{}", 1)
+    else:
+        _macros[name] = text
 
 
 def tex_escape(text: str) -> str:
@@ -505,6 +510,9 @@ def memory_stats() -> None:
     usage = sorted(stats["usage_percent_normal"], reverse=True)
     macro("memTopShare", f"{usage[0]:.1f}")
     macro("memSecondShare", f"{usage[1]:.1f}")
+    macro("memThirdShare", f"{usage[2]:.1f}")
+    # index/share pairs for TikZ \foreach (the viva guidebook cover draws them to scale)
+    macro("memUsageList", ",".join(f"{i}/{share:.2f}" for i, share in enumerate(stats["usage_percent_normal"])))
     macro("memMedianNormal", f"{stats['median_nearest_item_distance_normal']:.1e}")
     macro("memMedianAbnormal", f"{stats['median_nearest_item_distance_abnormal']:.1e}")
     macro("memOffDiagTwo", f"{stats['mean_off_diagonal_cosine']['2_epochs']:.2f}")
@@ -553,7 +561,60 @@ def training_runs() -> None:
     macro("trainRunCount", len(body))
 
 
-SECTIONS = (training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs,
+@guarded(RESULTS / "ped2_pred_mem_e20_s2020" / "train_log.csv")
+def memory_usage() -> None:
+    """Busiest-item share over the last epoch of the 20-epoch memory run (training log)."""
+    rows = read_csv(RESULTS / "ped2_pred_mem_e20_s2020" / "train_log.csv")
+    shares = [float(r["max_item_share"]) for r in rows
+              if r["epoch"] == "20" and r.get("max_item_share") not in (None, "")]
+    macro("itemShareLast", f"{mean(shares):.2f}")
+
+
+@guarded(RESULTS / "ped2_pred_mem_e20_s2020" / "train_log.csv",
+         RESULTS / "ped2_pred_nomem_e20_s2020" / "train_log.csv")
+def loss_ratio() -> None:
+    """Last-epoch mean loss of the 20-epoch memory run over the no-memory run.
+
+    The total loss of the memory run includes the compactness and separateness
+    terms, so the prediction term alone is reported next to it for a fair comparison.
+    """
+    def last_epoch_mean(run: str, column: str) -> float:
+        rows = read_csv(RESULTS / run / "train_log.csv")
+        return mean(float(r[column]) for r in rows if r["epoch"] == "20" and r.get(column))
+
+    for column, name in (("loss", "lossRatioTotal"), ("reconstruction", "lossRatioPred")):
+        ratio = (last_epoch_mean("ped2_pred_mem_e20_s2020", column)
+                 / last_epoch_mean("ped2_pred_nomem_e20_s2020", column))
+        macro(name, f"{ratio:.0f}" if ratio >= 10 else f"{ratio:.1f}")
+
+
+@guarded(RESULTS / "ped2_pred_mem_e20_s2020" / "scores.npz")
+def cover_curve() -> None:
+    """Per-frame score of one Ped2 test video for the cover, chosen by a fixed rule:
+    the two-class video with the highest per-video AUC (20-epoch memory model)."""
+    from sklearn.metrics import roc_auc_score
+
+    archive = np.load(RESULTS / "ped2_pred_mem_e20_s2020" / "scores.npz")
+    videos = sorted(k.split("__")[0] for k in archive.files if k.endswith("__score"))
+    labels, offset, best_video, best_auc, best = archive["labels"], 0, None, -1.0, None
+    for video in videos:
+        score = archive[f"{video}__score"]
+        label = labels[offset:offset + len(score)]
+        offset += len(score)
+        if 0 < label.sum() < len(label):
+            auc = roc_auc_score(label, score)
+            if auc > best_auc:
+                best_video, best_auc, best = video, auc, (score, label)
+    if offset != len(labels):
+        raise ValueError("Per-video score lengths do not add up to the label array.")
+    score, label = best
+    lines = ["frame score label"] + [f"{i} {v:.4f} {int(y)}" for i, (v, y) in enumerate(zip(score, label))]
+    (OUT / "cover_curve.dat").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    macro("coverVideo", best_video)
+    macro("coverAuc", pct(best_auc, 1))
+
+
+SECTIONS = (cover_curve, memory_usage, loss_ratio, training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs,
             e1_local, e2_smoothing, e4_robustness, e12_ensemble, e9_fp16, online_price, operating, speed,
             minmax, alerts_per_video, memory_stats, calibration, datasets)
 
