@@ -63,6 +63,24 @@ jobs:
           path: coverage.xml
           if-no-files-found: ignore
 
+  web:
+    name: Front end (type-check, tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install, test and build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
   slow-model-tests:
     if: github.event_name == 'workflow_dispatch' && inputs.run_slow_tests
     name: Slow CPU model acceptance tests

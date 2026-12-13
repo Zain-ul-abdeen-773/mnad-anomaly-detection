@@ -81,9 +81,15 @@
 - Persistence does cut false alarms at equal recall (Avenue, 80 % event recall: 23 / 9 / 5 false alarms at
   0 / 0.5 / 1 s). Measured from event onset, alerts arrive a median 2.4 s (Ped2) and 1.2 s (Avenue) late.
 - Retraining the memory (A2, A3, A6) moves the fused AUC by up to 4 points while PSNR alone stays within
-  93.4-94.7: the settings act only through the distance term. M=5 is too small (distance at chance);
-  M=20 and lambda=0.01 score best (95.13, 95.34), each by less than the A8 seed spread. lambda=1 nearly
-  collapses the memory (91 % of queries on one item).
+  93.4-94.7: the settings act mainly through the distance term (fused ranks follow distance-only ranks
+  in A2 and A6, not in A3). M=5 is too small (distance at chance); M=20 and lambda=0.01 score best
+  (95.13, 95.34), each by less than the A8 seed spread. lambda=1 nearly collapses the memory (91 % of
+  queries on one item).
+- E4 full grid (13 corruptions x 5 models): the 20-epoch memory model loses more than its no-memory twin
+  in 11 of 13 cells; brightening x1.5 is the only corruption that hurts every model badly (-4 to -19).
+- E13 augmentation (brightness x0.7-1.3, noise <= 0.05) costs 3.1 points clean and makes brightening worse:
+  72.4 at x1.2 (inside its training range) and 24.9 at x1.5, where PSNR-only AUC (24.3) is below chance.
+  Checked: clean and corrupted runs use the same checkpoint (best.pt == last.pt for the 2-epoch runs).
 - At the brief's alternative reconstruction learning rate (2e-4) the no-memory model gains 3.5 points and the
   memory model loses 1.9, so the reconstruction memory gain flips sign.
 - Avenue's two label sets (official vs mask-derived) differ on 441 frames and move AUC by 0.4-1.4 points,

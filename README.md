@@ -16,8 +16,9 @@ configurations, plus a training-free spatial/temporal extension called
 |---|---|
 | Report (PDF, 25 pages) | [`report/MNAD-SA_report.pdf`](report/MNAD-SA_report.pdf) |
 | Viva preparation guidebook (PDF) | [`report/viva_prep_guidebook.pdf`](report/viva_prep_guidebook.pdf) |
-| Web app: results plus an in-browser replay of the streaming pipeline | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`docs/`](docs/)) |
-| Operations console (live inference; needs checkpoints) | `python -m demo.app` |
+| Web app: results, analysis, a live replay of the streaming pipeline and clip scoring through the API | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`web/`](web/)) |
+| Earlier static site, kept as a backup | `/legacy/` on the same site (source in [`docs/`](docs/)) |
+| Operations console (live inference; needs checkpoints; backup) | `python -m demo.app` |
 | Every number, figure and check | `scripts/make_report_assets.py`, `scripts/make_figures.py`, `scripts/verify_report.py` |
 
 **Headline (frame AUC %, Ped2 prediction, 2 epochs):** 93.76 with memory against 90.16 without (paper:
@@ -37,7 +38,7 @@ pipeline runs at 32.2 frames/s on a laptop RTX 4050.
 - Pull-request CI, CodeQL/dependency review, dependency auditing, and manual
   release/model-publishing workflows.
 - Unit/integration/GPU tests; a data-driven LaTeX report, viva guidebook and verifier.
-- An operations console (`demo/app.py`) and a static results web app (`docs/`).
+- A React web app (`web/`), with the earlier static site (`docs/`) and the Gradio console (`demo/app.py`) kept as backups.
 
 ## Method at a glance
 
@@ -308,7 +309,7 @@ Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings
 - the web app's JavaScript pipeline checked against the Python in Node;
 - a GPU re-evaluation of a real checkpoint that reproduces its logged AUC.
 
-CI runs only on pull requests or manual dispatch; code pushes do not launch training or tests.
+CI runs the CPU tests on every push to `main` and on pull requests. Training never runs in CI; `train.yml` is manual and needs a GPU runner.
 
 ## DevOps: data, pipeline, model versions and deployment
 
@@ -402,6 +403,7 @@ free instance is too small for PyTorch; the blueprint uses the `standard` plan).
 | `data-sources.yml` | weekly | every pinned source still online and unchanged |
 | `security.yml` | push, PR, weekly | CodeQL, dependency review, `pip-audit` |
 | `train.yml` | manual, self-hosted GPU runner | ingest, `dvc repro`, `dvc push`, register, open a PR |
+| `pages.yml` | push to main (site, data, docs) | test and build `web/`, add `docs/` as `/legacy/` and the PDFs, publish to GitHub Pages |
 | `release.yml` | `v*.*.*` tag | source release notes |
 
 `train.yml` needs a machine with a GPU registered as a self-hosted runner with the label `gpu`;
@@ -426,11 +428,28 @@ Commands and outcomes belong in `EXPERIMENT_LOG.md`, and deviations and bugs in 
 
 ### Web app
 
-`python -m scripts.build_site` writes the data for the static site in `docs/`, which GitHub Pages serves from
-`main`. The page re-implements the streaming pipeline in JavaScript (calibration, fusion, EMA, persistence,
-alert metrics) and runs it on the logged per-frame scores. On load it checks itself against
-`results/analysis/operating_curve.csv`. To view it locally, run `python -m http.server -d docs` and open
-<http://localhost:8000>.
+The site is a Vite + React + TypeScript app in `web/` (Bootstrap 5, Framer Motion, Recharts). It has nine
+screens, from the data and the method through the results, the memory, robustness and a live replay to
+operations. Press `P` for a full-screen presentation mode; the arrow keys move between screens.
+
+- `python -m scripts.build_web_data` writes everything the site shows into `web/public/` from `results/`,
+  `data/` and `models/registry.yaml`. No number is typed into the site's source.
+- The replay screen imports the same `docs/assets/pipeline.js` the Python tests check, and `npm test`
+  re-derives every logged operating point from it.
+- The "Try it" screen sends a clip to the scoring API. The build reads its address from the repository
+  variable `API_URL`; a visitor can also enter one on the page.
+
+```powershell
+cd web
+npm ci
+npm run dev        # http://localhost:5173
+npm test           # Vitest
+npm run build      # typecheck, then build into web/dist
+```
+
+`pages.yml` publishes `web/dist` with the earlier static site under `/legacy/` and the report PDFs under
+`/downloads/`. The earlier site is still built by `python -m scripts.build_site`; to view it locally, run
+`python -m http.server -d docs` and open <http://localhost:8000>.
 
 ## Reference
 

@@ -92,11 +92,12 @@ jobs:
       - name: Push to GitHub Container Registry
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
+          image="${IMAGE,,}"      # registry names must be lower case
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker tag mnad-api:test "$IMAGE:${{ github.sha }}"
-          docker tag mnad-api:test "$IMAGE:latest"
-          docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:latest"
+          docker tag mnad-api:test "$image:${{ github.sha }}"
+          docker tag mnad-api:test "$image:latest"
+          docker push "$image:${{ github.sha }}"
+          docker push "$image:latest"
 
   huggingface:
     name: Deploy to the Hugging Face Space

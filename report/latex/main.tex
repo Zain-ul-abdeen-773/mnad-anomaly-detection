@@ -732,7 +732,7 @@ that receive more than 1\,\% of queries. Bottom: share of queries on the busiest
 collapse warning at 90\,\%; only $\lambda=1$ crosses it (\useLamOneBusiest\,\%).}
 \label{fig:memory-usage-ablations}
 \end{figure}
-\Finding{The memory settings act only through the distance term. Across all ten models the PSNR-only AUC stays
+\Finding{The memory settings act mainly through the distance term. Across all ten models the PSNR-only AUC stays
 within \retrainPsnrMin--\retrainPsnrMax, while the fused AUC ranges from \retrainFusedMin{} to \retrainFusedMax; in A2 and A6
 the fused AUC ranks the settings exactly as the distance-only AUC does. \textbf{A2:} $M=5$ is worst (\retrainMFive; its distance is at chance,
 \retrainMFiveDist), $M=20$ best (\retrainMTwenty) and uses \useMTwentyItems{} of its 20 items instead of
@@ -742,8 +742,9 @@ onto one item, the brief's collapse warning; with no memory loss at all every it
 longer distinct (mean item--item cosine \useLamZeroCos), and the distance alone reaches \retrainLamZeroDist{}, the best
 of any model, presumably because the compactness loss no longer pulls the queries onto the items. \textbf{A6:} a sharp read ($\tau=0.1$,
 \retrainTauTenth) hurts; $\tau=0.5$ and the paper's $\tau=1$ tie. \retrainOutsideSeedBand{} settings land above the
-seed range, all by less than its width, so the evidence that any of them beats the paper is one run each; the
-pattern, distance quality driving the fused score, is consistent across all three sweeps.}
+seed range, all by less than its width, so the evidence that any of them beats the paper is one run each.
+Distance quality drives the fused score in A2 and A6 but not in A3: without the memory losses the distance is
+the best of any model, yet the fused score (\retrainLamZero) stays below that of $\lambda=0.01$.}
 
 \subsubsection*{Reconstruction learning rate under the two-epoch budget}
 The brief (Section 7.1) warns that the paper's reconstruction learning rate of $2\times10^{-5}$ may be too small for
