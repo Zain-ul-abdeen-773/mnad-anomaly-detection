@@ -23,6 +23,8 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{xurl}
+\usepackage{xr-hyper}
+\externaldocument[R-]{main}  % figure and table numbers come from the report's own labels
 \usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
 
 % palette (same as src/viz/style.py and the report)
@@ -325,7 +327,7 @@ between normal and abnormal frames shrinks. MNAD's idea is to give the decoder n
 abnormal frames are rebuilt worse and also sit far from every prototype.
 \Push MNAD \emph{concatenates} the memory read with the query rather than replacing it, so the decoder can still use the
 query directly. Our A9 and E3 results suggest that is exactly what happens on Ped2 prediction (Q24).}
-{Report Sections 1--2; A9 (Table 5), E3 (Figure 16).}
+{Report Sections 1--2; A9 (Table~\ref*{R-tab:a9}), E3 (Figure~\ref*{R-fig:memoryspace}).}
 
 \QA{Why is each model tied to one camera?}
 {Normal is defined by the training footage of one scene: walkway, angle, typical traffic. A new camera has a different
@@ -338,14 +340,14 @@ normal, so the model and its calibration must be retrained or at least recalibra
 {Ten item vectors of size 512, L2-normalised, stored as a buffer. Every spatial position of the encoder output is a
 query. The read computes the cosine similarity of each query with each item, applies a softmax over the items, and
 returns the weighted mix of items. The decoder receives the query and the read concatenated, $2\times512$ channels.}
-{Equation 1; Figure 2; \file{src/models/memory.py}.}
+{Equation 1; Figure~\ref*{R-fig:memory}; \file{src/models/memory.py}.}
 
 \QA{How is the memory updated, and why without backpropagation?}
 {Each item is moved towards the queries whose nearest item it is, with weights from a softmax over queries rescaled by
 their maximum, then renormalised. It is a running weighted average, not a gradient step. That keeps items as averages
 of real normal features, lets the memory keep adapting at test time without labels or an optimiser, and avoids the
 network pushing items to wherever minimises the loss.}
-{Equation 2; Table 1 rows ``Update weights'' and ``Training update''.}
+{Equation 2; Table~\ref*{R-tab:deviations} rows ``Update weights'' and ``Training update''.}
 
 \QA{Why two memory losses?}
 {Compactness pulls each query onto its nearest item, so normal features cluster tightly around prototypes and a test
@@ -353,19 +355,19 @@ query far from every item looks abnormal. Separateness, a triplet loss with marg
 a margin further away, so items stay distinct and do not all merge into one. Without it the memory could collapse.
 \Push The official code uses MSE (mean) for compactness and \texttt{TripletMarginLoss}, not the sums written in the
 paper; we follow the code because the published hyper-parameters were tuned with it.}
-{Equation 3; Table 1.}
+{Equation 3; Table~\ref*{R-tab:deviations}.}
 
 \QA{Why $M=10$ items?}
 {It is the paper's setting and we kept it. We did not run the memory-size ablation (A2) because it needs new training
 runs. Our E3 result says only \memItemsUsed{} of the \memItemsTotal{} items are used on Ped2, so ten is more than the
 model needed here. A smaller memory would probably not hurt, but that is untested.}
-{Report Section 5.3 ``Ablations not run''; Figure 16.}
+{Report Section 5.3 ``Ablations not run''; Figure~\ref*{R-fig:memoryspace}.}
 
 \QA{Why are the read weights detached, and what is the order inside one training step?}
 {The official code detaches the read weights, so the gradient flows into the query through the concatenation but not
 through the softmax over items. Within a step: compute the two losses with the old items, update the items, then read
 with the updated items. We match that order.}
-{Table 1 rows ``Read weights'' and ``Order in a step''.}
+{Table~\ref*{R-tab:deviations} rows ``Read weights'' and ``Order in a step''.}
 
 \QA{How is MNAD different from MemAE?}
 {MemAE reads memory once per image and \emph{replaces} the feature with the read, training the items by gradient.
@@ -382,22 +384,23 @@ prediction and $0.7$ for reconstruction, the paper's values.
 \Push On our Ped2 prediction model the distance adds nothing: PSNR alone scores \lambdaOneAuc{} against
 \lambdaDefaultAuc{} fused, and the distance alone \lambdaZeroAuc. But we did not switch to $\lambda=1$, because that
 would be choosing a setting on the test set.}
-{Equation 4; A9 (Table 5), A4 (Figure 9).}
+{Equation 4; A9 (Table~\ref*{R-tab:a9}), A4 (Figure~\ref*{R-fig:sweeps}).}
 
 \QA{Why per-video min-max normalisation, and what is wrong with it?}
 {It is the benchmark protocol: it puts every video on the same 0--1 scale before computing one AUC over all frames.
 Two problems. It needs the whole video, so a live detector cannot use it. And it forces the lowest frame of every video
 to 0 even if every frame is abnormal: Ped2 videos \minmaxVideos{} have no normal frame, and the protocol alone costs
 \minmaxCostMin{} to \minmaxCostMax{} AUC points.}
-{Table 8 (\file{results/analysis/minmax\_artefact.csv}); Section 5.4.}
+{Table~\ref*{R-tab:minmax} (\file{results/analysis/minmax\_artefact.csv}); Section 5.4.}
 
 \QA{What does $\gamma$ do?}
 {At test time the memory keeps updating, but only on frames that look normal: if the regular score (an
 error-weighted pixel MSE) is at most $\gamma=0.01$. That stops abnormal content being written into the prototypes.
 The updated memory carries over from frame to frame and video to video.
 \Push A5 tested it: freezing the memory costs \policyNoUpdateCost{} points and resetting it per video
-\policyResetCost{}, so the gated, carried-over update is worth keeping.}
-{Section 3.5; A5 (Table 6).}
+\policyResetCost{}. $\gamma=0.005$ behaves like no update (\policyGammaLowAuc), $\gamma=0.02$ like the paper
+(\policyGammaHighAuc), and no threshold costs \policyUngatedCost{} points: keep the update, the gate helps a little.}
+{Section 3.5; A5 (Table~\ref*{R-tab:a5}).}
 
 \QA{Why PSNR rather than raw MSE?}
 {PSNR is the log of the inverse MSE, so within a video it ranks frames identically, but its log scale compresses very
@@ -411,13 +414,13 @@ use, so it keeps us comparable.}
 {Prediction sees four past frames and predicts the next one; reconstruction sees one frame and rebuilds it. With U-Net
 skips, reconstruction could copy the input straight across and learn the identity, so the error would be small for
 everything, anomalies included. Without skips the memory read is its only shortcut.}
-{Figure 1 caption; Table 2.}
+{Figure~\ref*{R-fig:architecture} caption; Table~\ref*{R-tab:headline}.}
 
 \QA{Why does prediction score higher?}
 {\label{q:s1end}Predicting the future requires modelling motion, and abnormal events on these benchmarks are mostly abnormal motion
 (cyclists, running, throwing), which is hard to predict. Our results agree with the paper: prediction beats
 reconstruction on both datasets, with or without memory.}
-{Table 2, Figure 4.}
+{Table~\ref*{R-tab:headline}, Figure~\ref*{R-fig:headline}.}
 
 \subsection{Evaluation}
 
@@ -425,34 +428,34 @@ reconstruction on both datasets, with or without memory.}
 {The area under the ROC curve over all test frames: the probability that a random abnormal frame scores higher than a
 random normal frame. It needs no threshold, and it is not fooled by class imbalance, which matters because
 \abnormalSharePed\,\% of Ped2 test frames are abnormal: always answering ``abnormal'' would be \abnormalSharePed\,\% accurate.}
-{Section 5.1; Figure 3.}
+{Section 5.1; Figure~\ref*{R-fig:labels}.}
 
 \QA{Why do you also report macro AUC?}
 {The frame AUC pools all videos, so it rewards a model whose scores happen to be on the same scale across videos. The
 macro AUC averages per-video AUCs over two-class videos and asks only whether each video's anomalies rank above its own
 normal frames. The two can disagree (for example E1 local scoring raises frame AUC but lowers macro AUC).}
-{Table 9; Figure 13.}
+{Table~\ref*{R-tab:e1}; Figure~\ref*{R-fig:pervideo}.}
 
 \QA{Why are your numbers below the paper's?}
 {Mainly budget: 2 epochs against the paper's 60 (Level A); we land \paperGapMin{} to \paperGapMax{} points below.
 Seed noise is about \seedMemSd{} points on its own. Other sources: implementation details where paper and code differ
 (we follow the code), GPU non-determinism, and our single 20-epoch run.
 \Push We never selected a checkpoint by test AUC; every number is the final epoch of a fixed schedule.}
-{Table 2, Table 4, Table 1.}
+{Table~\ref*{R-tab:headline}, Table~\ref*{R-tab:a8}, Table~\ref*{R-tab:deviations}.}
 
 \QA{How do you know there is no test leakage?}
 {Training reads only the training folder. The checkpoint is the last epoch, never chosen on test AUC. Online calibration
 uses normal \emph{training} videos (\calVideos). The deployed settings ($\lambda$, patch 32, $k=0.1$, EMA 0.3, P99.5)
 were fixed before any sweep. Sweeps that read test labels (A4, E1, E2, E12) are labelled exploratory and no deployed
 setting was taken from them.}
-{Section 9 ``Test-set sweeps''; \file{src/data/}; Table 1 ``Checkpoint''.}
+{Section 9 ``Test-set sweeps''; \file{src/data/}; Table~\ref*{R-tab:deviations} ``Checkpoint''.}
 
 \QA{What does cosine annealing do, and did it matter here?}
 {It lowers the learning rate along a half cosine from its starting value towards zero over \texttt{T\_max} epochs. It
 mattered a lot: with a 2-epoch schedule the rate is halved in epoch 2, while in the 20-epoch schedule epoch 2 still runs at
 almost the full rate. Epoch 2 of the 20-epoch memory run scores \epochTwoOfTwentyMem{} against \aucPedPredMemTwo{} for
 the 2-epoch run. Part of the 2-epoch memory result is an effect of the early, annealed stop.}
-{A10 (Figure 6); Table 1 ``LR schedule''.}
+{A10 (Figure~\ref*{R-fig:epochs}); Table~\ref*{R-tab:deviations} ``LR schedule''.}
 
 \subsection{What we found}
 
@@ -463,14 +466,14 @@ seeds (\seedGainMin{} to \seedGainMax). Following the brief's rule we report ``n
 budget''.
 \Push Switching memory off also changes the decoder width and the loss, so this is a comparison of two
 configurations, not a single-parameter intervention.}
-{A1 (Table 3), A8 (Table 4, Figure 5).}
+{A1 (Table~\ref*{R-tab:a1}), A8 (Table~\ref*{R-tab:a8}, Figure~\ref*{R-fig:seeds}).}
 
 \QA{Why is the 20-epoch memory model worse than the 2-epoch one?}
 {The no-memory model improves almost monotonically with training; the memory model oscillates between
 \epochTwoOfTwentyMem{} and \epochFiveMem{} over its saved checkpoints. Its training loss is noisier, and the memory
 distance alone falls to chance (\distaucPedPredMemTwenty). Our reading is that the memory terms and the moving items make
 optimisation unstable at this learning rate. That is a hypothesis: we have one 20-epoch run per model.}
-{A10 (Figure 6), Figure 7, Table 5.}
+{A10 (Figure~\ref*{R-fig:epochs}), Figure~\ref*{R-fig:dynamics}, Table~\ref*{R-tab:a9}.}
 
 \QA{What does the memory actually store?}
 {\label{q:memory-store}A spatial layout code. Only \memItemsUsed{} of \memItemsTotal{} items are used (\memTopShare\,\% and
@@ -480,44 +483,44 @@ normal, \memMedianAbnormal{} abnormal), so the distance cannot separate the clas
 distance-only AUC on Ped2 prediction and the missing memory gain.
 \Push The memory did not collapse to a single item: the busiest-item share settles at \itemShareLast, under the
 0.9 warning level, and items are mutually dissimilar (mean off-diagonal cosine \memOffDiagTwo).}
-{E3 (Figures 16--17); \file{results/analysis/memory\_stats.json}.}
+{E3 (Figures~\ref*{R-fig:memoryspace}--\ref*{R-fig:localisation}); \file{results/analysis/memory\_stats.json}.}
 
 \QA{Which score component carries the result?}
 {For prediction, PSNR. Ped2 prediction: PSNR alone \lambdaOneAuc, distance alone \lambdaZeroAuc, fused \lambdaDefaultAuc.
 For reconstruction the distance is almost as informative as PSNR (\distaucPedReconMemTwo{} alone on Ped2), and fusion
 helps in three of four memory models. The distance matters most when the decoder has no skips.}
-{A9 (Table 5, Figure 8), A4 (Figure 9).}
+{A9 (Table~\ref*{R-tab:a9}, Figure~\ref*{R-fig:decomposition}), A4 (Figure~\ref*{R-fig:sweeps}).}
 
 \QA{Was L2 or MSE the better distance?}
 {As a stand-alone anomaly signal, L2 (the paper's text) beats MSE (the official code) by \distOnlyGainMin{} to
 \distOnlyGainMax{} points. In the fused score it helps only at 2 epochs (\distFusedLtwoTwo{} vs \distFusedMseTwo) and
 hurts at 20 (\distFusedLtwoTwenty{} vs \distFusedMseTwenty), so the official MSE is the safer default.}
-{A7 (Table 7).}
+{A7 (Table~\ref*{R-tab:a7}).}
 
 \QA{Which extension worked best?}
 {Temporal smoothing (E2): anomalies last many frames, noise does not. Offline Gaussian smoothing reaches
 \smoothGaussBest{} from \smoothNone; the causal EMA with $\alpha=0.3$ reaches \smoothEmaDefault{} and is what the
 streaming pipeline uses. Local scoring (E1) helps the 20-epoch model (\eOneMixed{} mixed vs \eOneGlobal{} global)
 but is inconclusive at 2 epochs, where only a post-hoc setting beats global.}
-{E2 (Table 11), E1 (Tables 9--10).}
+{E2 (Table~\ref*{R-tab:e2}), E1 (Tables~\ref*{R-tab:e1}--\ref*{R-tab:e1sweep}).}
 
 \QA{Is the memory model more robust to camera problems?}
 {No. Under blur the memory model loses \robustBlurMem{} points against \robustBlurNomem{} for the no-memory
 model, and \robustBrightMem{} under brightness. Under noise and JPEG it slightly gains. The hypothesis that prototypes
 add robustness is not supported.}
-{E4 (Table 13, Figure 18).}
+{E4 (Table~\ref*{R-tab:e4}, Figure~\ref*{R-fig:robustness}).}
 
 \QA{Your failure figure shows ``missed'' cyclists with a score of zero. Is the model blind to them?}
 {No. Those frames come from videos 09--11, which are entirely abnormal. Per-video min-max maps the least abnormal
 frame of each video to 0 whatever its raw error, and the prediction error on the cyclist is in fact high. It is a
-protocol artefact, which we tested (Table 8), not a model failure.}
-{Figure 24; Table 8.}
+protocol artefact, which we tested (Table~\ref*{R-tab:minmax}), not a model failure.}
+{Figure~\ref*{R-fig:failures}; Table~\ref*{R-tab:minmax}.}
 
 \QA{Why did the ensemble not become the default?}
 {\label{q:s2end}The prediction-heavy fusion (0.7/0.3) improves three of four configurations and ties on Avenue with memory; equal
 weights are worse. The gain is a fraction of a point and would mean running two networks per frame, so it does not pay
 for itself in deployment.}
-{E12 (Table 12).}
+{E12 (Table~\ref*{R-tab:e12}).}
 
 \subsection{From benchmark to stream}
 
@@ -525,54 +528,56 @@ for itself in deployment.}
 {Calibration on normal training videos (\calVideos): we record PSNR and distance bounds and the score distribution on
 normal frames. Live, each frame is scaled with those fixed bounds, clipped to $[0,1]$, fused, smoothed with the EMA, and
 compared with a threshold at a percentile of the normal scores. Every quantity at frame $t$ uses only frames up to $t$.}
-{Figure 19; \file{scripts/calibrate.py}, \file{src/ext/}.}
+{Figure~\ref*{R-fig:pipeline}; \file{scripts/calibrate.py}, \file{src/ext/}.}
 
 \QA{What does going online cost?}
 {\onlinePedPrice{} AUC points on Ped2 (\onlinePedOffline{} $\rightarrow$ \onlinePedOnline) and \onlineAvenuePrice{}
-on Avenue (\onlineAvenueOffline{} $\rightarrow$ \onlineAvenueOnline). Our hypothesis, consistent with Table 8 but not
+on Avenue (\onlineAvenueOffline{} $\rightarrow$ \onlineAvenueOnline). Our hypothesis, consistent with Table~\ref*{R-tab:minmax} but not
 separately tested: per-video stretching flatters the offline score on mostly-abnormal Ped2, while on mostly-normal
 Avenue fixed bounds are a fairer common scale.
 \Push The Avenue online number is not ``better than the paper'': it is a different protocol.}
-{Table 14, Figure 20.}
+{Table~\ref*{R-tab:online}, Figure~\ref*{R-fig:online}.}
 
 \QA{How is an alert raised, and how fast?}
 {An alert starts when the smoothed score stays above the threshold for a persistence window (0.3, 0.5 or 1\,s). It
 detects an event if it overlaps a ground-truth interval; otherwise it is a false alarm. Latency is the persistence delay
 plus about \msEndToEnd\,ms of processing per frame, so about half a second at the default.}
-{Section 7.2; Table 15 ``Latency''.}
+{Section 7.2; Table~\ref*{R-tab:operating} ``Latency''.}
 
 \QA{Which threshold would you deploy?}
 {Not the current default. P99.5 at 0.5\,s raises no false alarm but catches only \opPedDefaultDetected/\opPedEvents{}
 events on Ped2 and \opAvenueDefaultDetected/\opAvenueEvents{} on Avenue. On Avenue, P95 catches
 \opAvenueMiddleDetected/\opAvenueEvents{} with \opAvenueMiddleFa{} false alarms in \opAvenueNormalSeconds\,s. The right point
 is a site decision; we would choose it on a separate validation recording, not on the test set.}
-{Figure 21; Tables 15 and 19.}
+{Figure~\ref*{R-fig:operating}; Tables~\ref*{R-tab:operating} and \ref*{R-tab:operating-full}.}
 
 \QA{How reliable are your false-alarm rates?}
 {Not very, and we say so. The benchmarks contain \opPedNormalSeconds\,s (Ped2) and \opAvenueNormalSeconds\,s (Avenue)
 of normal test footage, so hourly rates are extrapolations. That is why we always print the count and the duration with
 the rate. Ped2 durations also assume 15\,fps, because Ped2 ships as frames.}
-{Section 7.2; Table 15.}
+{Section 7.2; Table~\ref*{R-tab:operating}.}
 
 \QA{What exactly is your real-time claim?}
 {On one laptop RTX 4050: the memory model runs at \fpsMemFp{} frames/s in fp32 and \fpsMemHalf{} in fp16, and the full
 pipeline (decode, score, localise, write H.264) at \fpsEndToEnd{} frames/s, above the 15\,fps target and Avenue's
 25\,fps. CPU is not viable (\fpsCpu{} frames/s, ONNX \fpsOnnx). Jetson is \notrun: we have no device. The paper's
 67\,fps was measured on a different GPU and is not comparable.}
-{Table 16, Figure 22.}
+{Table~\ref*{R-tab:speed}, Figure~\ref*{R-fig:speed}.}
 
 \QA{Why does fp16 change the memory model's AUC but not the other?}
 {Our explanation: the memory distance is of order $10^{-6}$, so the small rounding of the fp16 encoder's queries shifts
 it by a large relative amount, even though the memory maths itself runs in fp32. AUC moves by \fpSixteenMemChange{} points for the
 memory model and essentially zero for the no-memory model.}
-{Table 17; Section 4.4 ``Mixed-precision memory''.}
+{Table~\ref*{R-tab:fp16}; Section 4.4 ``Mixed-precision memory''.}
 
 \QA{How do you localise the anomaly?}
 {At each alert's peak frame the prediction-error map is blurred, thresholded at half its maximum, and the largest
 connected region becomes the box; its crop goes to the FYP's super-resolution stage. We use the prediction error, not the
-memory distance, because Figure 17 shows the distance fires on borders and the walkway edge. Box IoU on Avenue needs
-pixel masks we did not prepare, so it is \notrun.}
-{Section 7.3; Figure 17.}
+memory distance, because Figure~\ref*{R-fig:localisation} shows the distance fires on borders and the walkway edge.
+\Push Measured on Ped2 against its pixel masks: at the default the box centre is on the anomaly in \locHit\,\% of the
+\locFrames{} alert frames and IoU$\ge$0.3 in \locIou\,\%; the cropped peak frame is a hit in \locPeakHits{} of \locPeakFrames{} alerts.
+Misses happen when the anomaly is at the frame edge and the error peaks on a pedestrian. Avenue is \notrun.}
+{Section 7.3; Table~\ref*{R-tab:localisation}, Figures~\ref*{R-fig:localisation} and~\ref*{R-fig:localisation-alerts}.}
 
 \subsection{Engineering and honesty}
 
@@ -587,7 +592,8 @@ re-evaluated a checkpoint afterwards and reproduced its logged AUC exactly, so n
 {No number is typed by hand. \file{scripts/make\_report\_assets.py} writes every number and table from \file{results/};
 \file{scripts/verify\_report.py} regenerates them and fails if anything is stale, if a figure or source file is missing, if a
 reference is unresolved, or if a decimal number appears in the prose that is not a configuration constant. The test
-suite (76 unit and integration tests) covers the model, memory, metrics, extensions and the console's data layer.}
+suite (280 tests) recomputes every logged AUC, ablation row and operating point from the saved score arrays, checks the
+evaluator with an oracle, shuffled labels and an untrained model, and checks persistence against the brief's own code.}
 {Cover note of the report; Section 4.4.}
 
 \QA{Why an operations console and not a chatbot?}
@@ -595,12 +601,12 @@ suite (76 unit and integration tests) covers the model, memory, metrics, extensi
 the measured operating point. A generative assistant would add text that is not a measurement. The console calls the
 same \texttt{process\_video} as the command-line pipeline, has no scoring logic of its own, and falls back to the CPU
 with a visible notice.}
-{Section 7.5, Figure 23; \file{demo/app.py}, \file{demo/console\_data.py}.}
+{Section 7.5, Figure~\ref*{R-fig:console}; \file{demo/app.py}, \file{demo/console\_data.py}.}
 
 \QA{Which results needed no training, and what was not run?}
 {\label{q:notrun}Training-free (on existing checkpoints): A4, A5, A7, A9, E1, E2, E3, E4, E12, fp16, online price, operating curve,
 speed. Not run, each needing training or data we do not have: A2 (memory size), A3 (loss weights), A6 (temperature),
-reconstruction at $2\times10^{-4}$, ShanghaiTech (archive incomplete), Avenue IoU (no masks), campus footage, Jetson.}
+reconstruction at $2\times10^{-4}$, ShanghaiTech (archive incomplete), Avenue localisation (masks not converted), campus footage, Jetson.}
 {Section 9; Section 5.3 ``Ablations not run''.}
 
 \QA{Did you use AI tools?}
@@ -669,13 +675,13 @@ it as exploratory and keep the paper's value.}
 \Trap{The paper got \paperPedPredMem; you got less, so your implementation is wrong.}
 {accepting a single cause.}
 {Our budget was 2 epochs, not 60, and seed noise alone is about \seedMemSd{} points. We follow the official code
-everywhere it differs from the paper, and Table 1 lists every difference.}
+everywhere it differs from the paper, and Table~\ref*{R-tab:deviations} lists every difference.}
 
 % ================================================================== checklist
 \section{Before you walk in}
 \begin{panel}
 \begin{itemize}[label=\tickbox]
-  \item Report PDF open at the headline table (Table 2); this guide on a second screen or printed.
+  \item Report PDF open at the headline table (Table~\ref*{R-tab:headline}); this guide on a second screen or printed.
   \item Console running: \file{python -m demo.app}; a Ped2 clip analysed once so the model is warm.
   \item Fallback: the saved GIFs in \file{demo/outputs/} if the GPU or the browser misbehaves.
   \item Tests pass: \file{python -m pytest -m "not gpu"}; report checks pass: \file{python -m scripts.verify\_report}.

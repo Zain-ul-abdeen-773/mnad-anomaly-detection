@@ -175,8 +175,14 @@ def evaluate_checkpoint(
     sweep_patches: Sequence[int] = (),
     sweep_fractions: Sequence[float] = (),
     amp: bool = False,
+    gamma: float | None = None,
 ) -> dict[str, Any]:
-    """Evaluate one checkpoint and persist metrics and per-frame score arrays."""
+    """Evaluate one checkpoint and persist metrics and per-frame score arrays.
+
+    ``gamma`` overrides the configured test-time update gate (ablation A5): the
+    memory is updated after a frame whose regular score is at most ``gamma``;
+    ``float("inf")`` updates after every frame, a negative value never updates.
+    """
     if score_mode not in {"global", "local", "mixed"}:
         raise ValueError("score_mode must be global, local or mixed.")
     if smoothing not in {"none", "gaussian", "ema"}:
@@ -205,6 +211,7 @@ def evaluate_checkpoint(
         else None
     )
     total_seconds = 0.0
+    update_gate = float(config.get("gamma", 0.01)) if gamma is None else float(gamma)
 
     for name, length in zip(names, lengths):
         if reset_per_video and initial_memory is not None:
@@ -220,7 +227,7 @@ def evaluate_checkpoint(
             model,
             dataset,
             device,
-            float(config.get("gamma", 0.01)),
+            update_gate,
             allow_memory_update,
             score_mode,
             patch,
@@ -280,6 +287,7 @@ def evaluate_checkpoint(
         "smoothing_sigma": smoothing_sigma if smoothing == "gaussian" else None,
         "smoothing_alpha": smoothing_alpha if smoothing == "ema" else None,
         "memory_update": allow_memory_update,
+        "gamma": update_gate if np.isfinite(update_gate) else "inf",
         "reset_per_video": reset_per_video,
         "distance": model.memory.distance if model.memory is not None else None,
         "amp": bool(amp and device.type == "cuda"),
@@ -340,6 +348,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--amp", action="store_true", help="fp16 autocast inference (CUDA only)."
     )
+    parser.add_argument(
+        "--gamma",
+        type=float,
+        default=None,
+        help="Override the test-time update gate (A5); 'inf' updates after every frame.",
+    )
     return parser
 
 
@@ -363,6 +377,7 @@ def main() -> None:
         [int(value) for value in args.sweep_patches.split(",") if value],
         [float(value) for value in args.sweep_fractions.split(",") if value],
         args.amp,
+        args.gamma,
     )
     print(json.dumps(metrics, indent=2))
 

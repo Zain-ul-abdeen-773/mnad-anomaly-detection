@@ -222,3 +222,30 @@ def test_macro_auc_ignores_single_class_videos():
     per_video = per_video_auc(labels, scores)
     assert per_video["08"] is None
     assert macro_auc(per_video) == 1.0
+
+
+def test_gamma_override_reaches_the_update_gate_and_is_recorded(tmp_path):
+    """A5 sweeps gamma from the command line; the override must replace the configured value."""
+    rng = np.random.default_rng(6)
+    for name in ("01", "02"):
+        folder = tmp_path / "ped2" / "testing" / "frames" / name
+        folder.mkdir(parents=True)
+        for index in range(12):
+            assert cv2.imwrite(str(folder / f"{index:04d}.png"), rng.integers(0, 256, (32, 32, 3), dtype=np.uint8))
+    labels = np.zeros(24, dtype=np.uint8)
+    labels[[6, 7, 18, 19]] = 1
+    np.save(tmp_path / "labels.npy", labels)
+    torch.manual_seed(7)
+    config = {"dataset": "ped2", "variant": "pred", "use_memory": True, "num_items": 4, "fdim": 16, "tau": 1.0,
+              "t_length": 5, "img_size": 32, "seed": 2020, "score_lambda": 0.6, "gamma": 0.01, "epochs": 0}
+    torch.save({"model": MNAD.from_config(config).state_dict(), "config": config, "epoch": 0}, tmp_path / "m.pt")
+    results = {}
+    for gamma in (-1.0, float("inf"), None):
+        results[gamma] = evaluate_checkpoint(tmp_path / "m.pt", tmp_path, tmp_path / "labels.npy",
+                                             output_dir=tmp_path / f"out_{gamma}", gamma=gamma)
+    assert results[-1.0]["gamma"] == -1.0
+    assert results[float("inf")]["gamma"] == "inf"
+    assert results[None]["gamma"] == 0.01
+    frozen = np.load(tmp_path / "out_-1.0" / "scores.npz")["02__dist"]
+    always = np.load(tmp_path / "out_inf" / "scores.npz")["02__dist"]
+    assert not np.allclose(frozen, always)        # the second video sees an updated memory

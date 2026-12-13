@@ -64,6 +64,13 @@
   encodes scene layout. The distance term adds nothing to Ped2 prediction (PSNR alone 94.43).
 - Per-video min-max costs 0.8-3.3 AUC points on Ped2 because videos 08-11 contain no normal frame; the
   three "missed anomalies" in the failure figure are this artefact.
+- A5: the test-time update helps (no update 89.06 against 90.76), and the gate matters only at the tight
+  end: gamma 0.005 behaves like no update (89.19), 0.02 equals the paper (90.78), and updating every frame
+  costs 0.40 points. That is one checkpoint, inside A8's seed spread.
+- Localisation works where it matters: at the default Ped2 operating point the box centre is on the anomaly
+  in 96.0 % of the 405 alert frames (IoU >= 0.3 in 78.0 %), better than the 73.0 % average over all
+  abnormal frames, because alerts fire on strong errors. Misses occur when the anomaly is at the frame
+  edge and the error peaks on a pedestrian. Avenue localisation has not been run.
 - All numbers in the report come from `report/latex/generated/` (written by
   `scripts/make_report_assets.py`) and are checked by `scripts/verify_report.py`.
 

@@ -274,7 +274,7 @@ python -m pytest -m "not gpu and not results"     # fresh clone: code only
 python -m pytest -m results                       # recompute every logged number from results/
 ```
 
-Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings, and **274 tests pass**.
+Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings, and **280 tests pass**.
 [`tests/README.md`](tests/README.md) maps every brief requirement to its test. Among them:
 
 - the model contract of brief 5.8;

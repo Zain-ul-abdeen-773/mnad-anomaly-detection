@@ -42,6 +42,8 @@ ALLOWED: dict[str, str] = {
     "0.5": "persistence option; localisation threshold (configuration)",
     "0.9": "collapse-warning level for the busiest-item share (monitoring constant)",
     "0.01": "gamma, the test-time update gate (configuration)",
+    "0.005": "A5 sweep setting for gamma (configuration)",
+    "0.02": "A5 sweep setting for gamma (configuration)",
     "1.0": "configuration values in the appendix listing",
     "2.5.1": "PyTorch version",
     "12.1": "CUDA version",
@@ -59,7 +61,9 @@ def strip_tex(text: str) -> str:
                     "input", "includegraphics", "bibitem", "usepackage", "definecolor", "graphicspath"):
         text = re.sub(rf"\\{command}(\[[^\]]*\])?\{{[^{{}}]*\}}", "", text)
     text = re.sub(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", "", text, flags=re.S)
-    text = re.sub(r"\b(Sections?|Appendix)\s+[A-Z]?\d+(\.\d+)*", "", text)  # cross-references, not data
+    # cross-references, not data: "Section 5.3", "Sections 8.4--8.5", "Appendix A.2 and A.3"
+    reference = r"[A-Z]?\d+(?:\.\d+)*"
+    text = re.sub(rf"\b(?:Sections?|Appendix)\s+{reference}(?:\s*(?:--|,|and)\s*{reference})*", "", text)
     text = re.sub(r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", "", text, flags=re.S)
     return text
 
@@ -108,7 +112,7 @@ def check_literals(text: str) -> list[str]:
     prose = strip_tex(text)
     body = prose[prose.find("\\begin{document}"):]
     findings = []
-    for match in re.finditer(r"(?<![\w.\\{])(\d+\.\d+(?:\.\d+)?)(?![\w.])", body):
+    for match in re.finditer(r"(?<![\w.\\{])(\d+\.\d+(?:\.\d+)?)(?!\w|\.\d)", body):
         value = match.group(1)
         if value in ALLOWED:
             continue
