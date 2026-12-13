@@ -46,7 +46,7 @@ function StatusBar({ data, mode, setMode }: { data: AppData; mode: "explore" | "
           API <b>{api === "ok" ? "online" : api === "down" ? "offline" : api === "checking" ? "…" : "not set"}</b></span>
         <span className="indicator">MODELS <b>{prod.map((m) => `${m.dataset} v${m.version}`).join(" · ")}</b></span>
         <span className="indicator">DATA <b>v{data.web.datasets.ped2.version}</b></span>
-        <span className="indicator">BUILD <b>{data.web.commit}</b></span>
+        <span className="indicator">BUILD <b>{(import.meta.env.VITE_COMMIT || data.web.commit).slice(0, 7)}</b></span>
       </div>
       <span className="spacer" />
       <div className="modeswitch" role="group" aria-label="View mode">
