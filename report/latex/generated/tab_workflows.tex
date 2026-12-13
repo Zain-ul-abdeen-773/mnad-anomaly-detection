@@ -1,0 +1,13 @@
+\begin{tabular}{@{}l>{\raggedright}p{3.3cm}>{\raggedright\arraybackslash}p{7.9cm}@{}}
+\toprule
+Workflow & Runs on & Does \\
+\midrule
+\texttt{api.yml} & push, pull request, manual & build the API image, score a clip over HTTP, push to GitHub Container Registry \\
+\texttt{ci.yml} & push, pull request, manual & Ruff, the CPU test suite on Python 3.10 and 3.11, web tests and build, \file{dvc.yaml} in sync \\
+\texttt{data-sources.yml} & weekly, push, manual & every pinned dataset source still online and unchanged \\
+\texttt{models.yml} & push, pull request, release, weekly, manual & registry schema; download every production release, verify SHA-256, run it \\
+\texttt{pages.yml} & push, manual & fetch and verify the ONNX models, test and build the web app, publish to GitHub Pages \\
+\texttt{release.yml} & push, manual & release notes for version tags \\
+\texttt{security.yml} & push, pull request, weekly, manual & CodeQL, dependency review, \texttt{pip-audit} \\
+\bottomrule
+\end{tabular}

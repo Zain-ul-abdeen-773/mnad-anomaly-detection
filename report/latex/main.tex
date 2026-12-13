@@ -3,177 +3,247 @@
 % scripts/make_report_assets.py writes from results/. Paper numbers come from
 % src/eval/paper.py and are always labelled "paper".
 %
-% Build:  latexmk -pdf main.tex            (from report/latex/)
-% Public build without student identifiers:  see build.ps1.
-\documentclass[10pt,a4paper]{article}
+% Build (pdfLaTeX, from report/latex/):  pdflatex main.tex   (run three times), or  latexmk -pdf main.tex
+% Public build without student identifiers and the viva guide:  build.ps1
+\documentclass[11pt,a4paper]{article}
 
-% ------------------------------------------------------------------ packages
-\usepackage[a4paper,margin=2.2cm,headheight=20pt]{geometry}
+% ------------------------------------------------------------------ page and fonts (pdfLaTeX)
+\usepackage[a4paper,top=2.75cm,bottom=2.7cm,left=2.5cm,right=2.5cm,headheight=22pt,headsep=16pt,footskip=28pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
-\usepackage[scaled=0.92]{helvet}
-\usepackage{inconsolata}
-\usepackage{microtype}
-\usepackage{textcomp}
 \usepackage{amsmath}
+\usepackage{XCharter}                       % body: Bitstream Charter, lining figures
+\usepackage[xcharter,vvarbb]{newtxmath}     % matching maths
+\usepackage[lining,scale=0.92]{FiraSans}    % headings, captions, figures, cover
+\usepackage[lining,scale=0.84]{FiraMono}    % code and file names
+\renewcommand{\familydefault}{\rmdefault}
+\usepackage{textcomp}
+\usepackage[protrusion=true,expansion=true,tracking=true]{microtype}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,threeparttable,makecell,multirow}
+\usepackage{booktabs,tabularx,threeparttable,makecell,multirow,array}
 \usepackage{xcolor,colortbl}
 \usepackage{caption,subcaption}
 \usepackage{enumitem}
 \usepackage{float}
 \usepackage{fancyhdr}
+\usepackage{lastpage}
 \usepackage{titlesec}
+\usepackage[titles]{tocloft}
 \usepackage{needspace}
+\usepackage{etoolbox}
 \usepackage[most]{tcolorbox}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shapes.misc,decorations.pathreplacing}
 \usepackage{xurl}
-\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={MNAD-SA: memory-guided video anomaly detection},pdfsubject={AI-441 Computer Vision technical report}]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
 
-% ------------------------------------------------------------------ palette (same as src/viz/style.py)
+% ------------------------------------------------------------------ palette (same as src/viz/style.py and the web app)
 \definecolor{memory}{HTML}{257DE0}
 \definecolor{nomemory}{HTML}{F47230}
-\definecolor{aqua}{HTML}{00B894}
+\definecolor{aqua}{HTML}{0A9B7A}
 \definecolor{violet}{HTML}{6A4CE2}
-\definecolor{ink}{HTML}{191919}
+\definecolor{ink}{HTML}{16191F}
 \definecolor{ink2}{HTML}{5B6675}
-\definecolor{rule}{HTML}{D8DEE6}
-\definecolor{wash}{HTML}{F3F5F8}
-\definecolor{navy}{HTML}{0F1B2D}
-\definecolor{accent}{HTML}{1D68BD}
+\definecolor{rule}{HTML}{D5DBE3}
+\definecolor{wash}{HTML}{F3F6F9}
+\definecolor{navy}{HTML}{0B1D33}
+\definecolor{accent}{HTML}{1F6FD6}
 \definecolor{alert}{HTML}{B3261E}
 
-% ------------------------------------------------------------------ layout
+% ------------------------------------------------------------------ headings
 \graphicspath{{../figures/}}
-\setlength{\parskip}{0.35em}
+\setlength{\parskip}{0.45em}
 \setlength{\parindent}{0pt}
-\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\sffamily\large\bfseries\color{navy}}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{1.2em}{0.5em}
-\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
-\captionsetup{font=small,labelfont={bf,sf,color=navy},format=plain,justification=justified,singlelinecheck=false}
-\setlist{itemsep=0.15em,topsep=0.3em,leftmargin=1.4em}
-\renewcommand{\arraystretch}{1.12}
+\linespread{1.06}
+\newcommand{\kicker}[1]{{\sffamily\scriptsize\bfseries\textls[120]{\MakeUppercase{#1}}}}
+% Major parts start on a new page (\part-like \clearpage before them); other sections only need room.
+\newcommand{\sectionbreak}{\needspace{0.25\textheight}}
+\titleformat{\section}[block]{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{navy}}
+  {\llap{\color{accent}\thesection\hspace{0.42em}}}{0pt}{}[\vspace{5pt}{\color{rule}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{13.5}{17}\selectfont\color{navy}}
+  {\llap{\color{accent}\thesubsection\hspace{0.6em}}}{0pt}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\normalsize\color{navy}}{\thesubsubsection}{0.5em}{}
+\titleformat{name=\subsubsection,numberless}{\sffamily\bfseries\normalsize\color{navy}}{}{0pt}
+  {\llap{\color{accent}\rule[0.28ex]{0.85em}{2.2pt}\hspace{0.55em}}}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\small\color{navy}}{}{0pt}{}[.\enspace]
+\titlespacing*{\section}{0pt}{0pt}{16pt}
+\titlespacing*{\subsection}{0pt}{1.5em}{0.5em}
+\titlespacing*{name=\subsubsection,numberless}{0pt}{1.2em}{0.4em}
+\titlespacing*{\paragraph}{0pt}{0.6em}{0pt}
+
+% ------------------------------------------------------------------ captions, lists, tables
+\captionsetup{font={small},labelfont={sf,bf,color=accent},labelsep=quad,format=plain,
+  justification=justified,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=top}
+\setlist{itemsep=0.2em,topsep=0.35em,leftmargin=1.5em}
+\setlist[itemize]{label={\color{accent}\textbullet}}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.6pt}
+\setlength{\emergencystretch}{2.5em}\hfuzz=2pt   % long code words in prose
+\makeatletter\def\verbatim@font{\ttfamily\footnotesize}\makeatother
+\setlength{\aboverulesep}{0.5ex}
+\setlength{\belowrulesep}{0.6ex}
+\arrayrulecolor{ink!70}
+
+% ------------------------------------------------------------------ running heads
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\small\color{ink2}MNAD-SA: memory-guided video anomaly detection}
-\fancyhead[R]{\sffamily\small\color{ink2}AI-441 Computer Vision}
-\fancyfoot[C]{\sffamily\small\color{ink2}\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{\ifnum\value{section}>0 \thesection\quad\fi #1}{}}
+\fancyhead[L]{\sffamily\footnotesize\color{ink2}\textbf{\color{navy}MNAD-SA}\quad\nouppercase{\leftmark}}
+\fancyhead[R]{\sffamily\footnotesize\color{ink2}Technical report\quad$\cdot$\quad AI-441 Computer Vision}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink2}Generated from logged results; checked by \texttt{verify\_report}}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink2}\textbf{\color{navy}\thepage}\,/\,\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{}
+
+% ------------------------------------------------------------------ table of contents
+\renewcommand{\cftsecfont}{\sffamily\bfseries\color{navy}}
+\renewcommand{\cftsecpagefont}{\sffamily\bfseries\color{navy}}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsubsecpagefont}{\small\color{ink2}}
+\renewcommand{\cftsecleader}{\hfill}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0.3em}
+\renewcommand{\cftsubsecfont}{\footnotesize}\renewcommand{\cftsubsecpagefont}{\footnotesize\color{ink2}}
+\renewcommand{\cfttoctitlefont}{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{navy}}
+\renewcommand{\cftaftertoctitle}{\par\vspace{2pt}{\color{rule}\hrule height 0.8pt}\vspace{2pt}}
+\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftaftertoctitleskip}{4pt}
+\setcounter{tocdepth}{2}
 
 % ------------------------------------------------------------------ helpers
 \newcommand{\paper}[1]{#1\textsuperscript{\,\textsf{paper}}}
-\newcommand{\file}[1]{\texttt{\small #1}}
+\newcommand{\file}[1]{\texttt{#1}}
 \newcommand{\notrun}{\textit{not run}}
-\newtcolorbox{finding}{enhanced,breakable,colback=wash,colframe=memory,boxrule=0pt,leftrule=3pt,arc=0pt,
-  left=7pt,right=7pt,top=4pt,bottom=4pt,fontupper=\small}
-\newcommand{\Finding}[1]{\begin{finding}\textbf{\sffamily Finding.} #1\end{finding}}
-\newcommand{\Verdict}[1]{\begin{finding}\textbf{\sffamily Verdict.} #1\end{finding}}
-\newcommand{\src}[1]{\par\vspace{-0.2em}{\footnotesize\color{ink2}Source: \file{#1}}}
-\newcommand{\tabsrc}[1]{\par\vspace{0.15em}{\footnotesize\color{ink2}Source: \file{#1}}}
+\newtcolorbox{finding}{enhanced,breakable,colback=accent!4,colframe=accent,boxrule=0pt,leftrule=2.6pt,arc=0pt,
+  left=10pt,right=10pt,top=6pt,bottom=7pt,fontupper=\small,before skip=9pt,after skip=9pt}
+\newcommand{\Finding}[1]{\begin{finding}{\color{accent}\kicker{Finding}}\par\vspace{1pt}#1\end{finding}}
+\newcommand{\Verdict}[1]{\begin{finding}{\color{accent}\kicker{Verdict}}\par\vspace{1pt}#1\end{finding}}
+\newcommand{\src}[1]{\par\vspace{-0.2em}{\footnotesize\color{ink2}\textsf{Source:} \file{#1}}}
+\newcommand{\tabsrc}[1]{\par\vspace{0.2em}{\footnotesize\color{ink2}\textsf{Source:} \file{#1}}}
 
 \input{generated/numbers.tex}
 
 % Author block: authors.tex is local only (not in the public repository).
 \IfFileExists{authors.tex}{\input{authors.tex}}{%
   \newcommand{\reportauthors}{Group project, AI-441 Computer Vision}}
+\providecommand{\reportteam}{}
 \ifdefined\publicbuild
   \renewcommand{\reportauthors}{Group project, AI-441 Computer Vision}
+  \renewcommand{\reportteam}{\multicolumn{2}{@{}l@{}}{\itshape Names and student IDs appear only in the submitted copy.} \\}
+\fi
+\ifx\reportteam\empty
+  \renewcommand{\reportteam}{\multicolumn{2}{@{}l@{}}{\reportauthors} \\}
 \fi
 
 \begin{document}
 
-% ================================================================== title
-\hypersetup{pageanchor=false}% the cover and the abstract page would both be page 1
+% ================================================================== cover
+\hypersetup{pageanchor=false}% the cover and the summary page would both be page 1
 \begin{titlepage}
-\newcommand{\kpi}[3]{% value, label, note
-  \begin{tikzpicture}
-    \node[draw=white!25!navy,fill=white!8!navy,rounded corners=3pt,minimum width=3.85cm,minimum height=2.55cm,
-          inner sep=0pt] (b) {};
-    \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{21}{24}\selectfont]
-      at ([xshift=9pt,yshift=-8pt]b.north west) {#1};
-    \node[anchor=north west,text=white!82!navy,font=\sffamily\scriptsize,text width=3.4cm,align=left]
-      at ([xshift=9pt,yshift=-38pt]b.north west) {#2\\[1pt]\textcolor{aqua!70!white}{#3}};
-  \end{tikzpicture}}
-\begin{tikzpicture}[remember picture,overlay]
-  \fill[navy] (current page.south west) rectangle (current page.north east);
-  % faint grid, like a monitoring screen
-  \foreach \y in {1,...,28}{\draw[white!6!navy,line width=0.3pt] ([yshift=\y cm]current page.south west) -- ++(21cm,0);}
-  \foreach \x in {1,...,20}{\draw[white!6!navy,line width=0.3pt] ([xshift=\x cm]current page.south west) -- ++(0,29.7cm);}
-  % kicker and title
-  \node[anchor=north west,text=aqua,font=\sffamily\small\bfseries,align=left]
-    at ([xshift=2cm,yshift=-2.0cm]current page.north west)
-    {AI-441 COMPUTER VISION\quad$\cdot$\quad SEMESTER PROJECT REPORT\quad$\cdot$\quad DECEMBER 2026};
-  \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{48}{52}\selectfont]
-    at ([xshift=1.9cm,yshift=-2.75cm]current page.north west) {MNAD-SA};
-  \node[anchor=north west,text=white,font=\sffamily\Large,align=left,text width=17cm]
-    at ([xshift=2cm,yshift=-4.75cm]current page.north west)
-    {Memory-guided video anomaly detection,\\reproduced, stress-tested and turned into a streaming detector};
-  \node[anchor=north west,text=white!75!navy,font=\rmfamily\large\itshape,align=left,text width=17cm]
-    at ([xshift=2cm,yshift=-6.5cm]current page.north west)
-    {Can a memory of normal scenes help a camera notice what it has never seen?
-     We rebuilt the method, measured it honestly, and asked what it costs to run it live.};
-  % real signal strip
-  \node[anchor=north west] at ([xshift=1.55cm,yshift=-8.3cm]current page.north west) {%
+\begin{tikzpicture}[remember picture,overlay,font=\sffamily]
+  \coordinate (NW) at (current page.north west);
+  \coordinate (SW) at (current page.south west);
+  % top band
+  \fill[navy] (NW) rectangle ([xshift=21cm,yshift=-1.25cm]NW);
+  \node[anchor=west,text=white,font=\sffamily\scriptsize\bfseries] at ([xshift=2cm,yshift=-0.625cm]NW)
+    {\textls[150]{AI-441 COMPUTER VISION}};
+  \node[anchor=east,text=white!70!navy,font=\sffamily\scriptsize\bfseries] at ([xshift=19cm,yshift=-0.625cm]NW)
+    {\textls[150]{TECHNICAL REPORT\quad$\cdot$\quad DECEMBER 2026}};
+  \fill[accent] ([yshift=-1.25cm]NW) rectangle ([xshift=21cm,yshift=-1.36cm]NW);
+  % title block
+  \node[anchor=north west,text=navy,font=\sffamily\bfseries\fontsize{64}{64}\selectfont,inner sep=0pt]
+    at ([xshift=1.92cm,yshift=-2.75cm]NW) {MNAD-SA};
+  \node[anchor=north west,text=ink,font=\sffamily\fontsize{19}{24}\selectfont,align=left,text width=17cm,inner sep=0pt]
+    at ([xshift=2cm,yshift=-5.3cm]NW)
+    {Memory-guided video anomaly detection:\\reproduced, measured and deployed as a streaming system};
+  \fill[accent] ([xshift=2cm,yshift=-7.05cm]NW) rectangle ++(2.4cm,-0.09cm);
+  \node[anchor=north west,text=ink2,font=\rmfamily\normalsize,align=left,text width=16.6cm,inner sep=0pt]
+    at ([xshift=2cm,yshift=-7.45cm]NW)
+    {A PyTorch re-implementation of MNAD (Park, Noh and Ham, CVPR 2020) on UCSD Ped2 and CUHK Avenue; a causal,
+     calibrated alerting layer that runs one frame at a time; and the engineering around them: versioned data and
+     models, an automated pipeline, a scoring API and an engine that runs the trained model in a web browser.};
+  % hero: three real test frames and the model's score
+  \node[anchor=north west,inner sep=0pt] (imgA) at ([xshift=2.00cm,yshift=-10.05cm]NW)
+    {\includegraphics[width=5.45cm]{cover_a.png}};
+  \node[anchor=north west,inner sep=0pt] (imgB) at ([xshift=7.77cm,yshift=-10.05cm]NW)
+    {\includegraphics[width=5.45cm]{cover_b.png}};
+  \node[anchor=north west,inner sep=0pt] (imgC) at ([xshift=13.54cm,yshift=-10.05cm]NW)
+    {\includegraphics[width=5.45cm]{cover_c.png}};
+  \foreach \t/\x/\f/\s/\g in {A/0/\coverFrameA/\coverScoreA/\coverTruthA,
+                              B/1/\coverFrameB/\coverScoreB/\coverTruthB,
+                              C/2/\coverFrameC/\coverScoreC/\coverTruthC}{%
+    \node[anchor=north west,fill=white,text=navy,font=\sffamily\scriptsize\bfseries,circle,inner sep=1.6pt,minimum size=13pt]
+      at ([xshift=5pt,yshift=-5pt]img\t.north west) {\t};
+    \node[anchor=north west,text=ink2,font=\sffamily\scriptsize,inner sep=0pt]
+      at ([yshift=-5pt]img\t.south west) {frame \f\quad$\cdot$\quad score \textbf{\color{ink}\s}\quad$\cdot$\quad truth: \g};}
+  \node[anchor=north west,inner sep=0pt] at ([xshift=1.62cm,yshift=-14.75cm]NW) {%
     \begin{tikzpicture}
-    \begin{axis}[width=18.6cm,height=5.2cm,scale only axis=false,
-      xmin=0,xmax=175,ymin=0,ymax=1.05,axis line style={white!35!navy},
-      tick style={white!35!navy},ticklabel style={text=white!60!navy,font=\sffamily\tiny},
-      xlabel={frame},ylabel={anomaly score},label style={text=white!60!navy,font=\sffamily\scriptsize},
-      ytick={0,0.5,1},xtick={0,50,100,150},axis x line*=bottom,axis y line*=left,
-      grid=none,clip=false]
-      \addplot[const plot,draw=none,fill=nomemory,fill opacity=0.30]
-        table[x=frame,y expr=1.05*\thisrow{label}] {generated/cover_curve.dat} \closedcycle;
-      \addplot[white,line width=1.3pt] table[x=frame,y=score] {generated/cover_curve.dat};
-      \node[anchor=north west,text=nomemory!80!white,font=\sffamily\scriptsize\bfseries] at (axis cs:91,1.04)
+    \begin{axis}[width=16.75cm,height=3.3cm,scale only axis,
+      xmin=4,xmax=180,ymin=0,ymax=0.72,axis line style={ink!45},tick style={ink!45},
+      ticklabel style={text=ink2,font=\sffamily\tiny},ytick={0,0.3,0.6},xtick={4,50,100,150},
+      axis x line*=bottom,axis y line*=left,clip=false,tick align=outside,major tick length=2pt]
+      \addplot[const plot,draw=none,fill=nomemory,fill opacity=0.16]
+        table[x expr=\thisrow{frame}+4,y expr=0.72*\thisrow{label}] {generated/cover_curve.dat} \closedcycle;
+      \addplot[accent,line width=1.4pt] table[x expr=\thisrow{frame}+4,y=score] {generated/cover_curve.dat};
+      \foreach \f/\s/\t in {\coverFrameA/\coverScoreA/A,\coverFrameB/\coverScoreB/B,\coverFrameC/\coverScoreC/C}{%
+        \edef\temp{\noexpand\draw[navy,dashed,line width=0.5pt] (axis cs:\f,0) -- (axis cs:\f,\s);
+          \noexpand\fill[navy] (axis cs:\f,\s) circle (2.1pt);
+          \noexpand\node[anchor=south,yshift=3pt,fill=white,inner sep=1.2pt,font=\noexpand\sffamily\noexpand\scriptsize\noexpand\bfseries,text=navy]
+            at (axis cs:\f,\s) {\t};}\temp}
+      \node[anchor=north west,text=nomemory!85!black,font=\sffamily\scriptsize\bfseries] at (axis cs:96,0.71)
         {ground truth: abnormal};
-      \node[anchor=north west,text=white,font=\sffamily\scriptsize\bfseries] at (axis cs:2,1.04)
-        {model score, every frame};
+      \node[anchor=south west,text=ink2,font=\sffamily\tiny] at (axis cs:4,0.72) {anomaly score};
+      \node[anchor=north east,text=ink2,font=\sffamily\tiny] at (axis cs:180,-0.1) {frame};
     \end{axis}
     \end{tikzpicture}};
-  \node[anchor=north west,text=white!60!navy,font=\sffamily\scriptsize,text width=17cm,align=left]
-    at ([xshift=2cm,yshift=-13.85cm]current page.north west)
-    {Real output, not an illustration: the 20-epoch memory model's per-frame score on UCSD Ped2 test video
-     \coverVideo{} (per-video AUC \coverAuc\,\%). The video was picked by a fixed rule (highest per-video AUC),
-     so this is the best case; \cref{sec:failures} shows the worst.};
-  % KPI tiles
-  \node[anchor=north west] at ([xshift=1.9cm,yshift=-15.2cm]current page.north west) {%
-    \kpi{\aucPedPredMemTwo}{frame AUC (\%), Ped2 prediction with memory, 2 epochs}{paper: \paperPedPredMem}%
-    \hspace{0.22cm}\kpi{\seedGainMeanTxt}{mean memory gain (AUC pts) over \seedCount{} seeds}{inside seed noise}%
-    \hspace{0.22cm}\kpi{\onlinePedPriceTxt}{AUC points paid to score Ped2 live, frame by frame}{Avenue: \onlineAvenuePriceTxt}%
-    \hspace{0.22cm}\kpi{\fpsEndToEnd}{frames/s end to end on a laptop GPU, video in, alerts out}{real time for both datasets}};
-  % what is inside
-  \foreach \i/\head/\body in {%
-    0/REPRODUCE/{Eight memory and no-memory models on Ped2 and Avenue, a 20-epoch pair, three seeds, seven ablations.},%
-    1/EXTEND/{Local scoring, smoothing, an ensemble, a look inside the memory, and camera corruptions, each against a stated hypothesis.},%
-    2/DEPLOY/{Causal calibrated scoring, persistence alerts, crops, an operating curve, a speed table and an operations console.}}{%
-    \node[anchor=north west,text=aqua,font=\sffamily\small\bfseries] at ([xshift=2cm+\i*5.75cm,yshift=-18.55cm]current page.north west) {\head};
-    \node[anchor=north west,text=white!85!navy,font=\sffamily\small,text width=5.2cm,align=left]
-      at ([xshift=2cm+\i*5.75cm,yshift=-19.15cm]current page.north west) {\body};}
-  % authors
-  \draw[white!25!navy] ([xshift=2cm,yshift=4.2cm]current page.south west) -- ++(17cm,0);
-  \node[anchor=north west,text=white,font=\sffamily\normalsize,text width=17cm,align=left]
-    at ([xshift=2cm,yshift=3.85cm]current page.south west) {\reportauthors};
-  \node[anchor=north west,text=white!60!navy,font=\sffamily\scriptsize,text width=17cm,align=left]
-    at ([xshift=2cm,yshift=2.95cm]current page.south west)
-    {Every number in this report is generated from the project's logged results by
-     \texttt{scripts/make\_report\_assets.py} and checked by \texttt{scripts/verify\_report.py}.
-     Numbers from the original paper carry the mark \textsuperscript{\textsf{paper}}; anything not executed is
-     written \emph{not run}.};
+  \node[anchor=north west,text=ink2,font=\sffamily\scriptsize,text width=17cm,align=left,inner sep=0pt]
+    at ([xshift=2cm,yshift=-19.2cm]NW)
+    {Real output: the 20-epoch memory model on UCSD Ped2 test video \coverVideo{} (per-video AUC \coverAuc\,\%), chosen by a
+     fixed rule (highest per-video AUC), so this is the best case. Frames picked by rule; the orange box is the
+     ground-truth mask.};
+  % system at a glance
+  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=2cm,yshift=-20.4cm]NW) {\kicker{System at a glance}};
+  \foreach \i/\h/\a/\b in {0/Data/{Ped2 and Avenue}/{pinned and hashed},
+                           1/Pipeline/{DVC, \sysStages{} stages}/{every output locked},
+                           2/Training/{PyTorch, \sysRuns{} runs}/{one laptop GPU},
+                           3/Registry/{\sysVersions{} model versions}/{SHA-256 releases},
+                           4/Serving/{FastAPI image}/{ONNX in the browser},
+                           5/Alerts/{causal, calibrated}/{persistence and box}}{%
+    \node[anchor=north west,draw=rule,fill=wash,rounded corners=2pt,inner sep=5pt,font=\sffamily\scriptsize,text=ink2] (s\i)
+      at ([xshift=2cm+\i*2.86cm,yshift=-21.0cm]NW)
+      {\parbox[t][1.32cm][t]{2.32cm}{\raggedright{\color{navy}\bfseries\small\h}\\[3pt]\a\\\b}};
+    \ifnum\i>0 \draw[-{Stealth[length=1.8mm]},accent,line width=0.7pt]
+      ([xshift=2cm+\i*2.86cm-0.43cm,yshift=-21.85cm]NW) -- ++(0.38cm,0);\fi}
+  % who and where
+  \draw[rule,line width=0.6pt] ([xshift=2cm,yshift=5.25cm]SW) -- ++(17cm,0);
+  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=2cm,yshift=4.85cm]SW) {\kicker{Prepared by}};
+  \node[anchor=north west,inner sep=0pt,text=ink,font=\sffamily\small] at ([xshift=2cm,yshift=4.3cm]SW)
+    {\begin{tabular}{@{}l@{\hspace{1.1em}}l@{}}\reportteam\end{tabular}};
+  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=10.6cm,yshift=4.85cm]SW) {\kicker{Course}};
+  \node[anchor=north west,text=ink,font=\sffamily\small,align=left,inner sep=0pt] at ([xshift=10.6cm,yshift=4.3cm]SW)
+    {AI-441 Computer Vision\\Semester project, December 2026};
+  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=10.6cm,yshift=3.0cm]SW) {\kicker{Code and live demo}};
+  \node[anchor=north west,text=ink,font=\ttfamily\scriptsize,align=left,inner sep=0pt] at ([xshift=10.6cm,yshift=2.45cm]SW)
+    {github.com/Zain-ul-abdeen-773/mnad-anomaly-detection\\zain-ul-abdeen-773.github.io/mnad-anomaly-detection};
+  \fill[navy] (SW) rectangle ([xshift=21cm,yshift=1.05cm]SW);
+  \node[anchor=west,text=white!72!navy,font=\sffamily\tiny,text width=17cm,align=left] at ([xshift=2cm,yshift=0.525cm]SW)
+    {Every number in this report is generated from the project's logged results by \texttt{scripts/make\_report\_assets.py}
+     and checked by \texttt{scripts/verify\_report.py}. Numbers from the original paper carry the mark
+     \textsuperscript{paper}; anything not executed is written \emph{not run}.};
 \end{tikzpicture}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
-% ================================================================== abstract page
-\thispagestyle{empty}
-\begin{tcolorbox}[enhanced,colback=wash,colframe=wash,arc=0pt,left=12pt,right=12pt,top=10pt,bottom=10pt]
-{\sffamily\bfseries\large\color{navy} Abstract}\par\smallskip
+% ================================================================== summary page
+\markboth{Summary}{}
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{navy}Summary}\par\vspace{5pt}
+{\color{rule}\hrule height 0.8pt}\vspace{12pt}
+
+\begin{tcolorbox}[enhanced,colback=wash,colframe=wash,arc=0pt,left=14pt,right=14pt,top=10pt,bottom=12pt]
+{\color{accent}\kicker{Abstract}}\par\vspace{3pt}
 Video anomaly detection learns only from normal footage and must flag events nobody labelled in advance.
 We re-implemented MNAD (Park, Noh and Ham, CVPR 2020), which adds a ten-item memory of normal feature
 prototypes to a frame-prediction or reconstruction network. We trained all eight memory/no-memory
@@ -181,29 +251,46 @@ configurations on UCSD Ped2 and CUHK Avenue at a two-epoch budget, plus a 20-epo
 60-epoch schedule for the same pair, and three seeds.
 Memory improves frame-level AUC in all four matched two-epoch pairs (Ped2 prediction \aucPedPredNomemTwo{} to
 \aucPedPredMemTwo; \paper{\paperPedPredMem}), but the gain is inside seed noise
-(\seedMemMean{}~$\pm$~\seedMemSd{} vs.\ \seedNomemMean{}~$\pm$~\seedNomemSd) and reverses at 20 epochs
-(\aucPedPredMemTwenty{} vs.\ \aucPedPredNomemTwenty). Inside the memory, queries collapse onto a spatial layout
+(\seedMemMean{}~$\pm$~\seedMemSd{} vs.\ \seedNomemMean{}~$\pm$~\seedNomemSd), reverses at 20 epochs
+(\aucPedPredMemTwenty{} vs.\ \aucPedPredNomemTwenty) and vanishes at the paper's 60 (\sixtyMemEnd{} vs.\
+\sixtyNomemEnd). Inside the memory, queries collapse onto a spatial layout
 code that is the same for normal and abnormal frames. Our extension, MNAD-SA, turns the model into a causal,
 calibrated streaming detector with persistence alerts and localised crops, and measures what going online
 changes: \onlinePedPrice{} AUC points on Ped2 and \onlineAvenuePrice{} on Avenue, at \fpsEndToEnd{} frames/s end
-to end on a laptop GPU.
+to end on a laptop GPU. The system around it versions data and models, runs \sysStages{} pipeline stages, serves
+the production models through an API image and runs them in a web browser.
 \end{tcolorbox}
 
-\begin{tcolorbox}[enhanced,colback=white,colframe=rule,boxrule=0.5pt,arc=2pt,left=12pt,right=12pt,top=8pt,bottom=8pt]
-{\sffamily\bfseries\color{navy} How to read this report}\par\smallskip
+\vspace{4pt}
+\newcommand{\kpi}[4]{% value, unit, label, note
+  \begin{tcolorbox}[enhanced,width=\linewidth,colback=white,colframe=rule,boxrule=0.6pt,arc=3pt,
+    left=8pt,right=6pt,top=6pt,bottom=7pt,height=2.45cm,valign=top]
+  {\sffamily\fontsize{20}{22}\selectfont\bfseries\color{navy}#1}{\sffamily\small\color{ink2}\,#2}\par\vspace{3pt}
+  {\raggedright\sffamily\scriptsize\color{ink}#3\par}\vspace{1pt}{\sffamily\scriptsize\color{accent}#4}
+  \end{tcolorbox}}
+\noindent
+\begin{minipage}[t]{0.235\linewidth}\kpi{\sixtyNomemEnd}{\%}{Ped2 frame AUC, no memory, 60 epochs}{paper \paperPedPredNomem}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\sixtyMemEnd}{\%}{Ped2 frame AUC, with memory, 60 epochs}{paper \paperPedPredMem}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\onlinePedPriceTxt}{pts}{AUC paid to score Ped2 live, frame by frame}{Avenue: \onlineAvenuePriceTxt}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\fpsEndToEnd}{fps}{end to end on a laptop GPU, video in, alerts out}{real time on both datasets}\end{minipage}
+
+\vspace{8pt}
+\begin{tcolorbox}[enhanced,colback=white,colframe=rule,boxrule=0.6pt,arc=3pt,left=14pt,right=14pt,top=9pt,bottom=9pt]
+{\color{accent}\kicker{How to read this report}}\par\vspace{4pt}
 \small
-\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{3.1cm}X@{}}
-If you have 2 minutes & Read the abstract, \cref{tab:headline} and the blue \textbf{Finding} boxes; each states one result in one sentence. \\
-If you want the method & \Cref{sec:method}: two diagrams and five equations explain everything the model does. \\
-If you want to check us & Every table names its source file under \texttt{results/}; \cref{tab:deviations} lists every place we differ from the paper; \cref{sec:limits} lists everything \emph{not run}. \\
-If you care about deployment & \Cref{sec:fyp}: what scoring live costs, how many events an alert threshold catches, how fast it runs, and the operations console. \\
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{navy}}p{3.3cm}X@{}}
+Two minutes & The abstract, \cref{tab:headline} and the blue \textsf{\textbf{Finding}} boxes; each states one result in one sentence. \\
+The method & \Cref{sec:method}: two diagrams and five equations explain everything the model does. \\
+The evidence & Every table names its source file under \texttt{results/}; \cref{tab:deviations} lists every place we differ from the paper; \cref{sec:limits} lists everything \emph{not run}. \\
+Deployment & \Cref{sec:fyp}: what scoring live costs, how many events a threshold catches, how fast it runs. \\
+Engineering & \Cref{sec:system}: data and model versioning, the pipeline, the API, the in-browser engine, automation and tests. \\
 Colour code & \textcolor{memory}{\textbf{blue}} = with memory, \textcolor{nomemory}{\textbf{orange}} = without memory, grey hollow marks = \textsf{paper}. \\
 \end{tabularx}
 \end{tcolorbox}
 
-\tableofcontents
+\clearpage
+{\hypersetup{linkcolor=ink}\setlength{\cftbeforesecskip}{0.2em}\tableofcontents}
 
-\newpage
 
 % ================================================================== 1
 \section{Introduction and problem statement}
@@ -254,9 +341,10 @@ separateness losses that shape the feature space. Benchmarks used here are UCSD 
 and CUHK Avenue~\cite{lu2013avenue}.
 
 % ================================================================== 3
+\clearpage
 \section{Method: MNAD}\label{sec:method}
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\sffamily\small,>={Stealth[length=2.2mm]},
   box/.style={draw=ink2,rounded corners=2pt,fill=white,align=center,inner sep=3pt},
@@ -371,7 +459,10 @@ With $n(k)=\arg\max_m w_{km}$ the nearest item and $n_2(k)$ the second nearest, 
 The official code, which we follow, uses the mean squared error for compactness and
 \texttt{TripletMarginLoss} with margin $\alpha=1$ for separateness. Compactness pulls each query towards its
 prototype; separateness pushes the second-nearest prototype away so that items stay distinct. The total loss
-is $\mathcal{L}=\mathcal{L}_{\mathrm{pred}}+0.1\,\mathcal{L}_{\mathrm{compact}}+0.1\,\mathcal{L}_{\mathrm{separate}}$.
+is
+\begin{equation}
+  \mathcal{L}=\mathcal{L}_{\mathrm{pred}}+0.1\,\mathcal{L}_{\mathrm{compact}}+0.1\,\mathcal{L}_{\mathrm{separate}}.
+\end{equation}
 
 \subsection{Anomaly score}
 For each test frame, $\mathrm{PSNR}_t=10\log_{10}\bigl(1/\tfrac{1}{N}\|\hat I_t-I_t\|_2^2\bigr)$ (pixels in
@@ -460,8 +551,8 @@ which we verified by re-evaluating a checkpoint and reproducing its logged AUC t
   \item Smaller items: a deprecated mixed-precision API, a duplicated normalisation helper, unused
         variables, and a dataset-specific axis label.
 \end{itemize}
-The final state passes \texttt{ruff} with no findings and a test suite of 280 tests, mapped requirement by
-requirement to the brief in \file{tests/README.md}:
+The final state passes \texttt{ruff} with no findings and a suite of \sysPythonTests{} test functions, mapped
+requirement by requirement to the brief in \file{tests/README.md}:
 \begin{itemize}[nosep]
   \item the model contract of brief Section 5.8 (shapes, unit-norm items, only the assigned item moves,
         gradients, checkpoint round trip, overfitting one batch, seed determinism);
@@ -481,6 +572,7 @@ memory is renormalised (float32 rounding).
 
 % ================================================================== 5
 \needspace{12\baselineskip}
+\clearpage
 \section{Experiments}\label{sec:experiments}
 
 \subsection{Datasets and protocol}
@@ -846,6 +938,7 @@ reported alongside the frame AUC.}
 \end{figure}
 
 % ================================================================== 6
+\clearpage
 \section{Our extensions: MNAD-SA}\label{sec:extensions}
 Each extension states a hypothesis before its result. All are evaluated on the test set and are therefore
 exploratory unless stated otherwise.
@@ -1024,6 +1117,7 @@ mattered most and cost clean accuracy. A wider brightness range, augmentation ap
 per-frame contrast normalisation are untested alternatives.}
 
 % ================================================================== 7
+\clearpage
 \section{FYP components: from benchmark to stream}\label{sec:fyp}
 The benchmark protocol scores a whole video at once. A deployed detector sees one frame at a time, must
 decide whether to raise an alert, and must say where the anomaly is. \Cref{fig:pipeline} shows the
@@ -1253,12 +1347,8 @@ up measured recall and false alarms for a chosen threshold from \file{operating\
 figure of this report with its finding, the speed table and the list of items not run. The console calls
 \file{process\_video} and contains no scoring logic; with no GPU it falls back to the CPU and says so.
 
-\textbf{Web app.} The console needs the checkpoints, so the public results are also served as a static web
-app (\file{docs/}, built by \file{scripts/build\_site.py}, hosted at
-\url{https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/}). It replays the streaming pipeline
-in JavaScript on the logged per-frame PSNR and distance of every test video, with the threshold and persistence
-as controls, and on loading recomputes every logged operating point: it reproduces all
-36 rows of \file{operating\_curve.csv} exactly.
+The public counterpart of the console is the web app of \cref{sec:system}, which runs the production models
+in the browser.
 
 \IfFileExists{../figures/console_live.png}{%
 \begin{figure}[H]
@@ -1269,7 +1359,173 @@ in the logged pipeline run (\cref{tab:alerts}); the crops show the localised cyc
 \label{fig:console}
 \end{figure}}{}
 
+% ================================================================== system
+\clearpage
+\section{System engineering}\label{sec:system}
+The models of the previous sections were trained once, on one laptop GPU. Everything around them is automated
+and versioned, so that any number in this report and any alert raised by the system can be traced back to the
+exact data, code and weights that produced it. \Cref{fig:architecture} shows the parts; this section describes
+each one and how it is checked.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,>={Stealth[length=1.8mm]},
+  box/.style={draw=rule,fill=white,rounded corners=2pt,align=left,inner sep=4pt,text width=3.05cm,text=ink2},
+  hd/.style={font=\sffamily\scriptsize\bfseries,text=navy},
+  lane/.style={fill=wash,rounded corners=3pt},
+  lt/.style={font=\sffamily\tiny\bfseries,text=accent,anchor=north west}]
+  % lanes
+  \foreach \x/\t in {0/DATA,1/PIPELINE,2/MODELS,3/DELIVERY}{%
+    \fill[lane] (\x*3.95cm-0.15cm,0.55) rectangle ++(3.65cm,-7.1);
+    \node[lt] at (\x*3.95cm-0.05cm,0.5) {\textls[120]{\t}};}
+  % data
+  \node[box,anchor=north west] (src) at (0,-0.05) {{\color{navy}\bfseries sources.yaml}\\URL, size, SHA-256 of every archive};
+  \node[box,below=0.42cm of src] (ing) {{\color{navy}\bfseries ingest.py}\\verify, extract, convert to frames, validate counts};
+  \node[box,below=0.42cm of ing] (man) {{\color{navy}\bfseries manifests + data registry}\\content hash over every frame; Ped2 \sysDataPedVersion, Avenue \sysDataAvenueVersion};
+  % pipeline
+  \node[box,anchor=north west] (runs) at (3.95cm,-0.05) {{\color{navy}\bfseries runs.yaml $\to$ dvc.yaml}\\\sysRuns{} runs, \sysStages{} stages with exact dependencies};
+  \node[box,below=0.42cm of runs] (train) {{\color{navy}\bfseries train and evaluate}\\PyTorch on the GPU; scores, metrics, figures};
+  \node[box,below=0.42cm of train] (lock) {{\color{navy}\bfseries dvc.lock + DVC remote}\\hash of every input and output of all \sysStagesLocked{} stages};
+  % models
+  \node[box,anchor=north west] (reg) at (7.9cm,-0.05) {{\color{navy}\bfseries registry.yaml}\\\sysVersions{} versions: data hash, config hash, metrics, commit};
+  \node[box,below=0.42cm of reg] (rel) {{\color{navy}\bfseries GitHub Releases}\\checkpoint, calibration, ONNX, model card};
+  \node[box,below=0.42cm of rel] (onnx) {{\color{navy}\bfseries ONNX export}\\stateless graph, \sysOnnxMegabytes{} MiB, checked against PyTorch};
+  % delivery
+  \node[box,anchor=north west] (api) at (11.85cm,-0.05) {{\color{navy}\bfseries Scoring API}\\FastAPI image on GitHub Container Registry};
+  \node[box,below=0.42cm of api] (web) {{\color{navy}\bfseries Web app}\\GitHub Pages; ONNX Runtime Web, WebGPU or WebAssembly};
+  \node[box,below=0.42cm of web] (rep) {{\color{navy}\bfseries Report and viva guide}\\every number generated and verified};
+  % arrows
+  \draw[->,accent] (src) -- (ing); \draw[->,accent] (ing) -- (man);
+  \draw[->,accent] (runs) -- (train); \draw[->,accent] (train) -- (lock);
+  \draw[->,accent] (reg) -- (rel); \draw[->,accent] (rel) -- (onnx);
+  \draw[->,accent] (man.east) -- ++(0.2,0) |- (train.west);
+  \draw[->,accent] (train.east) -- ++(0.2,0) |- (reg.west);
+  \draw[->,accent] (rel.east) -- ++(0.2,0) |- (api.west);
+  \draw[->,accent] (onnx.east) -- ++(0.2,0) |- (web.west);
+  \draw[->,accent] (lock.south) -- (lock.south |- 0,-6.3) -| (rep.south);
+  % actions band
+  \fill[navy,rounded corners=3pt] (-0.15cm,-6.85) rectangle (15.5cm,-7.75);
+  \node[anchor=west,text=white,font=\sffamily\scriptsize,text width=15.1cm,align=left] at (0.05cm,-7.3)
+    {\textbf{GitHub Actions}\quad tests and lint $\cdot$ security audit $\cdot$ data sources weekly $\cdot$ model releases verified
+     $\cdot$ API image built and smoke-tested $\cdot$ site built and published};
+\end{tikzpicture}
+\caption{System architecture. Data, pipeline and models are versioned by content hash; every consumer of a model
+(API, web app) refuses a file whose SHA-256 differs from the registry. Only training needs a GPU; it ran on the
+project laptop, and everything else runs on GitHub's hosted runners.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Data ingestion and versioning}
+\file{data/sources.yaml} pins every archive and label file by URL, size and SHA-256.
+\file{scripts/ingest.py} downloads, verifies, extracts and converts each dataset to frames, refuses any file whose
+hash differs from the pin and any archive member that would escape its folder, and checks the video and frame counts.
+Each run writes a manifest with per-video frame counts and a content hash over every frame, and records the result
+in \file{data/registry.yaml}: UCSD Ped2 version \sysDataPedVersion{} (\sysDataPedHash) and CUHK Avenue version
+\sysDataAvenueVersion{} (\sysDataAvenueHash). Every registered model carries the content hash it was trained on,
+and a weekly workflow checks that every pinned source is still online and unchanged. The data never enters Git.
+
+\subsection{Pipeline and lineage}
+\file{pipeline/runs.yaml} lists the \sysRuns{} training runs of this report, and \file{scripts/make\_pipeline.py}
+generates \file{dvc.yaml} from it: ingestion, EDA, training, evaluation, calibration and the report, \sysStages{}
+stages, each with its exact dependencies. \file{dvc.lock} pins the hash of every input and output of all
+\sysStagesLocked{} stages, the outputs are pushed to a DVC remote, and CI fails if \file{dvc.yaml} falls out of step
+with the run list. \texttt{dvc repro} reruns only what changed; GitHub's hosted runners have no GPU, so training is
+never run in CI, and a test enforces that no workflow trains a model.
+
+\subsection{Model registry and releases}
+\file{scripts/register\_models.py} rebuilds \file{models/registry.yaml} from the runs, their metrics and the data
+manifests. Each of the \sysVersions{} versions records its data version and hash, configuration hash, metrics, the
+commit that registered it, and the SHA-256 of its checkpoint, calibration and ONNX export. A version is
+\texttt{<epochs>.<seed offset>.<patch>}; its stage is \emph{production} (\sysProduction), \emph{candidate}
+(\sysCandidate) or \emph{archived} (\sysArchived, the experiments of this report). A production model is the last
+epoch of a fixed schedule, never chosen by test AUC, and promotion is a reviewed code change. The 60-epoch runs of
+\cref{tab:a10long} are registered as candidates and not promoted: choosing them because they score higher on the
+test set would be selection on test data.
+
+\begin{table}[H]
+\centering\small
+\caption{Production and candidate models (\file{models/registry.yaml}). Each production model is a GitHub Release
+with its checkpoint, calibration, ONNX export, metrics and model card.}
+\label{tab:registry}
+\input{generated/tab_registry.tex}
+\end{table}
+
+\subsection{Serving: the scoring API}
+\file{serve/} is a FastAPI service around \file{scripts/run\_on\_video.process\_video}, the same function as the
+command line and the operations console, so the service cannot drift from the evaluated pipeline. On start-up it
+resolves the production models from the registry, downloads them from their releases and refuses any file whose
+SHA-256 differs. A clip is decoded once to lossless frames (re-encoding shifts PSNR, and the normal PSNR band is
+only a few decibels wide) and scored as a background job.
+
+\begin{table}[H]
+\centering\small
+\caption{API endpoints (\file{serve/app.py}); interactive documentation at \texttt{/docs}.}
+\label{tab:api}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Method & Path & Returns \\
+\midrule
+\texttt{GET} & \texttt{/health} & status, loaded models, device, queue length \\
+\texttt{GET} & \texttt{/api/models} & production models with version, metrics and checksums \\
+\texttt{GET} & \texttt{/api/limits} & upload size and frame limits \\
+\texttt{POST} & \texttt{/api/score} & a job id for an uploaded clip (dataset model, threshold, persistence) \\
+\texttt{GET} & \texttt{/api/jobs/\{id\}} & progress, then per-frame scores, alerts with boxes, annotated video and crops \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Every push to \texttt{main} builds the image, starts it, scores a clip over HTTP and only then publishes it to the
+GitHub Container Registry, so one command serves the production models on any machine:
+\begin{verbatim}
+docker run -p 7860:7860 ghcr.io/zain-ul-abdeen-773/mnad-api
+\end{verbatim}
+\noindent There is no always-on public instance: the free container hosts we checked either
+need a paid plan or offer too little memory for PyTorch. The web app does not depend on one.
+
+\subsection{The model in the browser}
+The production checkpoints are exported to ONNX as a stateless graph: four stacked frames in, the predicted frame
+and the $32{\times}32$ memory-distance map out. The web app (\cref{fig:webdemo}) runs this graph with ONNX Runtime Web
+in a Web Worker, on the GPU through WebGPU where the browser supports it and on the CPU through WebAssembly
+otherwise, and applies the same calibration, fusion, smoothing, threshold and persistence rule as
+\file{run\_on\_video.py}. A visitor can score a recorded test clip or a video of their own; nothing is uploaded.
+
+Two checks tie the browser to the evaluated model. First, the ONNX graph reproduces PyTorch: on the demo clips its
+PSNR differs from the logged PyTorch value by at most \sysOnnxPedMaxGap{}\,dB over \sysOnnxPedFrames{} frames of
+Ped2 test video \sysOnnxPedVideo{} and \sysOnnxAvenueMaxGap{}\,dB over \sysOnnxAvenueFrames{} frames of Avenue test
+video \sysOnnxAvenueVideo{} (\file{scripts/build\_web\_samples.py}). Second, the page compares every score it
+computes with the score Python computed on the same pixels and shows the largest difference, and the web test suite
+runs ONNX Runtime Web against the Python reference on every change.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{web_demo.png}
+\caption{The web app running the production Ped2 model in the browser on test video \sysOnnxPedVideo. The alert box
+marks the cart; the curve shows the causal score against the deployed threshold, the shaded span the alert and the
+grey bar the frames labelled abnormal. Top right: backend, speed and the difference from the Python reference.}
+\label{fig:webdemo}
+\end{figure}
+
+\subsection{Automation}
+Seven GitHub Actions workflows (\cref{tab:workflows}) run on GitHub's hosted runners. Pull requests are tested but
+never publish anything; images, releases and the site are published only from \texttt{main}.
+
+\begin{table}[H]
+\centering\small
+\caption{GitHub Actions workflows (\file{.github/workflows/}).}
+\label{tab:workflows}
+\input{generated/tab_workflows.tex}
+\end{table}
+
+\subsection{Testing}
+The Python suite has \sysPythonTests{} test functions (more cases after parametrisation), marked \texttt{unit},
+\texttt{integration}, \texttt{results} (recompute every logged number from the saved score arrays) and \texttt{gpu}
+(re-evaluate a saved checkpoint), and \file{tests/README.md} maps them requirement by requirement to the brief
+(\cref{sec:quality}). The web app adds \sysWebTests{} tests: the alert pipeline against the Python on random streams
+and every logged operating point, the score arithmetic, and the ONNX Runtime Web parity check above.
+
+
 % ================================================================== 8
+\clearpage
 \section{Failure cases}\label{sec:failures}
 \begin{figure}[H]
 \centering
@@ -1354,7 +1610,9 @@ steps are campus footage with consent, a validation split for threshold selectio
 \end{thebibliography}
 
 % ================================================================== appendix
+\clearpage
 \appendix
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 \section{Appendix}
 
 \subsection{Training runs}
@@ -1411,7 +1669,7 @@ python -m scripts.localisation_eval           # box hit rate and IoU against Ped
 python -m scripts.make_figures                # every figure in report/figures
 python -m scripts.make_report_assets          # every number and table in this report
 python -m demo.app                            # operations console
-python -m pytest                              # 280 tests; see tests/README.md
+python -m pytest                              # the test suite; see tests/README.md
 \end{verbatim}
 
 \subsection{Experiment log summary}

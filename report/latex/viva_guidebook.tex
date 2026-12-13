@@ -651,7 +651,7 @@ re-evaluated a checkpoint afterwards and reproduced its logged AUC exactly, so n
 {No number is typed by hand. \file{scripts/make\_report\_assets.py} writes every number and table from \file{results/};
 \file{scripts/verify\_report.py} regenerates them and fails if anything is stale, if a figure or source file is missing, if a
 reference is unresolved, or if a decimal number appears in the prose that is not a configuration constant. The test
-suite (280 tests) recomputes every logged AUC, ablation row and operating point from the saved score arrays, checks the
+suite (\sysPythonTests{} test functions) recomputes every logged AUC, ablation row and operating point from the saved score arrays, checks the
 evaluator with an oracle, shuffled labels and an untrained model, and checks persistence against the brief's own code.}
 {Cover note of the report; Section 4.4.}
 

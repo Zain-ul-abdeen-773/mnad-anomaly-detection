@@ -793,6 +793,43 @@ def cover_curve() -> None:
     (OUT / "cover_curve.dat").write_text("\n".join(lines) + "\n", encoding="utf-8")
     macro("coverVideo", best_video)
     macro("coverAuc", pct(best_auc, 1))
+    # Three real frames of the same video for the cover, chosen by a fixed rule: one a third of the way into
+    # the normal part, one just after the anomaly starts, and the frame with the highest score. Score index i
+    # is the prediction of frame i + 4 (four input frames per window).
+    first = int(np.argmax(label > 0))
+    picks = {"A": first // 3, "B": min(first + 8, len(score) - 1), "C": int(np.argmax(score))}
+    frames = Path("dataset/ped2/testing/frames") / best_video
+    from PIL import Image
+    for tag, index in picks.items():
+        macro(f"coverIndex{tag}", index)
+        macro(f"coverFrame{tag}", index + 4)
+        macro(f"coverScore{tag}", f"{score[index]:.2f}")
+        macro(f"coverTruth{tag}", "abnormal" if label[index] else "normal")
+        source = frames / f"{index + 4:04d}.png"
+        if not source.is_file():
+            _missing.append(source.as_posix())
+            continue
+        image = Image.open(source).convert("L").convert("RGB")
+        if label[index]:
+            _draw_truth_box(image, best_video, index + 4)
+        image.save(Path("report/figures") / f"cover_{tag.lower()}.png", optimize=True)
+
+
+def _draw_truth_box(image: Any, video: str, frame: int) -> None:
+    """Outline the ground-truth anomaly (bounding box of the Ped2 pixel mask) in the no-memory orange."""
+    from PIL import Image, ImageDraw
+
+    folder = Path("dataset/raw/ped2_source").rglob(f"Test{int(video):03d}_gt")
+    folder = next(folder, None)
+    if folder is None:
+        return
+    masks = sorted(folder.glob("*.bmp"), key=lambda q: int("".join(c for c in q.stem if c.isdigit())))
+    mask = np.array(Image.open(masks[frame]).convert("L").resize(image.size, Image.NEAREST)) > 0
+    if not mask.any():
+        return
+    ys, xs = np.nonzero(mask)
+    ImageDraw.Draw(image).rectangle([xs.min() - 4, ys.min() - 4, xs.max() + 4, ys.max() + 4],
+                                    outline=(244, 114, 48), width=3)
 
 
 @guarded(ANALYSIS / "localisation_ped2.csv")
@@ -813,7 +850,7 @@ def localisation() -> None:
                        ("All ground-truth abnormal frames (reference)", reference)):
         body.append([label, row["frames"], pct(row["confident_rate"], 1), pct(row["hit_rate"], 1),
                      pct(row["iou03_rate"], 1), f"{float(row['mean_iou']):.2f}"])
-    table("localisation", "lrrrrr", ["Frames evaluated", "$n$", "Confident (\\%)", "Hit (\\%)",
+    table("localisation", ">{\\raggedright\\arraybackslash}p{5.0cm}rrrrr", ["Frames evaluated", "$n$", "Confident (\\%)", "Hit (\\%)",
                                        "IoU$\\ge$0.3 (\\%)", "Mean IoU"], body, midrules=[3])
     macro("locAlerts", every["alerts"])
     macro("locFrames", every["frames"])
@@ -846,7 +883,7 @@ def localisation() -> None:
                            ("All ground-truth abnormal frames (reference)", ref_a)):
             avenue_body.append([label, f"{int(row['frames']):,}".replace(",", "{,}"), pct(row["confident_rate"], 1),
                                 pct(row["hit_rate"], 1), pct(row["iou03_rate"], 1), f"{float(row['mean_iou']):.2f}"])
-        table("localisation", "lrrrrr", ["Frames evaluated", "$n$", "Confident (\\%)", "Hit (\\%)",
+        table("localisation", ">{\\raggedright\\arraybackslash}p{5.0cm}rrrrr", ["Frames evaluated", "$n$", "Confident (\\%)", "Hit (\\%)",
                                            "IoU$\\ge$0.3 (\\%)", "Mean IoU"],
               [[r"\multicolumn{6}{l}{\textit{UCSD Ped2, 20-epoch model}}"]] + body
               + [[r"\multicolumn{6}{l}{\textit{CUHK Avenue, 2-epoch model}}"]] + avenue_body,
@@ -973,10 +1010,87 @@ def label_sensitivity() -> None:
     macro("labelSensPredGainMask", f"{by['avenue_pred_mem_e2_s2020'] - by['avenue_pred_nomem_e2_s2020']:.1f}")
 
 
+WORKFLOW_ROLE = {
+    "ci": "Ruff, the CPU test suite on Python 3.10 and 3.11, web tests and build, \\file{dvc.yaml} in sync",
+    "api": "build the API image, score a clip over HTTP, push to GitHub Container Registry",
+    "models": "registry schema; download every production release, verify SHA-256, run it",
+    "data-sources": "every pinned dataset source still online and unchanged",
+    "security": "CodeQL, dependency review, \\texttt{pip-audit}",
+    "pages": "fetch and verify the ONNX models, test and build the web app, publish to GitHub Pages",
+    "release": "release notes for version tags",
+}
+
+
+def system() -> None:
+    """Engineering facts: pipeline, registry, workflows, tests, ONNX export and its agreement with PyTorch."""
+    import yaml
+
+    stages = yaml.safe_load(Path("dvc.yaml").read_text(encoding="utf-8"))["stages"]
+    lock = Path("dvc.lock")
+    locked = yaml.safe_load(lock.read_text(encoding="utf-8")).get("stages", {}) if lock.is_file() else {}
+    macro("sysStages", len(stages))
+    macro("sysStagesLocked", len(locked))
+    macro("sysRuns", len(yaml.safe_load(Path("pipeline/runs.yaml").read_text(encoding="utf-8"))["runs"]))
+
+    models = yaml.safe_load(Path("models/registry.yaml").read_text(encoding="utf-8"))["models"]
+    macro("sysVersions", len(models))
+    for stage in ("production", "candidate", "archived"):
+        macro(f"sys{stage.capitalize()}", sum(m["stage"] == stage for m in models))
+    order = {"production": 0, "candidate": 1}
+    shown = sorted((m for m in models if m["stage"] in order), key=lambda m: (order[m["stage"]], m["name"], m["version"]))
+    table("registry", "llllrl", ["Model", "Version", "Stage", "Trained on", "AUC (\\%)", "Checkpoint SHA-256"],
+          [[tex_escape(m["name"]), m["version"], m["stage"],
+            f"{DATASET[m['dataset']]}, {m['training']['epochs']} ep.", pct(m["metrics"]["auc"]),
+            rf"\texttt{{{m['checkpoint']['sha256'][:12]}}}"] for m in shown])
+    onnx = next(m["onnx"] for m in models if m["stage"] == "production" and "onnx" in m and m["dataset"] == "ped2")
+    macro("sysOnnxMegabytes", f"{onnx['bytes'] / 2**20:.0f}")
+
+    data = yaml.safe_load(Path("data/registry.yaml").read_text(encoding="utf-8"))["datasets"]
+    for name, entry in data.items():
+        key = {"ped2": "Ped", "avenue": "Avenue"}.get(name, name.capitalize())
+        macro(f"sysData{key}Version", entry["version"])
+        macro(f"sysData{key}Hash", rf"\texttt{{{entry['content_sha256'][:12]}}}")
+
+    rows = []
+    for path in sorted(Path(".github/workflows").glob("*.yml")):
+        spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+        triggers = spec.get("on", spec.get(True, {}))
+        words = {"push": "push", "pull_request": "pull request", "schedule": "weekly", "workflow_dispatch": "manual",
+                 "release": "release", "workflow_run": "after another workflow"}
+        rows.append([rf"\texttt{{{path.name}}}", ", ".join(dict.fromkeys(words.get(t, t) for t in triggers)),
+                     WORKFLOW_ROLE.get(path.stem, "")])
+    table("workflows", "@{}l>{\\raggedright}p{3.3cm}>{\\raggedright\\arraybackslash}p{7.9cm}@{}", ["Workflow", "Runs on", "Does"], rows)
+    macro("sysWorkflows", len(rows))
+
+    python_tests = sum(len(re.findall(r"^\s*def test_", f.read_text(encoding="utf-8"), re.M))
+                       for f in Path("tests").rglob("test_*.py"))
+    web_tests = sum(len(re.findall(r"^\s*(?:it|test)\(", f.read_text(encoding="utf-8"), re.M))
+                    for f in Path("web/src").rglob("*.test.ts"))
+    macro("sysPythonTests", python_tests)
+    macro("sysWebTests", web_tests)
+
+    # The in-browser demo's reference scores come from the ONNX export (onnxruntime, CPU); the
+    # logged scores come from PyTorch. Same model, same frames: compare their PSNR.
+    for name, run in (("ped2", "ped2_pred_mem_e20_s2020"), ("avenue", "avenue_pred_mem_e2_s2020")):
+        sample_path = Path("web/public/samples") / name / "sample.json"
+        scores = RESULTS / run / "scores.npz"
+        if not (sample_path.is_file() and scores.is_file()):
+            _missing.append(sample_path.as_posix())
+            continue
+        sample = json.loads(sample_path.read_text(encoding="utf-8"))
+        psnr = np.load(scores)[f"{sample['video']}__psnr"]
+        offset = sample["first_frame"] - sample["window"]
+        gaps = [abs(r["psnr"] - psnr[r["frame"] + offset]) for r in sample["reference"]]
+        key = {"ped2": "Ped", "avenue": "Avenue"}[name]
+        macro(f"sysOnnx{key}Frames", len(gaps))
+        macro(f"sysOnnx{key}Video", sample["video"])
+        macro(f"sysOnnx{key}MaxGap", f"{max(gaps):.3f}")
+
+
 SECTIONS = (cover_curve, memory_usage, loss_ratio, training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs, a10_long,
             e1_local, e2_smoothing, e4_robustness, e12_ensemble, e9_fp16, online_price, operating, speed,
             minmax, alerts_per_video, memory_stats, calibration, datasets, localisation,
-            bootstrap, persistence_claim, memory_query, label_sensitivity, retraining, recon_lr)
+            bootstrap, persistence_claim, memory_query, label_sensitivity, retraining, recon_lr, system)
 
 
 def main() -> None:
