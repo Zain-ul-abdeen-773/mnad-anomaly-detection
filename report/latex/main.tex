@@ -885,7 +885,8 @@ events on Ped2 and \opAvenueDefaultDetected/\opAvenueEvents{} on Avenue, with ze
 P95 detects \opAvenueMiddleDetected/\opAvenueEvents{} at \opAvenueMiddleFa{} false alarms and P90
 \opAvenueLooseDetected/\opAvenueEvents{} at \opAvenueLooseFa{}, in \opAvenueNormalSeconds\,s of normal footage.
 The right threshold is a site decision that trades false alarms (at P95 on Avenue, about one per minute of normal footage) against missed events; the
-offline replay reproduces the live pipeline exactly at the default (\cref{tab:alerts}).}
+offline replay reproduces the live pipeline's alert and event counts on every video at the default
+(\cref{tab:alerts}); alert boundaries can differ by a few frames.}
 
 \subsection{Localisation and crops}
 At the peak frame of each alert, the prediction-error map is blurred, thresholded at half its maximum, and the
