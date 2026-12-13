@@ -37,8 +37,9 @@ export default function Summary() {
         <h3 className="h6 mb-3">Frame-level AUC (%) against the paper</h3>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Dataset</th><th>Model</th><th className="r">Epochs</th><th className="r">No memory</th><th className="r">Memory</th>
-              <th className="r">Gain</th><th className="r">Paper, no memory</th><th className="r">Paper, memory</th></tr></thead>
+            <thead><tr><th className="d-md-none">Run</th><th className="d-none d-md-table-cell">Dataset</th><th className="d-none d-md-table-cell">Model</th><th className="r d-none d-md-table-cell">Epochs</th>
+              <th className="r">No memory</th><th className="r">Memory</th>
+              <th className="r">Gain</th><th className="r d-none d-md-table-cell">Paper, no memory</th><th className="r d-none d-md-table-cell">Paper, memory</th></tr></thead>
             <tbody>
               {configs.map((key) => {
                 const [d, v, e] = key.split("|");
@@ -47,10 +48,12 @@ export default function Summary() {
                 const gain = mem.auc - no.auc;
                 return (
                   <tr key={key}>
-                    <td>{DS[d as "ped2"]}</td><td>{VAR[v as "pred"]}</td><td className="r">{e}</td>
+                    <td className="d-md-none">{DS[d as "ped2"]} {VAR[v as "pred"].toLowerCase()}, {e} ep.
+                      <span className="d-block small text-secondary">paper {no.paper.toFixed(1)} / {mem.paper.toFixed(1)}</span></td>
+                    <td className="d-none d-md-table-cell">{DS[d as "ped2"]}</td><td className="d-none d-md-table-cell">{VAR[v as "pred"]}</td><td className="r d-none d-md-table-cell">{e}</td>
                     <td className="r">{no.auc.toFixed(2)}</td><td className="r">{mem.auc.toFixed(2)}</td>
                     <td className="r" style={{ color: gain < 0 ? "var(--alert)" : undefined }}>{gain >= 0 ? "+" : "−"}{Math.abs(gain).toFixed(2)}</td>
-                    <td className="r text-secondary">{no.paper.toFixed(1)}</td><td className="r text-secondary">{mem.paper.toFixed(1)}</td>
+                    <td className="r text-secondary d-none d-md-table-cell">{no.paper.toFixed(1)}</td><td className="r text-secondary d-none d-md-table-cell">{mem.paper.toFixed(1)}</td>
                   </tr>
                 );
               })}

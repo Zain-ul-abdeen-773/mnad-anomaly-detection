@@ -263,6 +263,7 @@ main { min-height: calc(100vh - var(--nav-h) - 160px); }
 .pipeline .stage p { font-size: 0.8125rem; color: var(--bs-secondary-color); margin: 0; }
 .eq { font-family: var(--bs-font-monospace); font-size: 0.85rem; line-height: 1.8; background: var(--surface-sunken);
   border: 1px solid var(--bs-border-color); border-radius: 10px; padding: 1rem 1.25rem; white-space: pre; overflow-x: auto; margin: 0; }
+@media (max-width: 575.98px) { .eq { font-size: 0.72rem; padding: 0.75rem 0.85rem; } }
 pre.cmd { font-size: 0.8125rem; background: var(--surface-sunken); border: 1px solid var(--bs-border-color); border-radius: 8px;
   padding: 0.75rem 1rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .arch { width: 100%; height: auto; display: block; }

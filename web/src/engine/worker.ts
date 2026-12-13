@@ -62,7 +62,7 @@ async function init(url: string, prefer: Backend | "auto") {
     if (backend === "webgpu" && !("gpu" in navigator)) continue;
     try {
       // A failed attempt can leave the buffer detached, so each backend gets its own copy.
-      session = await ort.InferenceSession.create(model.slice(), { executionProviders: [backend], graphOptimizationLevel: "all" });
+      session = await ort.InferenceSession.create(model.slice(), { executionProviders: [backend], graphOptimizationLevel: "all", logSeverityLevel: 3 });
       post({ type: "ready", backend, ms: performance.now() - t0 });
       return;
     } catch (e) {
