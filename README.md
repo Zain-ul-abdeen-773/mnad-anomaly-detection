@@ -269,15 +269,22 @@ hardware are available.
 ## Testing
 
 ```powershell
-python -m pytest -m "not gpu" --cov=src --cov-report=term-missing
-python -m pytest tests/gpu -m gpu
+python -m pytest                                  # everything this machine can run
+python -m pytest -m "not gpu and not results"     # fresh clone: code only
+python -m pytest -m results                       # recompute every logged number from results/
 ```
 
-Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings, and **76 tests pass**
-(one GPU test is deselected on CPU-only runs). They cover the model factory, fp32 memory under autocast, the
-evaluator, the MNAD-SA extensions, the console's data layer and the report-asset helpers. Synthetic tests
-verify contracts, not benchmark performance. CI runs only on pull requests or manual dispatch; code pushes do
-not launch training or tests.
+Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings, and **274 tests pass**.
+[`tests/README.md`](tests/README.md) maps every brief requirement to its test. Among them:
+
+- the model contract of brief 5.8;
+- the evaluator pitfalls and the oracle, shuffle and random-weights cross-checks of 8.4–8.5;
+- persistence and alert metrics identical to the brief's own reference code on thousands of random inputs;
+- every logged AUC, ablation row and operating point recomputed from the saved score arrays;
+- the web app's JavaScript pipeline checked against the Python in Node;
+- a GPU re-evaluation of a real checkpoint that reproduces its logged AUC.
+
+CI runs only on pull requests or manual dispatch; code pushes do not launch training or tests.
 
 ## Data lineage and model registry
 
