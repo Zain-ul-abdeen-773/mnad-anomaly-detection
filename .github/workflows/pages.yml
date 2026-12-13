@@ -2,13 +2,15 @@ name: Site
 
 # Builds the front end (web/) and publishes it on GitHub Pages, with the previous results site
 # kept under /legacy/ and the report PDFs under /downloads/.
-# The scoring API address is the repository variable API_URL (for example
-# https://<user>-<space>.hf.space); without it the site still works and says no API is set.
+# The production models' ONNX graphs are downloaded from the model releases (SHA-256 checked
+# against models/registry.yaml) into the site, so the demo runs the model in the visitor's browser.
+# The optional scoring API address is the repository variable API_URL; without it the demo offers
+# the browser engine and a server on localhost (docker run ghcr.io/.../mnad-api).
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", "docs/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "docs/**", "models/registry.yaml", "scripts/fetch_web_models.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,14 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch the production models
+        run: |
+          pip install pyyaml
+          python -m scripts.fetch_web_models --fetch
+          ls -l web/public/models
       - name: Install
         working-directory: web
         run: npm ci

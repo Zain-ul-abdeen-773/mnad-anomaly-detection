@@ -16,7 +16,7 @@ configurations, plus a training-free spatial/temporal extension called
 |---|---|
 | Report (PDF, 25 pages) | [`report/MNAD-SA_report.pdf`](report/MNAD-SA_report.pdf) |
 | Viva preparation guidebook (PDF) | [`report/viva_prep_guidebook.pdf`](report/viva_prep_guidebook.pdf) |
-| Web app: results, analysis, a live replay of the streaming pipeline and clip scoring through the API | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`web/`](web/)) |
+| Web app: the trained model running in the browser, a replay of every test video, and the full analysis | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`web/`](web/)) |
 | Earlier static site, kept as a backup | `/legacy/` on the same site (source in [`docs/`](docs/)) |
 | Operations console (live inference; needs checkpoints; backup) | `python -m demo.app` |
 | Every number, figure and check | `scripts/make_report_assets.py`, `scripts/make_figures.py`, `scripts/verify_report.py` |
@@ -309,7 +309,8 @@ Latest run (2026-12-13): `ruff check src scripts demo tests` reports no findings
 - the web app's JavaScript pipeline checked against the Python in Node;
 - a GPU re-evaluation of a real checkpoint that reproduces its logged AUC.
 
-CI runs the CPU tests on every push to `main` and on pull requests. Training never runs in CI; `train.yml` is manual and needs a GPU runner.
+CI runs the CPU tests on every push to `main` and on pull requests. No workflow trains a model: there is no GPU
+runner, so every model was trained on the project laptop and registered from its results (a test enforces this).
 
 ## DevOps: data, pipeline, model versions and deployment
 
@@ -319,7 +320,7 @@ Everything from the raw archives to the served model is automated, versioned and
 data/sources.yaml ──ingest──▶ dataset/<ds> + data/manifests/<ds>.json + data/registry.yaml
 pipeline/runs.yaml ──make_pipeline──▶ dvc.yaml ──dvc repro──▶ checkpoints/, results/  (pinned in dvc.lock)
 results/ + manifests ──register_models──▶ models/registry.yaml ──--release──▶ GitHub Release (model files)
-models/registry.yaml ──serve.models──▶ API container (GHCR, Hugging Face Space, Render)
+models/registry.yaml ──serve.models──▶ API container (GHCR), ──fetch_web_models──▶ ONNX in the web app
 ```
 
 ### 1. Automated data ingestion
@@ -388,26 +389,33 @@ Uploads are decoded once to lossless frames (re-encoding shifts the PSNR, and th
 is only about 2 dB wide), cut to 150 frames and scored one at a time. The `Dockerfile` builds a CPU
 image; on two CPU cores a 150-frame clip takes about two minutes.
 
-Hosting: a Hugging Face Docker Space (free, 2 vCPU, 16 GB) is the recommended host; set the
-repository variable `HF_SPACE` (`<hf-user>/<space>`) and secret `HF_TOKEN`, and the `API image`
-workflow deploys every change. `render.yaml` is a Render Blueprint for the same image (Render's
-free instance is too small for PyTorch; the blueprint uses the `standard` plan).
+Every push to `main` publishes the image to GitHub Container Registry, so anyone can run the API with
+
+```powershell
+docker run -p 7860:7860 ghcr.io/zain-ul-abdeen-773/mnad-api:latest
+```
+
+and point the web demo's "Scoring server" option at `http://localhost:7860` (the API allows the site's
+origin through CORS). There is no always-on public instance: Hugging Face no longer offers Docker Spaces
+on its free tier, and Render's free instance (512 MB) is too small for PyTorch. The workflow can still
+deploy to a Space when the repository variable `HF_SPACE` and secret `HF_TOKEN` are set, and `render.yaml`
+is a Render Blueprint on the paid `standard` plan. The public demo does not need either: it runs the same
+model in the visitor's browser (see *Web app*).
 
 ### 5. Workflows (`.github/workflows/`)
 
 | Workflow | Runs on | Does |
 |---|---|---|
 | `ci.yml` | push to main, PR | Ruff, CPU tests (Python 3.10 and 3.11), `dvc.yaml` in sync |
-| `api.yml` | changes to the service or models | build the image, score a clip over HTTP, push to GHCR, deploy the Space |
+| `api.yml` | changes to the service or models | build the image, score a clip over HTTP, push to GHCR (and deploy a Space if configured) |
 | `models.yml` | registry changes, releases, weekly | schema and manifest checks; download every production release, verify SHA-256, run it |
 | `data-sources.yml` | weekly | every pinned source still online and unchanged |
 | `security.yml` | push, PR, weekly | CodeQL, dependency review, `pip-audit` |
-| `train.yml` | manual, self-hosted GPU runner | ingest, `dvc repro`, `dvc push`, register, open a PR |
-| `pages.yml` | push to main (site, data, docs) | test and build `web/`, add `docs/` as `/legacy/` and the PDFs, publish to GitHub Pages |
+| `pages.yml` | push to main (site, data, models, docs) | fetch and verify the production ONNX models, test and build `web/`, add `docs/` as `/legacy/` and the PDFs, publish to GitHub Pages |
 | `release.yml` | `v*.*.*` tag | source release notes |
 
-`train.yml` needs a machine with a GPU registered as a self-hosted runner with the label `gpu`;
-GitHub's hosted runners have none.
+Training is deliberately absent: GitHub's hosted runners have no GPU. Retraining is `dvc repro` on a GPU
+machine, followed by `python -m scripts.register_models` and a pull request with the new `dvc.lock` and registry.
 
 ## Reporting and evidence policy
 
@@ -428,22 +436,36 @@ Commands and outcomes belong in `EXPERIMENT_LOG.md`, and deviations and bugs in 
 
 ### Web app
 
-The site is a Vite + React + TypeScript app in `web/` (Bootstrap 5, Framer Motion, Recharts). It has nine
-screens, from the data and the method through the results, the memory, robustness and a live replay to
-operations. Press `P` for a full-screen presentation mode; the arrow keys move between screens.
+The site is a Vite + React + TypeScript app in `web/` (Bootstrap 5, Framer Motion, Recharts, React Router),
+with light and dark themes and layouts for phones, tablets and desktops. The home page explains the project
+without numbers; every result is under **Analysis** (summary, data, accuracy, training length, memory,
+robustness, streaming, figures). **Method** and **System** describe the model and the DevOps.
 
-- `python -m scripts.build_web_data` writes everything the site shows into `web/public/` from `results/`,
-  `data/` and `models/registry.yaml`. No number is typed into the site's source.
-- The replay screen imports the same `docs/assets/pipeline.js` the Python tests check, and `npm test`
-  re-derives every logged operating point from it.
-- The "Try it" screen sends a clip to the scoring API. The build reads its address from the repository
-  variable `API_URL`; a visitor can also enter one on the page.
+The **Demo** runs the trained model, not a recording of it:
+
+- *In this browser* (default): the production model's ONNX export runs in a Web Worker with ONNX Runtime
+  Web, on WebGPU when the device has it and on WebAssembly otherwise. It scores a Ped2 or Avenue test clip,
+  or a video the visitor chooses, frame by frame through the same calibration, smoothing, threshold and
+  persistence rule as the Python code, and draws the alert box. For the test clips the page compares every
+  score with the one Python computed on the same pixels (`scripts/build_web_samples.py`); the difference
+  is about 1e-6.
+- *Scoring server*: sends the clip to the FastAPI service (`docker run` above) and shows its result.
+- *Replay test videos*: every logged test score through the alert rule, with its operating point re-derived.
+
+Data and models:
+
+- `python -m scripts.build_web_data` writes everything the site shows into `web/public/data/` from
+  `results/`, `data/` and `models/registry.yaml`. No number is typed into the site's source.
+- `python -m scripts.build_web_samples` writes the two test clips (frame sprites) and their Python reference scores.
+- `python -m scripts.fetch_web_models [--fetch]` copies the production ONNX files into `web/public/models/`
+  after checking their SHA-256 against the registry (not committed; the Pages workflow downloads them from
+  the model releases).
 
 ```powershell
 cd web
 npm ci
 npm run dev        # http://localhost:5173
-npm test           # Vitest
+npm test           # Vitest: alert pipeline, score maths, and ONNX Runtime Web against Python
 npm run build      # typecheck, then build into web/dist
 ```
 

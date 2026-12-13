@@ -297,6 +297,37 @@ def a10_epochs() -> None:
     macro("epochTenMem", pct(curves["mem"][10]))
 
 
+@guarded(ABL / "A10" / "ped2_pred_mem_e60_s2020" / "auc_vs_epoch.csv",
+         ABL / "A10" / "ped2_pred_nomem_e60_s2020" / "auc_vs_epoch.csv")
+def a10_long() -> None:
+    """A10, second part: the 60-epoch schedule the paper uses (T_max = 60)."""
+    curves = {}
+    for memory in ("mem", "nomem"):
+        path = ABL / "A10" / f"ped2_pred_{memory}_e60_s2020" / "auc_vs_epoch.csv"
+        curves[memory] = {int(r["epoch"]): float(r["auc"]) for r in read_csv(path)}
+    epochs = sorted(set(curves["mem"]) & set(curves["nomem"]))
+    gains = {e: 100 * (curves["mem"][e] - curves["nomem"][e]) for e in epochs}
+    body = [[e, pct(curves["nomem"][e]), pct(curves["mem"][e]), f"{gains[e]:+.2f}"] for e in epochs]
+    table("a10_long", "rrrr", ["Epoch", "No memory", "Memory", r"$\Delta$"], body)
+    last = epochs[-1]
+    best_mem = max(epochs, key=lambda e: curves["mem"][e])
+    best_nomem = max(epochs, key=lambda e: curves["nomem"][e])
+    macro("sixtyLastEpoch", str(last))
+    macro("sixtyMemEnd", pct(curves["mem"][last]))
+    macro("sixtyNomemEnd", pct(curves["nomem"][last]))
+    macro("sixtyGainEnd", f"{gains[last]:+.2f}")
+    macro("sixtyMemBest", pct(curves["mem"][best_mem]))
+    macro("sixtyMemBestEpoch", str(best_mem))
+    macro("sixtyNomemBest", pct(curves["nomem"][best_nomem]))
+    macro("sixtyNomemBestEpoch", str(best_nomem))
+    macro("sixtyMemTwenty", pct(curves["mem"][20]))
+    macro("sixtyNomemTwenty", pct(curves["nomem"][20]))
+    macro("sixtyMemWins", str(sum(g > 0 for g in gains.values())))
+    macro("sixtyCheckpoints", str(len(epochs)))
+    macro("sixtyGapToPaperMem", f"{PAPER_AUC[('ped2', 'pred', True)] - 100 * curves['mem'][last]:.1f}")
+    macro("sixtyGapToPaperNomem", f"{PAPER_AUC[('ped2', 'pred', False)] - 100 * curves['nomem'][last]:.1f}")
+
+
 @guarded(ABL / "E1.csv", ABL / "E1_sweep.csv", ABL / "E1_self_test.csv")
 def e1_local() -> None:
     rows = read_csv(ABL / "E1.csv")
@@ -942,7 +973,7 @@ def label_sensitivity() -> None:
     macro("labelSensPredGainMask", f"{by['avenue_pred_mem_e2_s2020'] - by['avenue_pred_nomem_e2_s2020']:.1f}")
 
 
-SECTIONS = (cover_curve, memory_usage, loss_ratio, training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs,
+SECTIONS = (cover_curve, memory_usage, loss_ratio, training_runs, headline, a1_memory, a8_seeds, a4_lambda, a9_decomposition, a5_policy, a7_distance, a10_epochs, a10_long,
             e1_local, e2_smoothing, e4_robustness, e12_ensemble, e9_fp16, online_price, operating, speed,
             minmax, alerts_per_video, memory_stats, calibration, datasets, localisation,
             bootstrap, persistence_claim, memory_query, label_sensitivity, retraining, recon_lr)

@@ -42,6 +42,10 @@ models:
     path: results/calibration_avenue_e2.json
     bytes: 1103
     sha256: 5a23fe5e5467c9b1717d9727c278f5ca4e92083e130970e43eebf8b21104bb51
+  onnx:
+    path: results/onnx/avenue_pred_mem_e2.onnx
+    bytes: 62627853
+    sha256: 2015e38ae9f6ca83716b31afd360c799040d6274b208f1b6ed527f274629ce80
   release:
     tag: model-mnad-avenue-pred-mem-v2.0.0
     url: https://github.com/Zain-ul-abdeen-773/mnad-anomaly-detection/releases/tag/model-mnad-avenue-pred-mem-v2.0.0
@@ -777,4 +781,34 @@ models:
     scored_frames: 2010
   registered:
     commit: 9ae139b74377ee53d114c7aeab68bf78cfb009a6
+    at: '2026-12-13'
+- name: mnad-ped2-pred-mem
+  version: 60.0.0
+  stage: candidate
+  run: ped2_pred_mem_e60_s2020
+  dataset: ped2
+  variant: pred
+  memory: true
+  training:
+    config:
+      path: configs/ped2_pred_mem.yaml
+      bytes: 280
+      sha256: 32d0372a7c94a94b21796636d3575968d844940d8927315847407a0c89de74d4
+    epochs: 60
+    seed: 2020
+  data:
+    version: 1.0.0
+    content_sha256: 0be63637f80e18d787592565912d4cbb72c5d7983bb061cbbbed6079e5037189
+  checkpoint:
+    path: checkpoints/ped2_pred_mem_e60_s2020/epoch_60.pt
+    bytes: 62686210
+    sha256: 1a9a38f316fc97f6646f16d48e3ea3a969c9639daacb1dbb4d61c001dd5a7203
+  metrics:
+    auc: 0.947776333838712
+    auc_psnr_only: 0.9550167857916396
+    auc_dist_only: 0.6351346473178832
+    macro_auc: 0.9819962901187509
+    scored_frames: 1962
+  registered:
+    commit: 8f5e8fd8f01254cfabb6b44ba8ec1c73fcceed39
     at: '2026-12-13'

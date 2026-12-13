@@ -169,31 +169,40 @@ def fig_memory_effect() -> None:
 
 
 def fig_epochs() -> None:
-    """A10: AUC versus epoch for the matched 20-epoch runs."""
-    fig, axis = plt.subplots(figsize=(7.6, 3.8))
-    for memory, color, name in ((True, MEMORY, "Memory"), (False, NO_MEMORY, "No memory")):
-        run = f"ped2_pred_{'mem' if memory else 'nomem'}_e20_s2020"
-        rows = read_csv(ABL / "A10" / run / "auc_vs_epoch.csv")
-        x = [int(r["epoch"]) for r in rows]
-        y = [100 * float(r["auc"]) for r in rows]
-        axis.plot(x, y, color=color, marker="o", markeredgecolor="white",
-                  markeredgewidth=1.8, markersize=8, label=f"{name} (T_max = 20 schedule)", zorder=3)
-        axis.annotate(f"{y[-1]:.1f}", (x[-1], y[-1]), xytext=(7, 0), textcoords="offset points",
-                      va="center", fontsize=8.5, weight="semibold")
+    """A10: AUC versus epoch for the matched 20-epoch runs and, when trained, the 60-epoch runs."""
+    fig, axis = plt.subplots(figsize=(7.6, 4.0))
+    lowest = 100.0
+    for schedule, style in ((20, "-"), (60, "--")):
+        for memory, color, name in ((True, MEMORY, "Memory"), (False, NO_MEMORY, "No memory")):
+            path = ABL / "A10" / f"ped2_pred_{'mem' if memory else 'nomem'}_e{schedule}_s2020" / "auc_vs_epoch.csv"
+            if not path.exists():
+                continue
+            rows = read_csv(path)
+            x = [int(r["epoch"]) for r in rows]
+            y = [100 * float(r["auc"]) for r in rows]
+            lowest = min(lowest, *y)
+            axis.plot(x, y, color=color, linestyle=style, linewidth=2, marker="o", markeredgecolor="white",
+                      markeredgewidth=1.5, markersize=7 if schedule == 20 else 6,
+                      label=f"{name}, T_max = {schedule}", zorder=3)
+            axis.annotate(f"{y[-1]:.1f}", (x[-1], y[-1]), xytext=(7, 0), textcoords="offset points",
+                          va="center", fontsize=8.5, weight="semibold")
+    for memory, color in ((True, MEMORY), (False, NO_MEMORY)):
         level_a = 100 * metrics(f"ped2_pred_{'mem' if memory else 'nomem'}_e2_s2020")["auc"]
         axis.scatter(2, level_a, s=70, facecolor="white", edgecolor=color, linewidth=2, zorder=4)
     reference_line(axis, 97.0, "paper, memory 97.0")
     reference_line(axis, 94.3, "paper, no memory 94.3")
     axis.set_xscale("log", base=2)
-    axis.set_xticks([1, 2, 3, 5, 10, 20], ["1", "2", "3", "5", "10", "20"])
+    ticks = [1, 2, 3, 5, 10, 20, 30, 60]
+    axis.set_xticks(ticks, [str(t) for t in ticks])
+    axis.set_xlim(0.85, 80)
     axis.set_xlabel("Training epoch (log scale)")
     axis.set_ylabel("Frame-level ROC AUC (%)")
-    axis.set_ylim(77, 99)
+    axis.set_ylim(min(77, int(lowest) - 1), 99)
     handles, labels = axis.get_legend_handles_labels()
     handles.append(Line2D([], [], marker="o", color="none", markerfacecolor="white",
                           markeredgecolor=INK_2, markersize=8, markeredgewidth=2))
     labels.append("Separate 2-epoch run (T_max = 2)")
-    axis.legend(handles, labels, loc="lower right")
+    axis.legend(handles, labels, loc="lower right", fontsize=8)
     axis.set_title("A10  How long does the memory need? Ped2 prediction, seed 2020")
     fig.tight_layout()
     save(fig, "auc_vs_epoch")

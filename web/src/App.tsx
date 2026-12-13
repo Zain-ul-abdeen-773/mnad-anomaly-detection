@@ -1,166 +1,126 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useState, type ComponentType } from "react";
-import { DataContext, PresentContext, type AppData } from "./components/ui";
-import { apiBase, health } from "./lib/api";
-import type { Stream, WebData } from "./lib/types";
-import Data from "./screens/Data";
-import Memory from "./screens/Memory";
-import Method from "./screens/Method";
-import Operations from "./screens/Operations";
-import Overview from "./screens/Overview";
-import Results from "./screens/Results";
-import Robustness from "./screens/Robustness";
-import StreamScreen from "./screens/Stream";
-import TryIt from "./screens/TryIt";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Icon } from "./components/ui";
+import { DataProvider, useWeb } from "./lib/data";
+import { REPO } from "./lib/links";
+import { ThemeProvider, useTheme } from "./lib/theme";
 
-const SCREENS: { id: string; title: string; C: ComponentType }[] = [
-  { id: "overview", title: "Overview", C: Overview },
-  { id: "data", title: "Data", C: Data },
-  { id: "method", title: "Method", C: Method },
-  { id: "results", title: "Results", C: Results },
-  { id: "memory", title: "The memory", C: Memory },
-  { id: "robustness", title: "Robustness", C: Robustness },
-  { id: "stream", title: "Live replay", C: StreamScreen },
-  { id: "try", title: "Try the API", C: TryIt },
-  { id: "ops", title: "Operations", C: Operations },
+const Home = lazy(() => import("./pages/Home"));
+const Demo = lazy(() => import("./pages/Demo"));
+const Analysis = lazy(() => import("./pages/Analysis"));
+const Method = lazy(() => import("./pages/Method"));
+const System = lazy(() => import("./pages/System"));
+
+const LINKS = [
+  { to: "/demo", label: "Demo" },
+  { to: "/analysis", label: "Analysis" },
+  { to: "/method", label: "Method" },
+  { to: "/system", label: "System" },
 ];
 
-function useApiState() {
-  const [state, setState] = useState<"none" | "checking" | "ok" | "down">(apiBase() ? "checking" : "none");
-  useEffect(() => {
-    if (!apiBase()) return;
-    health(apiBase(), AbortSignal.timeout(12000)).then((h) => setState(h.status === "ok" ? "ok" : "down"))
-      .catch(() => setState("down"));
-  }, []);
-  return state;
-}
-
-function StatusBar({ data, mode, setMode }: { data: AppData; mode: "explore" | "present"; setMode: (m: "explore" | "present") => void }) {
-  const api = useApiState();
-  const prod = data.web.registry.models.filter((m) => m.stage === "production");
-  return (
-    <header className="statusbar">
-      <a href="#overview" className="wordmark text-decoration-none">MNAD-SA<span>video anomaly detection</span></a>
-      <div className="indicators" aria-label="System status">
-        <span className="indicator"><span className={`dot ${api === "ok" ? "ok" : api === "down" ? "bad" : api === "checking" ? "warn" : ""}`} />
-          API <b>{api === "ok" ? "online" : api === "down" ? "offline" : api === "checking" ? "…" : "not set"}</b></span>
-        <span className="indicator">MODELS <b>{prod.map((m) => `${m.dataset} v${m.version}`).join(" · ")}</b></span>
-        <span className="indicator">DATA <b>v{data.web.datasets.ped2.version}</b></span>
-        <span className="indicator">BUILD <b>{(import.meta.env.VITE_COMMIT || data.web.commit).slice(0, 7)}</b></span>
-      </div>
-      <span className="spacer" />
-      <div className="modeswitch" role="group" aria-label="View mode">
-        <button type="button" className={mode === "explore" ? "on" : ""} onClick={() => setMode("explore")}>Explore</button>
-        <button type="button" className={mode === "present" ? "on" : ""} onClick={() => setMode("present")}>Present</button>
-      </div>
-      <a className="barlink d-none d-md-inline" href="downloads/MNAD-SA_report.pdf">report.pdf</a>
-    </header>
-  );
-}
-
-function Rail({ active }: { active: string }) {
-  return (
-    <nav className="rail" aria-label="Sections">
-      {SCREENS.map((s, i) => (
-        <a key={s.id} href={`#${s.id}`} className={active === s.id ? "active" : ""}>
-          <span className="idx">{String(i + 1).padStart(2, "0")}</span>{s.title}
-        </a>
-      ))}
-      <div className="foot">
-        Press <span className="mono">P</span> to present. Numbers come from the project's result files and match the report.
-        <br /><a href="legacy/">previous site</a>
-      </div>
-    </nav>
-  );
-}
-
-function Explore() {
-  const [active, setActive] = useState("overview");
-  useEffect(() => {
-    const seen = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActive(visible[0].target.id);
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    SCREENS.forEach((s) => { const el = document.getElementById(s.id); if (el) seen.observe(el); });
-    return () => seen.disconnect();
-  }, []);
+function Nav() {
+  const { theme, toggle } = useTheme();
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setOpen(false), [location.pathname]);
   return (
     <>
-      <Rail active={active} />
-      <main className="explore" id="main">{SCREENS.map(({ id, C }) => <C key={id} />)}</main>
+      <nav className="site-nav" aria-label="Main">
+        <div className="container inner">
+          <Link to="/" className="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity="0.08" />
+              <path d="M5 15.5h3l2-6 3 9 2-5h4" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            MNAD-SA <small className="d-none d-xl-inline">video anomaly detection</small>
+          </Link>
+          <ul className="nav-links">
+            {LINKS.map((l) => <li key={l.to}><NavLink to={l.to}>{l.label}</NavLink></li>)}
+          </ul>
+          <div className="nav-tools">
+            <a className="btn btn-sm btn-outline-secondary hide-sm" href="downloads/MNAD-SA_report.pdf">Report (PDF)</a>
+            <a className="btn btn-outline-secondary btn-icon hide-sm" href={REPO} target="_blank" rel="noreferrer" aria-label="Source code on GitHub">
+              <Icon name="github" /></a>
+            <button type="button" className="btn btn-outline-secondary btn-icon" onClick={toggle}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+              <Icon name={theme === "dark" ? "sun" : "moon"} /></button>
+            <button type="button" className="btn btn-outline-secondary btn-icon menu-toggle" onClick={() => setOpen((o) => !o)}
+              aria-expanded={open} aria-controls="mobile-menu" aria-label="Menu"><Icon name={open ? "close" : "menu"} /></button>
+          </div>
+        </div>
+      </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.div id="mobile-menu" className="mobile-menu" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}>
+            <NavLink to="/" end>Home</NavLink>
+            {LINKS.map((l) => <NavLink key={l.to} to={l.to}>{l.label}</NavLink>)}
+            <a href="downloads/MNAD-SA_report.pdf">Report (PDF)</a>
+            <a href={REPO} target="_blank" rel="noreferrer">Source code</a>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
-function Present({ exit }: { exit: () => void }) {
-  const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState(1);
-  const go = useCallback((d: number) => {
-    setDir(d);
-    setIndex((i) => Math.max(0, Math.min(SCREENS.length - 1, i + d)));
-  }, []);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input, select, textarea")) return;
-      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); }
-      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
-      if (e.key === "Escape") exit();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [go, exit]);
-  const { C, id, title } = SCREENS[index];
+function Footer() {
+  const web = useWeb();
+  const build = (import.meta.env.VITE_COMMIT || web.commit).slice(0, 7);
   return (
-    <PresentContext.Provider value={true}>
-      <div className="present">
-        <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-          <motion.div key={id} className="slide" custom={dir}
-            variants={{ enter: (d: number) => ({ x: d * 60, opacity: 0 }), center: { x: 0, opacity: 1 }, leave: (d: number) => ({ x: -d * 60, opacity: 0 }) }}
-            initial="enter" animate="center" exit="leave" transition={{ duration: 0.38, ease: [0.2, 0.7, 0.2, 1] }}>
-            <C />
-            <div style={{ height: 60 }} />
-          </motion.div>
-        </AnimatePresence>
+    <footer className="site-footer">
+      <div className="container d-flex flex-wrap gap-3 justify-content-between">
+        <div>MNAD-SA · AI-441 Computer Vision project · a re-implementation of Park et al., CVPR 2020</div>
+        <div className="d-flex flex-wrap gap-3">
+          <a href="downloads/MNAD-SA_report.pdf">Report</a>
+          <a href="downloads/viva_prep_guidebook.pdf">Viva guide</a>
+          <a href={REPO} target="_blank" rel="noreferrer">Code</a>
+          <a href="legacy/">Previous site</a>
+          <span className="mono">build {build}</span>
+        </div>
       </div>
-      <div className="present-nav">
-        <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous">←</button>
-        <span>{String(index + 1).padStart(2, "0")} / {String(SCREENS.length).padStart(2, "0")} · {title}</span>
-        <div className="track"><div style={{ width: `${((index + 1) / SCREENS.length) * 100}%` }} /></div>
-        <span className="d-none d-md-inline">← → to move · Esc to explore</span>
-        <button type="button" onClick={() => go(1)} disabled={index === SCREENS.length - 1} aria-label="Next">→</button>
-      </div>
-    </PresentContext.Provider>
+    </footer>
+  );
+}
+
+function Pages() {
+  const location = useLocation();
+  const reduce = useReducedMotion();
+  const top = location.pathname.split("/")[1] ?? "";
+  useEffect(() => { window.scrollTo(0, 0); }, [top]);
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.main key={top} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}>
+        <Suspense fallback={<div className="loading">Loading…</div>}>
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/demo/*" element={<Demo />} />
+            <Route path="/analysis" element={<Navigate to="/analysis/summary" replace />} />
+            <Route path="/analysis/:section" element={<Analysis />} />
+            <Route path="/method" element={<Method />} />
+            <Route path="/system" element={<System />} />
+            <Route path="*" element={<div className="container page-head"><h1>Page not found</h1>
+              <p className="lead">There is nothing at this address. <Link to="/">Go to the start page</Link>.</p></div>} />
+          </Routes>
+        </Suspense>
+      </motion.main>
+    </AnimatePresence>
   );
 }
 
 export default function App() {
-  const [data, setData] = useState<AppData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<"explore" | "present">(() => (location.hash === "#present" ? "present" : "explore"));
-
-  useEffect(() => {
-    const get = <T,>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() as Promise<T>; });
-    Promise.all([get<WebData>("data/web.json"), get<Stream>("data/stream_ped2.json"), get<Stream>("data/stream_avenue.json")])
-      .then(([web, ped2, avenue]) => setData({ web, streams: { ped2, avenue } }))
-      .catch((e: Error) => setError(e.message));
-  }, []);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input, select, textarea")) return;
-      if (e.key.toLowerCase() === "p" && !e.ctrlKey && !e.metaKey) setMode((m) => (m === "present" ? "explore" : "present"));
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, []);
-  useEffect(() => { document.body.style.overflow = mode === "present" ? "hidden" : ""; }, [mode]);
-
-  if (error) return <div className="p-5 mono">Could not load the result data: {error}</div>;
-  if (!data) return <div className="p-5 label">loading results…</div>;
   return (
-    <DataContext.Provider value={data}>
-      <a className="skip" href="#main">Skip to content</a>
-      <StatusBar data={data} mode={mode} setMode={setMode} />
-      {mode === "explore" ? <Explore /> : <Present exit={() => setMode("explore")} />}
-    </DataContext.Provider>
+    <ThemeProvider>
+      <HashRouter>
+        <Nav />
+        <DataProvider fallback={<div className="loading">Loading…</div>}
+          failed={(m) => <div className="container page-head"><h1>Could not load the site data</h1><p className="lead">{m}</p></div>}>
+          <Pages />
+          <Footer />
+        </DataProvider>
+      </HashRouter>
+    </ThemeProvider>
   );
 }

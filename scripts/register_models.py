@@ -42,7 +42,8 @@ RUN = re.compile(r"^(ped2|avenue)_(pred|recon)_(mem|nomem)(?:_(m\d+|lam\d+|tau\d
 PRODUCTION = {
     "ped2_pred_mem_e20_s2020": {"calibration": "results/calibration_ped2_e20.json",
                                 "onnx": "results/onnx/ped2_pred_mem_e20.onnx"},
-    "avenue_pred_mem_e2_s2020": {"calibration": "results/calibration_avenue_e2.json"},
+    "avenue_pred_mem_e2_s2020": {"calibration": "results/calibration_avenue_e2.json",
+                                 "onnx": "results/onnx/avenue_pred_mem_e2.onnx"},
 }
 CANDIDATES = {"ped2_pred_mem_e60_s2020", "ped2_pred_nomem_e60_s2020"}
 REPOSITORY = "Zain-ul-abdeen-773/mnad-anomaly-detection"

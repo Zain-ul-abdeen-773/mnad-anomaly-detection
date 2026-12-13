@@ -1,9 +1,10 @@
 name: API image
 
 # Builds the scoring API image, runs it and scores a clip through HTTP, then (on main) pushes it
-# to GitHub Container Registry and deploys it to a Hugging Face Docker Space.
+# to GitHub Container Registry (docker run -p 7860:7860 ghcr.io/<owner>/mnad-api:latest).
+# Optionally it also deploys to a Hugging Face Docker Space (no longer on HF's free tier).
 #
-# Deployment needs, under Settings > Secrets and variables > Actions:
+# That deployment needs, under Settings > Secrets and variables > Actions:
 #   variable HF_SPACE  the Space, e.g. your-hf-name/mnad-api (create it once as a Docker Space)
 #   secret   HF_TOKEN  a Hugging Face access token with write permission
 # Without them the image is still built, tested and pushed; only the deploy step is skipped.

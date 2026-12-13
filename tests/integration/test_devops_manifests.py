@@ -25,13 +25,12 @@ def test_every_workflow_declares_least_privilege_permissions():
                                            {"contents": "write", "pull-requests": "write"}), path.name
 
 
-def test_training_only_runs_on_request_on_a_self_hosted_gpu_runner():
-    workflow = _read_yaml(WORKFLOWS / "train.yml")
-    assert set(_triggers(workflow)) == {"workflow_dispatch"}
-    assert workflow["jobs"]["train"]["runs-on"] == ["self-hosted", "gpu"]
+def test_no_workflow_trains_a_model():
+    # Training needs a GPU, and the project has no GPU runner: every model was trained locally
+    # and registered from its results. Workflows only test, evaluate artefacts, build and publish.
     for path in WORKFLOWS.glob("*.yml"):
-        if path.name != "train.yml":
-            assert "src.train" not in path.read_text(encoding="utf-8"), f"{path.name} trains on a hosted runner"
+        text = path.read_text(encoding="utf-8")
+        assert "src.train" not in text and "self-hosted" not in text, f"{path.name} trains or needs a GPU runner"
 
 
 def test_pull_requests_never_publish_or_deploy():

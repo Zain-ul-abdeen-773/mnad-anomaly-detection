@@ -42,6 +42,7 @@ Markers (see `pytest.ini`): `slow`, `integration`, `gpu`, `results`.
 | 12 report and site | report macros equal results, `verify_report` passes, site stream data equal the run, site data reproduce all 36 operating points, public PDFs contain no student IDs | `results/test_results_integrity.py` |
 | 12 tooling | the hand-typed-number check flags prose numbers (also at the end of a sentence) and ignores macros, refs, section ranges, comments, verbatim and TikZ; site number parsing; significant-digit rounding | `unit/test_reporting_tools.py` |
 | Web app | `docs/assets/pipeline.js`, run in Node, equals the Python score, EMA, persistence, alert metrics and Python rounding on 300 random streams | `unit/test_web_app_parity.py` |
+| Browser engine | ONNX Runtime Web (the in-browser model) gives the same PSNR, distance and fused score as Python's ONNX Runtime on the Ped2 test clip; tensor layout, PSNR, error box | `web/src/engine/score.test.ts` (`npm test`) |
 | 13 reproducibility | re-evaluating `ped2_pred_mem_e2_s2020/best.pt` on the GPU reproduces the logged AUC | `gpu/test_reproduce_logged_auc.py` |
 
 The earlier component tests stay in place: `test_dataset.py`, `test_memory.py`,

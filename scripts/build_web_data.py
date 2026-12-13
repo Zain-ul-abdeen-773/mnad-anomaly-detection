@@ -110,8 +110,15 @@ def training() -> dict[str, Any]:
     out = {}
     for run in ("ped2_pred_mem_e20_s2020", "ped2_pred_nomem_e20_s2020"):
         log = rows(RESULTS / run / "train_log.csv")
-        out[run] = [{"epoch": int(r["epoch"]), "iteration": int(r["iteration"]), "loss": num(r["loss"], 6),
-                     "reconstruction": num(r["reconstruction"], 6)} for r in log[::4]]
+        epochs: dict[int, list[dict]] = {}
+        for r in log:
+            if not r["loss"] or not r["reconstruction"]:
+                continue
+            epochs.setdefault(int(r["epoch"]), []).append(r)
+        # Mean of the logged steps of each epoch (the iteration counter restarts every epoch).
+        out[run] = [{"epoch": e, "loss": num(sum(float(r["loss"]) for r in rs) / len(rs), 6),
+                     "reconstruction": num(sum(float(r["reconstruction"]) for r in rs) / len(rs), 6)}
+                    for e, rs in sorted(epochs.items())]
     a10 = {}
     for folder in sorted((ABL / "A10").glob("*")):
         curve = rows(folder / "auc_vs_epoch.csv")

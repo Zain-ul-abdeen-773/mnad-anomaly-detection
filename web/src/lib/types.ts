@@ -38,7 +38,7 @@ export interface WebData {
   headline: HeadlineRow[];
   seeds: { seed: number; memory: boolean; auc: number }[];
   bootstrap: { auc: Interval[]; gain: Interval[] };
-  training: { loss: Record<string, { epoch: number; iteration: number; loss: number; reconstruction: number }[]>;
+  training: { loss: Record<string, { epoch: number; loss: number; reconstruction: number }[]>;
               auc_vs_epoch: Record<string, { epoch: number; auc: number }[]> };
   retraining: { A2: SettingRow[]; A3: SettingRow[]; A6: SettingRow[]; usage: UsageRow[];
                 recon_lr: { setting: string; value: string; auc: number; run: string }[] };
@@ -62,4 +62,15 @@ export interface Stream {
   calibration: { source_videos: string[]; psnr_low: number; psnr_high: number; distance_low: number;
                  distance_high: number; lambda: number; percentiles: Record<string, number>; default_percentile: string };
   videos: Record<string, StreamVideo>;
+}
+
+/** A short test window for the in-browser engine (web/public/samples/<dataset>/sample.json). */
+export interface Sample {
+  dataset: DatasetKey; video: string; first_frame: number; frames: number; fps: number; model: string; onnx: string;
+  why: string; size: number; per_row: number; per_sprite: number; window: number; ema: number;
+  sprites: { file: string; frames: number }[];
+  labels: number[];
+  calibration: { psnr_low: number; psnr_high: number; distance_low: number; distance_high: number; lambda: number;
+                 percentiles: Record<string, number>; threshold: number };
+  reference: { frame: number; psnr: number; dist: number; raw: number; score: number }[];
 }
