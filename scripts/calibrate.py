@@ -55,14 +55,7 @@ def calibrate(
     unknown = set(selected) - set(available)
     if unknown:
         raise ValueError(f"Unknown training videos: {', '.join(sorted(unknown))}")
-    model = MNAD(
-        variant=config["variant"],
-        num_items=int(config["num_items"]),
-        fdim=int(config["fdim"]),
-        tau=float(config.get("tau", 1.0)),
-        use_memory=bool(config["use_memory"]),
-        margin=float(config.get("margin", 1.0)),
-    ).to(device)
+    model = MNAD.from_config(config).to(device)
     model.load_state_dict(checkpoint["model"])
     model.eval()
     psnr_by_video = []

@@ -1,0 +1,15 @@
+\begin{tabular}{llrr}
+\toprule
+Setting & Device & ms/frame & frames/s \\
+\midrule
+PyTorch fp32, memory & RTX 4050 (laptop) & 14.8 & 67.4 \\
+PyTorch fp16 autocast, memory & RTX 4050 (laptop) & 9.5 & 105.7 \\
+PyTorch fp16 + channels\_last, memory & RTX 4050 (laptop) & 9.5 & 105.0 \\
+PyTorch fp32, no memory & RTX 4050 (laptop) & 14.5 & 68.9 \\
+PyTorch fp16 autocast, no memory & RTX 4050 (laptop) & 8.2 & 122.1 \\
+PyTorch fp16 + channels\_last, no memory & RTX 4050 (laptop) & 7.2 & 138.3 \\
+PyTorch fp32 CPU (demo fallback), memory & CPU & 1115.6 & 0.9 \\
+ONNX Runtime CPU, memory & CPU & 1023.9 & 1.0 \\
+End-to-end streaming pipeline, memory & RTX 4050 (laptop) & 31.0 & 32.2 \\
+\bottomrule
+\end{tabular}

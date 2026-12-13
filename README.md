@@ -8,12 +8,13 @@ Detection (MNAD)** with reconstruction and future-frame prediction
 configurations, plus a training-free spatial/temporal extension called
 **MNAD-SA**. The intended benchmarks are UCSD Ped2 and CUHK Avenue.
 
-> **Experiment status (2026-12-12):** the eight two-epoch Ped2/Avenue Level A
-> baselines have trained and evaluated. Metrics, score arrays, logs, and a
-> consolidated table are in `results/`. The split ShanghaiTech archive is
-> incomplete and was not used. EDA and baseline results are summarized in
-> `report/eda_report.md` and `report/report.md`; paper values remain separate
-> from measurements by this implementation.
+> **Experiment status (2026-12-13):** all eight two-epoch Ped2/Avenue Level A
+> baselines and a matched 20-epoch Ped2 prediction pair are complete. A
+> three-seed comparison, score/update/spatial/smoothing/ensemble ablations,
+> four corruption checks, calibrated demo samples, speed measurements and an
+> ONNX parity check are recorded in `results/` and `report/`. The local
+> ShanghaiTech split is incomplete, and no campus footage or Jetson hardware
+> was supplied.
 
 ## What this repository provides
 
@@ -232,14 +233,15 @@ normal training clips only:
 
 ```powershell
 python scripts/calibrate.py `
-  --checkpoint checkpoints/ped2_pred_mem_e2_s2020/last.pt `
-  --dataset-root dataset --output results/calibration.json
+  --checkpoint checkpoints/ped2_pred_mem_e20_s2020/epoch_20.pt `
+  --dataset-root dataset --output results/calibration_ped2_e20.json
 ```
 
 `scripts/run_on_video.py` uses calibrated scores, causal EMA, persistence
 alerts, localization/crops, an annotated video, and a score-curve plot. The
-optional Gradio front-end is intentionally outside this phase:
-`python -m demo.app`. No benchmark test video may be used for online calibration.
+Gradio front-end is available with `python -m demo.app`; its Ped2/Avenue sample
+selection supplies the matching checkpoint and normal-only calibration. No
+benchmark test video may be used for online calibration.
 
 Other operations:
 
@@ -250,8 +252,9 @@ python scripts/eval_checkpoints.py --checkpoint-dir <checkpoint-folder> `
   --labels <dataset-labels.npy>
 ```
 
-Speed/FPS, campus performance, and Jetson claims remain **not measured** until
-the actual target hardware and data are available.
+Model-only GPU speed is measured for the recorded checkpoints. Campus
+performance and Jetson speed remain **not measured** until target footage and
+hardware are available.
 
 ## Testing
 
@@ -264,8 +267,9 @@ Latest staged run: **62 CPU-accessible tests passed** (including the slow model
 checks), with **82% source coverage**; the dedicated CUDA acceptance test and a
 small synthetic GPU forward/backward check also passed. Synthetic tests verify
 contracts, not benchmark performance. The real-dataset EDA and eight Level A
-training/evaluation runs have now completed; Level B and extension experiments
-remain pending. See
+training/evaluation runs, the Level B pair and the analyses above have completed.
+Those test results date from the earlier staged setup and the full suite was not
+rerun during the extended model experiments. See
 [`report/execution_log_2026-12-12.md`](report/execution_log_2026-12-12.md) for
 the commands, outcomes, fixes, and limitations. CI runs only on pull requests
 or manual dispatch; code pushes do not launch training or tests.

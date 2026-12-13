@@ -1,0 +1,16 @@
+\begin{tabular}{llrr}
+\toprule
+Smoother & Setting & Frame AUC & Macro AUC \\
+\midrule
+Gaussian (offline) & $\sigma$ = 0 & 93.76 & 97.56 \\
+Gaussian (offline) & $\sigma$ = 1 & 94.64 & 98.02 \\
+Gaussian (offline) & $\sigma$ = 2 & 94.96 & 98.30 \\
+Gaussian (offline) & $\sigma$ = 3 & 95.24 & 98.60 \\
+Gaussian (offline) & $\sigma$ = 5 & 95.57 & 99.37 \\
+\midrule
+EMA (causal) & $\alpha$ = 1 & 93.76 & 97.56 \\
+EMA (causal) & $\alpha$ = 0.5 & 94.70 & 98.14 \\
+EMA (causal) & $\alpha$ = 0.3 & 94.90 & 98.10 \\
+EMA (causal) & $\alpha$ = 0.1 & 93.47 & 96.48 \\
+\bottomrule
+\end{tabular}

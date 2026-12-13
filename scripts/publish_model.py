@@ -73,15 +73,7 @@ def publish_model(
     config = checkpoint.get("config")
     if not isinstance(config, dict):
         raise ValueError("Checkpoint is missing its experiment configuration.")
-    model = MNAD(
-        variant=config["variant"],
-        num_items=int(config["num_items"]),
-        fdim=int(config["fdim"]),
-        tau=float(config.get("tau", 1.0)),
-        use_memory=bool(config["use_memory"]),
-        margin=float(config.get("margin", 1.0)),
-        distance=str(config.get("distance", "mse")),
-    )
+    model = MNAD.from_config(config)
     model.load_state_dict(checkpoint["model"])
     model.eval()
 

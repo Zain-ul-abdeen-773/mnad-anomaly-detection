@@ -58,14 +58,7 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     checkpoint = load_checkpoint(args.checkpoint, device)
     config = checkpoint["config"]
-    model = MNAD(
-        variant=config["variant"],
-        num_items=config["num_items"],
-        fdim=config["fdim"],
-        tau=config.get("tau", 1.0),
-        use_memory=config["use_memory"],
-        margin=config.get("margin", 1.0),
-    ).to(device)
+    model = MNAD.from_config(config).to(device)
     model.load_state_dict(checkpoint["model"])
     result = benchmark(
         model,

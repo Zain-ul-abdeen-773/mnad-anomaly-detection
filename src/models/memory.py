@@ -86,12 +86,19 @@ class MemoryModule(nn.Module):
         return weights @ self.items
 
     def forward(self, features: torch.Tensor, update: bool = False) -> dict[str, torch.Tensor]:
+        """Losses with the old items, then (optionally) update, then read.
+
+        This is the order of the official training step. All memory maths runs
+        in fp32 even inside an autocast region: cosine similarities close to 1
+        lose too much precision in fp16, which would corrupt top-k assignment.
+        """
         batch, channels, height, width = features.shape
-        queries = self.flatten(features.float())
-        compactness, separateness, distances = self.losses(queries)
-        if update:
-            self.commit(queries)
-        retrieved = self.read(queries)
+        with torch.autocast(device_type=features.device.type, enabled=False):
+            queries = self.flatten(features.float())
+            compactness, separateness, distances = self.losses(queries)
+            if update:
+                self.commit(queries)
+            retrieved = self.read(queries)
         joined = torch.cat((queries, retrieved), dim=1)
         joined = joined.view(batch, height, width, 2 * channels)
         joined = joined.permute(0, 3, 1, 2).contiguous()

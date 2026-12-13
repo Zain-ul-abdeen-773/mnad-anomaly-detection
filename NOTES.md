@@ -3,15 +3,23 @@
 ## Current status
 
 - The eight two-epoch Level A baselines (Ped2/Avenue × prediction/reconstruction
-  × memory/no-memory) have trained and evaluated successfully. Metrics and
-  score arrays are in each `results/<run_name>/`; `results/summary.csv` and
-  `results/summary_auc.png` consolidate the measured baselines.
+  × memory/no-memory) and a matched 20-epoch Ped2 prediction pair have trained
+  and evaluated. The Level B frame AUCs are 0.9076 with memory and 0.9484
+  without memory; the Level A results remain separately reported.
+- Two extra seeds were trained and evaluated for both memory settings. The
+  three-seed means are 0.9193 ± 0.0247 (memory) and 0.9299 ± 0.0247 (no memory).
+  Score, update-policy, smoothing, ensemble, spatial and four-condition
+  robustness outputs are under `results/ablations/`.
 - Real-data EDA ran for Ped2 and Avenue and verified counts/label lengths.
   ShanghaiTech remains unavailable because the supplied archive is missing
   parts `ae` and `ag`; no extracted tree exists.
-- The one-epoch Ped2 prediction pilot remains separate. Level B, additional
-  seeds, score/update ablations, robustness, causal alert calibration and the
-  demo remain pending.
+- The one-epoch Ped2 prediction pilot remains separate. The 20-epoch memory
+  run resumed from its epoch-5 checkpoint after a Windows worker import error;
+  its combined 20 epoch log and checkpoint history are intact.
+- Calibrated Ped2/Avenue demo samples, causal alert metrics, FP32 speed results
+  and a passing ONNX check are recorded. Campus footage and Jetson results are
+  still pending data/hardware. ShanghaiTech remains unavailable because parts
+  `ae` and `ag` are missing from the supplied archive.
 - The repository is public by user request. Assignment source documents,
   datasets, credentials, checkpoints and generated result files remain excluded.
 - The NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9) ran the

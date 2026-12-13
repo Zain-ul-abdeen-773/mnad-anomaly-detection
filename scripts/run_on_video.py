@@ -27,6 +27,7 @@ from src.ext.online_score import ScoreCalibration
 from src.models.mnad import MNAD
 from src.utils.io import load_checkpoint
 from src.viz.overlays import draw_box
+from src.viz.style import INK_2, MEMORY, NO_MEMORY, apply_style
 
 
 def _source_info(source: str | Path) -> tuple[float, tuple[int, int], int | None]:
@@ -197,6 +198,41 @@ def _score_strip(
     return panel
 
 
+def _open_writer(path: Path, fps: float, size: tuple[int, int]) -> cv2.VideoWriter:
+    """Open an MP4 writer, preferring H.264 (plays in browsers) over MPEG-4 Part 2."""
+    for codec in ("avc1", "mp4v"):
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*codec), fps, size)
+        if writer.isOpened():
+            return writer
+        writer.release()
+    raise OSError(f"Could not create annotated video {path} with H.264 or MPEG-4.")
+
+
+def _save_score_curve(
+    path: Path,
+    frame_indices: np.ndarray,
+    scores: np.ndarray,
+    threshold: float,
+    alerts: list[dict[str, Any]],
+) -> None:
+    """Plot the causal score against the calibrated threshold (report style)."""
+    apply_style()
+    figure, axis = plt.subplots(figsize=(11, 3.2))
+    for row in alerts:
+        axis.axvspan(row["start_frame"], row["end_frame"], color=NO_MEMORY, alpha=0.14, linewidth=0)
+    axis.plot(frame_indices, scores, color=MEMORY, linewidth=1.8, label="Causal EMA anomaly score")
+    axis.axhline(threshold, color=INK_2, linestyle=(0, (5, 3)), linewidth=1.3,
+                 label=f"Normal-calibrated threshold ({threshold:.3f})")
+    if alerts:
+        axis.plot([], [], color=NO_MEMORY, alpha=0.35, linewidth=8, label=f"Alert interval ({len(alerts)})")
+    axis.set_xlabel("Frame index")
+    axis.set_ylabel("Calibrated score")
+    axis.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, fontsize=8, frameon=False)
+    figure.tight_layout()
+    figure.savefig(path, dpi=150)
+    plt.close(figure)
+
+
 @torch.no_grad()
 def process_video(
     source: str | Path,
@@ -221,15 +257,7 @@ def process_video(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     checkpoint = load_checkpoint(checkpoint_path, device)
     config = checkpoint["config"]
-    model = MNAD(
-        variant=config["variant"],
-        num_items=int(config["num_items"]),
-        fdim=int(config["fdim"]),
-        tau=float(config.get("tau", 1.0)),
-        use_memory=bool(config["use_memory"]),
-        margin=float(config.get("margin", 1.0)),
-        distance=str(config.get("distance", "mse")),
-    ).to(device)
+    model = MNAD.from_config(config).to(device)
     model.load_state_dict(checkpoint["model"])
     model.eval()
 
@@ -368,14 +396,7 @@ def process_video(
         for row in alerts
     ]
     annotated_path = output_root / "annotated.mp4"
-    writer = cv2.VideoWriter(
-        str(annotated_path),
-        cv2.VideoWriter_fourcc(*"mp4v"),
-        fps,
-        (width, height + 60),
-    )
-    if not writer.isOpened():
-        raise OSError(f"Could not create annotated video {annotated_path}")
+    writer = _open_writer(annotated_path, fps, (width, height + 60))
     try:
         rendered = 0
         for frame_index, frame in enumerate(_iter_frames(source)):
@@ -413,18 +434,8 @@ def process_video(
         writer.release()
 
     curve_path = output_root / "score_curve.png"
-    figure, axis = plt.subplots(figsize=(11, 3.5))
-    frame_indices = np.arange(frame_offset, frame_offset + len(scores))
-    axis.plot(frame_indices, scores, label="Causal EMA anomaly score")
-    axis.axhline(threshold, color="red", linestyle="--", label="Normal-calibrated threshold")
-    for row in alerts:
-        axis.axvspan(row["start_frame"], row["end_frame"], color="red", alpha=0.15)
-    axis.set_xlabel("Frame index")
-    axis.set_ylabel("Calibrated anomaly score (unitless)")
-    axis.legend(loc="best")
-    figure.tight_layout()
-    figure.savefig(curve_path, dpi=150)
-    plt.close(figure)
+    _save_score_curve(curve_path, np.arange(frame_offset, frame_offset + len(scores)),
+                      np.asarray(scores), threshold, alerts)
     alerts_path = output_root / "alerts.jsonl"
     with alerts_path.open("w", encoding="utf-8") as handle:
         for row in alerts:

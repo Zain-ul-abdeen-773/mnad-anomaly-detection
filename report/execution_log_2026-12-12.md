@@ -1,19 +1,51 @@
-# Staged execution record — 2026-12-12
+# Staged execution record — 2026-12-12 and 2026-12-13
 
 ## Summary
 
-Local verification was completed in stages without creating a virtual
-environment. Ruff passed, all 62 CPU-accessible tests passed, the CUDA
-acceptance test passed, and a small synthetic MNAD model step ran on the GPU.
-After the benchmark frame trees became available, real-data EDA ran on Ped2 and
-Avenue, followed by all eight two-epoch Level A training/evaluation runs.
-Measured results are in `results/summary.csv`; the split ShanghaiTech archive
-remains incomplete and was not used.
+The original local verification and eight-run Level A baseline history is
+recorded below. On 2026-12-13, the matched 20-epoch Ped2 prediction pair,
+additional seeds, score/update/spatial/smoothing/ensemble analyses, corruption
+stress tests, alert calibration, demo samples, speed benchmarks and ONNX parity
+check were completed. Current outcomes are summarized in `report.md` and
+`EXPERIMENT_LOG.md`. The supplied ShanghaiTech archive remains incomplete and
+campus/Jetson data and hardware remain unavailable.
 
-**Still not run:** Level B training, additional seeds, extended score/update,
-robustness and online-alert experiments, registry publishing, and GitHub
-Actions workflows. The initial environment and acquisition observations below
-are historical and are kept to document how the data became available.
+The 62 CPU-accessible tests and CUDA acceptance test noted below are from the
+earlier staged setup; the test suite was not rerun during the extended runs.
+
+## Extended execution — 2026-12-13
+
+- Trained `ped2_pred_mem_e20_s2020` and `ped2_pred_nomem_e20_s2020` for 20
+  epochs, seed 2020, batch size 4, using only Ped2 training frames. Selected
+  checkpoints are at epochs 1, 2, 3, 5, 10 and 20. The memory run resumed from
+  its completed epoch-5 checkpoint after a Windows worker import error; the
+  source package was restored and epochs 6–20 completed. Total training time
+  summed from epoch logs: 52.9 minutes (memory), 45.8 minutes (no memory).
+- Evaluated epoch 20 on the fixed Ped2 test split: memory AUC 0.907566 / macro
+  AUC 0.963158; no-memory AUC 0.948438 / macro AUC 0.979621.
+- Trained and evaluated two additional two-epoch seeds (2021, 2022) for both
+  Ped2 prediction variants. Three-seed means/sample standard deviations:
+  memory 0.919324 ± 0.024672; no memory 0.929859 ± 0.024742.
+- Evaluated epochs 1, 2, 3, 5, 10 and 20 for each Level B model. CSV curves and
+  plots are under `results/ablations/A10/`.
+- Level B update policies: gated 0.907566, updates disabled 0.890645, memory
+  reset per video 0.903128. Spatial scoring (global/local/mixed):
+  0.907566/0.914373/0.927056 using patch 32, stride 16, top-k 10%.
+- Ran Ped2 corruption conditions on both Level B epoch-20 models: Gaussian
+  noise sigma 0.05, brightness ×1.25, 5×5 blur and JPEG quality 30. Results
+  are in `results/ablations/E4.csv`; perturbed trees were temporary and removed.
+- Rendered the Level B architecture, memory-response, training, failure-case,
+  and AUC figures under `report/figures/`.
+- Calibrated Ped2 Level B and Avenue Level A sample paths on their first two
+  normal training videos. The Ped2 99.5th-percentile / 0.5-second alert setting
+  detected 4/12 labeled test segments with zero false alerts over 0.00670
+  normal hours; this duration is too small for a reliable FA/h claim.
+- Model-only FP32 benchmarks (RTX 4050, 30 warmups / 200 iterations): Ped2
+  memory 71.49 FPS, Ped2 no-memory 77.48 FPS, Avenue memory 71.42 FPS.
+- ONNX export and CPU parity passed for one normal Ped2 training window. Demo
+  GIF/annotated outputs exist for Ped2 Level B and Avenue Level A.
+- Registry publishing and GitHub Actions workflows were not dispatched. No
+  external package installs or data downloads were used during this stage.
 
 ## Environment observed
 

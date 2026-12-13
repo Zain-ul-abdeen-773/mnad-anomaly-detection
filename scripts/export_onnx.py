@@ -10,6 +10,7 @@ import onnxruntime as ort
 import torch
 from torch import nn
 
+from src.data.dataset import list_frames, list_videos, load_frame
 from src.models.mnad import MNAD
 from src.utils.io import load_checkpoint
 
@@ -36,27 +37,33 @@ def main() -> None:
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--output", type=Path, default=Path("mnad.onnx"))
     parser.add_argument("--opset", type=int, default=17)
+    parser.add_argument("--dataset-root", type=Path, default=Path("dataset"))
     args = parser.parse_args()
     if args.opset < 13:
         raise ValueError("Use ONNX opset 13 or newer.")
     device = torch.device("cpu")
     checkpoint = load_checkpoint(args.checkpoint, device)
     config = checkpoint["config"]
-    model = MNAD(
-        variant=config["variant"],
-        num_items=config["num_items"],
-        fdim=config["fdim"],
-        tau=config.get("tau", 1.0),
-        use_memory=config["use_memory"],
-        margin=config.get("margin", 1.0),
-    ).to(device)
+    model = MNAD.from_config(config).to(device)
     model.load_state_dict(checkpoint["model"])
     model.eval()
     channels = 12 if config["variant"] == "pred" else 3
-    dummy = torch.randn(1, channels, 256, 256)
+    # Use an ordinary normal-training window in the model's actual input domain
+    # for parity. Unbounded random tensors can trigger different saturated
+    # decoder paths and do not represent the frames this model consumes.
+    training_dir = args.dataset_root / config["dataset"] / "training" / "frames"
+    videos = list_videos(training_dir)
+    if not videos:
+        raise FileNotFoundError(f"No training videos found under {training_dir}")
+    frames = list_frames(training_dir / videos[0])[: int(config["t_length"])]
+    window = torch.cat([load_frame(path, int(config["img_size"])) for path in frames])
+    dummy = window[:channels].unsqueeze(0)
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    wrapper = ExportWrapper(model)
+    with torch.no_grad():
+        expected = wrapper(dummy)
     torch.onnx.export(
-        ExportWrapper(model),
+        wrapper,
         dummy,
         args.output,
         opset_version=args.opset,
@@ -66,8 +73,6 @@ def main() -> None:
     session = ort.InferenceSession(
         str(args.output), providers=["CPUExecutionProvider"]
     )
-    with torch.no_grad():
-        expected = ExportWrapper(model)(dummy)
     actual = session.run(
         ["out", "dist_map"], {"x": dummy.cpu().numpy()}
     )
@@ -79,7 +84,7 @@ def main() -> None:
     if maximum_difference >= 1e-3:
         raise RuntimeError(
             f"ONNX parity check failed: max absolute difference "
-            f"{maximum_difference:.6g} >= 1e-3"
+            f"{maximum_difference:.6g} >= 1e-3; outputs: {differences}"
         )
     print(f"Exported ONNX model to {args.output}")
 

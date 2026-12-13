@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
@@ -25,10 +28,7 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     checkpoint = load_checkpoint(args.checkpoint, device)
     config = checkpoint["config"]
-    model = MNAD(variant=config["variant"], num_items=int(config["num_items"]),
-                 fdim=int(config["fdim"]), tau=float(config.get("tau", 1.0)),
-                 use_memory=bool(config["use_memory"]),
-                 margin=float(config.get("margin", 1.0))).to(device)
+    model = MNAD.from_config(config).to(device)
     model.load_state_dict(checkpoint["model"])
     model.eval()
 
@@ -66,21 +66,25 @@ def main() -> None:
                         attention.max(axis=0)))
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    fig, axes = plt.subplots(len(samples), 3, figsize=(9, max(3, 2.5 * len(samples))),
+    fig, axes = plt.subplots(len(samples), 3, figsize=(11, max(4, 3.0 * len(samples))),
                              squeeze=False)
     for row, (video, frame, anomaly, image, assignment, attention) in enumerate(samples):
         axes[row, 0].imshow(image)
-        axes[row, 0].set_title(f"{video} frame {frame} · {'anomaly label' if anomaly else 'normal label'}")
+        label = "anomaly label" if anomaly else "normal label"
+        axes[row, 0].set_title(f"{video} frame {frame} · {label}", fontsize=9, pad=4)
         axes[row, 1].imshow(image)
         axes[row, 1].imshow(assignment, cmap="tab20", alpha=0.55,
                             interpolation="nearest")
-        axes[row, 1].set_title("Nearest memory item")
-        axes[row, 2].imshow(attention, cmap="magma", vmin=0, vmax=1)
-        axes[row, 2].set_title("Maximum item attention")
+        axes[row, 1].set_title("Nearest memory item", fontsize=9, pad=4)
+        low, high = float(attention.min()), float(attention.max())
+        axes[row, 2].imshow(attention, cmap="magma", vmin=low,
+                            vmax=max(high, low + 1e-6))
+        axes[row, 2].set_title("Max item attention (local scale)", fontsize=9, pad=4)
         for axis in axes[row]:
             axis.axis("off")
-    fig.suptitle("Memory responses on labeled Ped2 test frames (descriptive only)")
-    fig.tight_layout()
+    fig.suptitle("Memory responses on labeled Ped2 test frames (descriptive only)",
+                 fontsize=12, y=0.998)
+    fig.tight_layout(rect=(0, 0, 1, 0.99), h_pad=1.0)
     fig.savefig(args.output, dpi=160)
     plt.close(fig)
 

@@ -6,7 +6,7 @@ import argparse
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 import torch
@@ -23,8 +23,9 @@ from src.eval.scores import (
 )
 from src.ext.local_score import local_psnr, topk_mean
 from src.ext.persistence import smooth_ema, smooth_gaussian
-from src.models.mnad import MNAD
-from src.utils.io import load_checkpoint, save_json
+from src.eval.scores import minmax
+from src.models.mnad import MNAD, load_model
+from src.utils.io import save_json
 
 
 @torch.no_grad()
@@ -38,9 +39,25 @@ def run_video(
     patch: int = 32,
     stride: int = 16,
     topk_fraction: float = 0.10,
+    sweep_patches: Sequence[int] = (),
+    sweep_fractions: Sequence[float] = (),
+    amp: bool = False,
 ) -> dict[str, np.ndarray | None]:
-    """Score one video in order and optionally update memory after scoring."""
+    """Score one video in order and optionally update memory after scoring.
+
+    ``sweep_patches``/``sweep_fractions`` additionally record worst-patch PSNR
+    and top-k distance for every listed setting in the same pass (keys
+    ``local_psnr_p<patch>`` and ``topk_dist_f<frac>``), so the E1 sweep reuses
+    this evaluator instead of a second implementation. Sweep patches use
+    stride = patch // 2. ``amp`` runs the network under fp16 autocast (CUDA
+    only); the memory maths itself always stays in fp32.
+    """
     model.eval()
+    use_amp = amp and device.type == "cuda"
+    sweep: dict[str, list[float]] = {
+        **{f"local_psnr_p{size}": [] for size in sweep_patches},
+        **{f"topk_dist_f{fraction:g}": [] for fraction in sweep_fractions},
+    }
     psnrs: list[float] = []
     distances: list[float] = []
     local_psnrs: list[float] = []
@@ -52,8 +69,9 @@ def run_video(
             inputs, target = window[:, :12], window[:, 12:]
         else:
             inputs, target = window, window
-        output = model(inputs, update_memory=False)
-        prediction = output["out"]
+        with torch.autocast(device_type=device.type, enabled=use_amp):
+            output = model(inputs, update_memory=False)
+        prediction = output["out"].float()
         mse = F.mse_loss((prediction + 1.0) / 2.0, (target + 1.0) / 2.0)
         psnrs.append(float(psnr_from_mse(float(mse))))
         if output["dist"] is not None:
@@ -61,6 +79,15 @@ def run_video(
             topk_distances.append(topk_mean(output["dist_map"], topk_fraction))
         if score_mode in {"local", "mixed"}:
             local_psnrs.append(local_psnr(prediction, target, patch, stride))
+        for size in sweep_patches:
+            sweep[f"local_psnr_p{size}"].append(
+                local_psnr(prediction, target, size, max(1, size // 2))
+            )
+        if output["dist_map"] is not None:
+            for fraction in sweep_fractions:
+                sweep[f"topk_dist_f{fraction:g}"].append(
+                    topk_mean(output["dist_map"], fraction)
+                )
         if (
             allow_memory_update
             and model.use_memory
@@ -79,6 +106,11 @@ def run_video(
         "topk_dist": np.asarray(topk_distances, dtype=np.float64)
         if topk_distances
         else None,
+        **{
+            key: np.asarray(values, dtype=np.float64)
+            for key, values in sweep.items()
+            if values
+        },
     }
 
 
@@ -91,7 +123,7 @@ def _score_video(
     assert dist is None or isinstance(dist, np.ndarray)
     global_score = video_anomaly_score(psnr, dist, score_lambda)
     if score_mode == "global":
-        return global_score, 1.0 - _normalize(psnr), _normalize(dist) if dist is not None else None
+        return global_score, 1.0 - minmax(psnr), minmax(dist) if dist is not None else None
 
     local_psnr_values = raw["local_psnr"]
     topk_values = raw["topk_dist"]
@@ -102,24 +134,17 @@ def _score_video(
     if score_mode == "local":
         return (
             local_score,
-            1.0 - _normalize(local_psnr_values),
-            _normalize(local_dist) if local_dist is not None else None,
+            1.0 - minmax(local_psnr_values),
+            minmax(local_dist) if local_dist is not None else None,
         )
     return (
         0.5 * (global_score + local_score),
-        0.5 * (1.0 - _normalize(psnr) + 1.0 - _normalize(local_psnr_values)),
+        0.5 * (1.0 - minmax(psnr) + 1.0 - minmax(local_psnr_values)),
         _average_optional(
-            _normalize(dist) if dist is not None else None,
-            _normalize(local_dist) if local_dist is not None else None,
+            minmax(dist) if dist is not None else None,
+            minmax(local_dist) if local_dist is not None else None,
         ),
     )
-
-
-def _normalize(values: np.ndarray | None) -> np.ndarray:
-    if values is None:
-        raise ValueError("Cannot normalize a missing score signal.")
-    lower, upper = values.min(), values.max()
-    return (values - lower) / (upper - lower + 1e-8)
 
 
 def _average_optional(
@@ -146,6 +171,10 @@ def evaluate_checkpoint(
     smoothing: str = "none",
     smoothing_sigma: float = 2.0,
     smoothing_alpha: float = 0.3,
+    distance: str | None = None,
+    sweep_patches: Sequence[int] = (),
+    sweep_fractions: Sequence[float] = (),
+    amp: bool = False,
 ) -> dict[str, Any]:
     """Evaluate one checkpoint and persist metrics and per-frame score arrays."""
     if score_mode not in {"global", "local", "mixed"}:
@@ -153,22 +182,8 @@ def evaluate_checkpoint(
     if smoothing not in {"none", "gaussian", "ema"}:
         raise ValueError("smoothing must be none, gaussian or ema.")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    checkpoint = load_checkpoint(checkpoint_path, device)
-    config = checkpoint.get("config")
-    if not isinstance(config, dict):
-        raise ValueError("Checkpoint does not contain its model configuration.")
-    model = MNAD(
-        variant=config["variant"],
-        num_items=int(config["num_items"]),
-        fdim=int(config["fdim"]),
-        tau=float(config.get("tau", 1.0)),
-        use_memory=bool(config["use_memory"]),
-        margin=float(config.get("margin", 1.0)),
-        distance=str(config.get("distance", "mse")),
-    ).to(device)
-    model.load_state_dict(checkpoint["model"])
-    if model.use_memory and model.memory is not None and "memory.items" not in checkpoint["model"]:
-        raise ValueError("Checkpoint is missing memory.items.")
+    model, checkpoint = load_model(checkpoint_path, device, distance=distance)
+    config = checkpoint["config"]
 
     test_dir = Path(dataset_root) / config["dataset"] / "testing" / "frames"
     names = list_videos(test_dir)
@@ -211,6 +226,9 @@ def evaluate_checkpoint(
             patch,
             stride,
             topk_fraction,
+            sweep_patches,
+            sweep_fractions,
+            amp,
         )
         total_seconds += time.perf_counter() - started
         score, psnr_only, dist_only = _score_video(
@@ -263,6 +281,8 @@ def evaluate_checkpoint(
         "smoothing_alpha": smoothing_alpha if smoothing == "ema" else None,
         "memory_update": allow_memory_update,
         "reset_per_video": reset_per_video,
+        "distance": model.memory.distance if model.memory is not None else None,
+        "amp": bool(amp and device.type == "cuda"),
         "seconds_per_frame": total_seconds / len(all_scores),
         "fps": len(all_scores) / total_seconds if total_seconds > 0 else None,
     }
@@ -305,6 +325,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--smoothing-sigma", type=float, default=2.0)
     parser.add_argument("--smoothing-alpha", type=float, default=0.3)
+    parser.add_argument(
+        "--distance",
+        choices=("mse", "l2"),
+        default=None,
+        help="Override the test-time feature distance D_t (ablation A7).",
+    )
+    parser.add_argument(
+        "--sweep-patches", default="", help="E1 sweep, e.g. 16,32,64 (stride = patch/2)."
+    )
+    parser.add_argument(
+        "--sweep-fractions", default="", help="E1 sweep, e.g. 1.0,0.5,0.25,0.1,0.05."
+    )
+    parser.add_argument(
+        "--amp", action="store_true", help="fp16 autocast inference (CUDA only)."
+    )
     return parser
 
 
@@ -324,6 +359,10 @@ def main() -> None:
         args.smoothing,
         args.smoothing_sigma,
         args.smoothing_alpha,
+        args.distance,
+        [int(value) for value in args.sweep_patches.split(",") if value],
+        [float(value) for value in args.sweep_fractions.split(",") if value],
+        args.amp,
     )
     print(json.dumps(metrics, indent=2))
 

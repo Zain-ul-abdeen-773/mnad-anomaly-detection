@@ -24,7 +24,7 @@ def main() -> None:
             rows = list(csv.DictReader(handle))
         epoch_rows = [row for row in rows if row["iteration"] == "epoch_end"]
         step_rows = [row for row in rows if row["iteration"] != "epoch_end"]
-        label = path.parent.name
+        label = path.stem.removeprefix("train-").removesuffix("-resume")
         axes[0].plot([int(row["epoch"]) for row in epoch_rows],
                      [float(row["loss"]) for row in epoch_rows], marker="o", label=label)
         if step_rows and any(row["max_item_share"] for row in step_rows):

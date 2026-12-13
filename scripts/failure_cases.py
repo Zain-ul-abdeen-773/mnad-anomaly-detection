@@ -24,8 +24,6 @@ def main() -> None:
     parser.add_argument("--per-class", type=int, default=3)
     args = parser.parse_args()
     with np.load(args.scores, allow_pickle=False) as archive:
-        labels = archive["labels"].reshape(-1)
-        scores = archive["scores"].reshape(-1)
         score_arrays = {key: archive[key] for key in archive.files if key.endswith("__score")}
     official = np.load(args.labels).reshape(-1)
     test_root = args.dataset_root / "ped2" / "testing" / "frames"
@@ -34,7 +32,6 @@ def main() -> None:
     offset = 0
     rows = []
     for video, length in zip(videos, lengths):
-        paths = list_frames(test_root / video)
         values = score_arrays[f"{video}__score"]
         local_labels = official[offset + 4:offset + length]
         if len(values) != len(local_labels):

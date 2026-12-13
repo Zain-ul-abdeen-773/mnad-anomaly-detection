@@ -90,15 +90,7 @@ def train(
     if len(loader) == 0:
         raise ValueError("Training data has fewer windows than one full batch.")
 
-    model = MNAD(
-        variant=config["variant"],
-        num_items=int(config["num_items"]),
-        fdim=int(config["fdim"]),
-        tau=float(config.get("tau", 1.0)),
-        use_memory=bool(config["use_memory"]),
-        margin=float(config.get("margin", 1.0)),
-        distance=str(config.get("distance", "mse")),
-    ).to(device)
+    model = MNAD.from_config(config).to(device)
     optimizer = torch.optim.Adam(
         model.parameters(),
         lr=float(config["lr"]),
@@ -128,7 +120,7 @@ def train(
             generator.set_state(saved["data_loader_generator_state"].cpu())
 
     use_amp = bool(config.get("amp", False)) and device.type == "cuda"
-    scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     variant_is_prediction = config["variant"] == "pred"
     maximum_iterations = max_iters
     total_iterations = 0

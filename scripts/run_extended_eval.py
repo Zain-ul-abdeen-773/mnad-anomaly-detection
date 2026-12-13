@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -22,19 +23,23 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
 
+    default_metrics_path = Path("results") / args.checkpoint.parent.name / "metrics.json"
     for name, update, reset in (
         ("gated_update", True, False),
         ("no_update", False, False),
         ("reset_per_video", True, True),
     ):
-        metrics = evaluate_checkpoint(
-            args.checkpoint,
-            args.dataset_root,
-            args.labels,
-            output_dir=args.output / "A5_runs" / name,
-            allow_memory_update=update,
-            reset_per_video=reset,
-        )
+        if name == "gated_update" and default_metrics_path.is_file():
+            metrics = json.loads(default_metrics_path.read_text(encoding="utf-8"))
+        else:
+            metrics = evaluate_checkpoint(
+                args.checkpoint,
+                args.dataset_root,
+                args.labels,
+                output_dir=args.output / "A5_runs" / name,
+                allow_memory_update=update,
+                reset_per_video=reset,
+            )
         rows.append({"policy": name, "auc": metrics["auc"],
                      "macro_auc": metrics["macro_auc"],
                      "scored_frames": metrics["scored_frames"]})
@@ -53,16 +58,19 @@ def main() -> None:
 
     spatial_rows = []
     for mode in ("global", "local", "mixed"):
-        metrics = evaluate_checkpoint(
-            args.checkpoint,
-            args.dataset_root,
-            args.labels,
-            output_dir=args.output / "E1_runs" / mode,
-            score_mode=mode,
-            patch=32,
-            stride=16,
-            topk_fraction=0.10,
-        )
+        if mode == "global" and default_metrics_path.is_file():
+            metrics = json.loads(default_metrics_path.read_text(encoding="utf-8"))
+        else:
+            metrics = evaluate_checkpoint(
+                args.checkpoint,
+                args.dataset_root,
+                args.labels,
+                output_dir=args.output / "E1_runs" / mode,
+                score_mode=mode,
+                patch=32,
+                stride=16,
+                topk_fraction=0.10,
+            )
         spatial_rows.append({"score_mode": mode, "patch": 32, "stride": 16,
                              "topk_fraction": 0.10, "auc": metrics["auc"],
                              "macro_auc": metrics["macro_auc"]})
