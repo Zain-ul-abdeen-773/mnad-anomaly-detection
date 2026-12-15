@@ -57,6 +57,7 @@ def strip_tex(text: str) -> str:
     """Remove comments, verbatim blocks, file paths, labels and references."""
     text = re.sub(r"(?<!\\)%.*", "", text)
     text = re.sub(r"\\begin\{verbatim\}.*?\\end\{verbatim\}", "", text, flags=re.S)
+    text = re.sub(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}", "", text, flags=re.S)
     for command in ("file", "tabsrc", "src", "label", "ref", "cref", "Cref", "cite", "url", "texttt",
                     "input", "includegraphics", "bibitem", "usepackage", "definecolor", "graphicspath"):
         text = re.sub(rf"\\{command}(\[[^\]]*\])?\{{[^{{}}]*\}}", "", text)

@@ -173,10 +173,10 @@ In the room & Answer in three steps: the direct answer, the number, where it is 
 \subsection*{Suggested split for the three of us}
 \begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}lX@{}}
 \toprule
-Speaker 1 & The problem and the model: Parts I and II; report Chapters~\ref*{R-ch:intro}--\ref*{R-ch:method}. \\
-Speaker 2 & The experiments: Parts III and IV up to the extensions; report Chapters~\ref*{R-ch:setup}--\ref*{R-ch:extensions}. \\
+Speaker 1 & The problem and the model: Parts I and II; report Sections~\ref*{R-ch:intro}--\ref*{R-ch:background}. \\
+Speaker 2 & The experiments: Parts III and IV up to the extensions; report Sections~\ref*{R-ch:results}--\ref*{R-ch:extensions}. \\
 Speaker 3 & The live detector, the system and the demo: the rest of Part IV and Part V; report
-            Chapters~\ref*{R-ch:stream}--\ref*{R-ch:discussion}. \\
+            Sections~\ref*{R-ch:stream}, \ref*{R-ch:api}, \ref*{R-ch:system} and~\ref*{R-ch:conclusion}. \\
 \bottomrule
 \end{tabularx}
 Everyone must be able to give the pitch, explain the headline table and answer the trap questions.
@@ -455,7 +455,7 @@ matched pair by \memGainMin{} to \memGainMax{} points with seed 2020.}
 \seedNomemMean{} against \seedMemMean.}
 {``Changing only the random seed moves the result more than the memory does, so at this budget there is no reliable memory
 gain.''}
-{Tables~\ref*{R-tab:a1} and~\ref*{R-tab:a8}, Figure~\ref*{R-fig:seeds}.}
+{Tables~\ref*{R-tab:a1} and~\ref*{R-tab:a8}, Figure~\ref*{R-fig:bootstrap}.}
 
 \Visual{bootstrap_intervals.pdf}{How sure is each number?}
 {Every AUC and every memory gain with its 95\,\% video-bootstrap interval.}
@@ -480,7 +480,7 @@ reach its published number and the memory gain disappears.''}
 compactness loss is of order $10^{-6}$, so queries sit almost on their items.}
 {``The memory did not collapse to one item, but queries sit so close to their items that the distance carries almost no
 information.''}
-{Figure~\ref*{R-fig:dynamics}.}
+{Section~\ref*{R-sec:length}.}
 
 \section{What does the work inside the score?}
 \Visual{score_decomposition.pdf}{PSNR versus memory distance}
@@ -496,7 +496,7 @@ information.''}
 upwards, so fusion helps there.}
 {``On Ped2 the memory axis is flat for both classes; on Avenue it adds separation. That is why fusion helps on Avenue and not
 on Ped2.''}
-{Figure~\ref*{R-fig:scorespace}.}
+{Figure~\ref*{R-fig:decomposition}.}
 
 \Visual{score_sweeps.pdf}{Changing the mix $\lambda$ and smoothing}
 {AUC as the weight between PSNR and distance changes (left) and with temporal smoothing (right).}
@@ -510,7 +510,7 @@ on the test set.''}
 {Freezing costs \policyNoUpdateCost{} points; the gate value matters only at the strict end; the paper's distance (L2) is
 better alone but not when fused at 20 epochs.}
 {``Keep the test-time update; the gate protects it a little. The official squared distance is the safer default.''}
-{Tables~\ref*{R-tab:a5} and~\ref*{R-tab:a7}, Figure~\ref*{R-fig:policy}.}
+{Tables~\ref*{R-tab:a5} and~\ref*{R-tab:a7}.}
 
 \Visual{retraining_ablations.pdf}{Memory size, loss weights, temperature}
 {AUC of models retrained with $M=5$, 20, 50 items, different loss weights and read temperatures.}
@@ -538,13 +538,13 @@ min-max rescaling, not of the model.''}
 {AUC when the frame is scored by its worst patch instead of its average, by patch size.}
 {Patch 32 is best; patch 16 (smaller than a cyclist) hurts. The 20-epoch model improves from \eOneGlobal{} to \eOneMixed.}
 {``Small anomalies are diluted by a whole-frame average; scoring the worst patch helps a well-trained model.''}
-{Tables~\ref*{R-tab:e1} and~\ref*{R-tab:e1sweep}, Figure~\ref*{R-fig:e1}.}
+{Tables~\ref*{R-tab:e1} and~\ref*{R-tab:e1sweep}.}
 
 \Visual{memory_assignment.pdf}{E3: what each memory item stands for}
 {For every position of the image, which memory item is nearest.}
 {Only \mqItemsUsed{} items are used: one for the walkway, one for the background. The other eight are almost never nearest.}
 {``The memory learned the layout of the scene, not what normal people look like. That explains why its distance is weak.''}
-{Figure~\ref*{R-fig:memory-assignment}, Section~\ref*{R-sec:memory}.}
+{Figure~\ref*{R-fig:localisation}, Section~\ref*{R-sec:memory}.}
 
 \Visual{localisation_maps.pdf}{E3: where each signal fires}
 {Four abnormal frames with the prediction error and the memory distance maps.}
@@ -566,7 +566,7 @@ danger for a deployment.''}
 {Ped2 changes by \onlinePedPrice{} points, Avenue by \onlineAvenuePrice.}
 {``Going live costs accuracy on Ped2, where the offline protocol was flattering, and gains on Avenue. They are different
 protocols, so the online Avenue number is not `better than the paper'.''}
-{Table~\ref*{R-tab:online}, Figure~\ref*{R-fig:online}.}
+{Table~\ref*{R-tab:online}.}
 
 \Visual{operating_curve.pdf}{Choosing a threshold}
 {Event recall (top) and false-alarm count (bottom) for each threshold percentile and persistence time.}
@@ -579,7 +579,7 @@ protocols, so the online Avenue number is not `better than the paper'.''}
 {Event recall against false alarms per hour, one line per persistence time.}
 {On Avenue, 80\,\% recall needs \persistNoneFa{} false alarms without persistence, \persistHalfFa{} at 0.5\,s and \persistOneFa{} at 1\,s.}
 {``Persistence removes short, isolated spikes, which are most false alarms; real events last long enough to survive it.''}
-{Table~\ref*{R-tab:persistence}, Figure~\ref*{R-fig:operating-log}.}
+{Table~\ref*{R-tab:persistence}.}
 
 \Visual{localisation_alerts.pdf}{Boxes and crops}
 {Twelve alert frames chosen by a fixed rule: red box, green true region, crop below.}
@@ -593,7 +593,7 @@ protocols, so the online Avenue number is not `better than the paper'.''}
 magnitude slower.}
 {``It is real time on one laptop RTX 4050, faster than both datasets' frame rates. Not on CPU, and not measured on a
 Jetson.''}
-{Table~\ref*{R-tab:speed}, Figure~\ref*{R-fig:speed}.}
+{Table~\ref*{R-tab:speed}.}
 
 \Visual{failure_cases.pdf}{Failure cases}
 {The three highest-scoring normal frames and the three lowest-scoring abnormal frames, chosen by a rule.}
@@ -763,7 +763,7 @@ Every card gives a short, correct answer, a follow-up if pushed, and where the e
 enough labelled incidents of every kind is impractical. So the model learns only what normal footage looks like and
 flags what it cannot explain. Strictly it is one-class learning: the training set is normal, and test labels are used only
 to measure AUC.}
-{Report Chapter~\ref*{R-ch:intro} and Section~\ref*{R-sec:datasets}; training reads only training videos.}
+{Report Section~\ref*{R-ch:intro} and Section~\ref*{R-sec:datasets}; training reads only training videos.}
 
 \QA{What is the weakness of a plain autoencoder or predictor?}
 {Convolutional networks generalise too well: they can reconstruct or predict abnormal content too, so the error gap
@@ -771,7 +771,7 @@ between normal and abnormal frames shrinks. MNAD's idea is to give the decoder n
 abnormal frames are rebuilt worse and also sit far from every prototype.
 \Push MNAD \emph{concatenates} the memory read with the query rather than replacing it, so the decoder can still use the
 query directly. Our A9 and E3 results suggest that is exactly what happens on Ped2 prediction (Q24).}
-{Report Chapters~\ref*{R-ch:intro}--\ref*{R-ch:background}; A9 (Table~\ref*{R-tab:a9}), E3 (Figure~\ref*{R-fig:memoryspace}).}
+{Report Sections~\ref*{R-ch:intro}--\ref*{R-ch:background}; A9 (Table~\ref*{R-tab:a9}), E3 (Figure~\ref*{R-fig:memoryspace}).}
 
 \QA{Why is each model tied to one camera?}
 {Normal is defined by the training footage of one scene: walkway, angle, typical traffic. A new camera has a different
@@ -784,14 +784,14 @@ normal, so the model and its calibration must be retrained or at least recalibra
 {Ten item vectors of size 512, L2-normalised, stored as a buffer. Every spatial position of the encoder output is a
 query. The read computes the cosine similarity of each query with each item, applies a softmax over the items, and
 returns the weighted mix of items. The decoder receives the query and the read concatenated, $2\times512$ channels.}
-{Report Chapter~\ref*{R-ch:method}; Figure~\ref*{R-fig:memory}.}
+{Report Section~\ref*{R-ch:method}; Figure~\ref*{R-fig:memory}.}
 
 \QA{How is the memory updated, and why without backpropagation?}
 {Each item is moved towards the queries whose nearest item it is, with weights from a softmax over queries rescaled by
 their maximum, then renormalised. It is a running weighted average, not a gradient step. That keeps items as averages
 of real normal features, lets the memory keep adapting at test time without labels or an optimiser, and avoids the
 network pushing items to wherever minimises the loss.}
-{Report Chapter~\ref*{R-ch:method}; Table~\ref*{R-tab:deviations} rows ``Update weights'' and ``Training update''.}
+{Report Section~\ref*{R-ch:method}; Table~\ref*{R-tab:deviations} rows ``Update weights'' and ``Training update''.}
 
 \QA{Why two memory losses?}
 {Compactness pulls each query onto its nearest item, so normal features cluster tightly around prototypes and a test
@@ -799,7 +799,7 @@ query far from every item looks abnormal. Separateness, a triplet loss with marg
 a margin further away, so items stay distinct and do not all merge into one. Without it the memory could collapse.
 \Push The official code uses MSE (mean) for compactness and \texttt{TripletMarginLoss}, not the sums written in the
 paper; we follow the code because the published hyper-parameters were tuned with it.}
-{Report Chapter~\ref*{R-ch:method}; Table~\ref*{R-tab:deviations}.}
+{Report Section~\ref*{R-ch:method}; Table~\ref*{R-tab:deviations}.}
 
 \QA{Why $M=10$ items? Did you try others?}
 {It is the paper's setting. We retrained with $M=5$, 20 and 50 (A2): \retrainMFive, \retrainMTwenty{} and \retrainMFifty{}
@@ -808,7 +808,7 @@ and uses \useMTwentyItems{} of its items, against \usePaperItems{} of ten. Every
 (\seedBandWidth{} points), so the honest claim is ``$M=10$ is not obviously wrong, $M=5$ is too small''.
 \Push Across A2, A3 and A6 the PSNR-only AUC barely moves (\retrainPsnrMin--\retrainPsnrMax): the memory settings act only
 through the distance term.}
-{A2 (Table~\ref*{R-tab:a2}, Figures~\ref*{R-fig:retraining} and~\ref*{R-fig:memory-usage-ablations}).}
+{A2 (Table~\ref*{R-tab:a2}, Figure~\ref*{R-fig:retraining}).}
 
 \QA{What do the memory-loss weights and the temperature do?}
 {A3: a smaller weight than the paper's is better ($\lambda_c=\lambda_s=0.01$: \retrainLamHundredth), and $\lambda=1$ pushes
@@ -833,7 +833,7 @@ with the updated items. We match that order.}
 {MemAE reads memory once per image and \emph{replaces} the feature with the read, training the items by gradient.
 MNAD reads per spatial query, \emph{concatenates} the read with the query, updates the items with a non-gradient rule at
 training and test time, and adds compactness and separateness losses.}
-{Report Chapter~\ref*{R-ch:background}.}
+{Report Section~\ref*{R-ch:background}.}
 
 \subsection*{The anomaly score}
 
@@ -860,7 +860,7 @@ The updated memory carries over from frame to frame and video to video.
 \Push A5 tested it: freezing the memory costs \policyNoUpdateCost{} points and resetting it per video
 \policyResetCost{}. $\gamma=0.005$ behaves like no update (\policyGammaLowAuc), $\gamma=0.02$ like the paper
 (\policyGammaHighAuc), and no threshold costs \policyUngatedCost{} points: keep the update, the gate helps a little.}
-{Report Chapter~\ref*{R-ch:method}; A5 (Table~\ref*{R-tab:a5}).}
+{Report Section~\ref*{R-ch:method}; A5 (Table~\ref*{R-tab:a5}).}
 
 \QA{Why PSNR rather than raw MSE?}
 {PSNR is the log of the inverse MSE, so within a video it ranks frames identically, but its log scale compresses very
@@ -894,7 +894,7 @@ random normal frame. It needs no threshold, and it is not fooled by class imbala
 {The frame AUC pools all videos, so it rewards a model whose scores happen to be on the same scale across videos. The
 macro AUC averages per-video AUCs over two-class videos and asks only whether each video's anomalies rank above its own
 normal frames. The two can disagree (for example E1 local scoring raises frame AUC but lowers macro AUC).}
-{Table~\ref*{R-tab:e1}; Figure~\ref*{R-fig:pervideo}.}
+{Table~\ref*{R-tab:e1}; Figure~\ref*{R-fig:timelines}.}
 
 \QA{Why are your numbers below the paper's?}
 {Mainly budget: 2 epochs against the paper's 60 (Level A); we land \paperGapMin{} to \paperGapMax{} points below.
@@ -928,7 +928,7 @@ seeds (\seedGainMin{} to \seedGainMax). Following the brief's rule we report ``n
 budget''.
 \Push Switching memory off also changes the decoder width and the loss, so this is a comparison of two
 configurations, not a single-parameter intervention.}
-{A1 (Table~\ref*{R-tab:a1}), A8 (Table~\ref*{R-tab:a8}, Figure~\ref*{R-fig:seeds}).}
+{A1 (Table~\ref*{R-tab:a1}), A8 (Table~\ref*{R-tab:a8}, Figure~\ref*{R-fig:bootstrap}).}
 
 \QA{How do you know a difference of two AUC points is not noise?}
 {We bootstrap over test videos (\bootResamples{} resamples, the same videos for both models of a pair) and report a
@@ -953,7 +953,7 @@ high. One seed only, so this cannot rule out a small gain, but the paper's gap (
 \epochTwoOfTwentyMem{} and \epochFiveMem{} over its saved checkpoints. Its training loss is noisier, and the memory
 distance alone falls to chance (\distaucPedPredMemTwenty). Our reading is that the memory terms and the moving items make
 optimisation unstable at this learning rate. That is a hypothesis: we have one 20-epoch run per model.}
-{A10 (Figure~\ref*{R-fig:epochs}), Figure~\ref*{R-fig:dynamics}, Table~\ref*{R-tab:a9}.}
+{A10 (Figure~\ref*{R-fig:epochs}), Table~\ref*{R-tab:a10long}, Table~\ref*{R-tab:a9}.}
 
 \QA{What does the memory actually store?}
 {\label{q:memory-store}A spatial layout code. Only \memItemsUsed{} of \memItemsTotal{} items are used (\memTopShare\,\% and
@@ -966,7 +966,7 @@ from their item than queries at the same positions in normal frames (AUC \mqNear
 \mqProbeAuc). It is local and tiny, so the frame-wide mean dilutes it.
 \Push The memory did not collapse to a single item: the busiest-item share settles at \itemShareLast, under the
 0.9 warning level, and items are mutually dissimilar (mean off-diagonal cosine \memOffDiagTwo).}
-{E3 (Figures~\ref*{R-fig:memoryspace}--\ref*{R-fig:memory-query}); \file{results/analysis/memory\_query\_space.json}.}
+{E3 (Figures~\ref*{R-fig:memoryspace} and~\ref*{R-fig:localisation}); \file{results/analysis/memory\_query\_space.json}.}
 
 \QA{Which score component carries the result?}
 {For prediction, PSNR. Ped2 prediction: PSNR alone \lambdaOneAuc, distance alone \lambdaZeroAuc, fused \lambdaDefaultAuc.
@@ -1029,7 +1029,7 @@ on Avenue (\onlineAvenueOffline{} $\rightarrow$ \onlineAvenueOnline). Our hypoth
 separately tested: per-video stretching flatters the offline score on mostly-abnormal Ped2, while on mostly-normal
 Avenue fixed bounds are a fairer common scale.
 \Push The Avenue online number is not ``better than the paper'': it is a different protocol.}
-{Table~\ref*{R-tab:online}, Figure~\ref*{R-fig:online}.}
+{Table~\ref*{R-tab:online}.}
 
 \QA{How is an alert raised, and how fast?}
 {An alert starts when the smoothed score stays above the threshold for a persistence window (0.3, 0.5 or 1\,s). It
@@ -1039,14 +1039,14 @@ the delay is longer: a median \latPedMedian\,s on Ped2 and \latAvenueMedian\,s o
 causal score crosses the strict P99.5 threshold well after onset.
 \Push Persistence is worth that delay: on Avenue, reaching 80\,\% event recall costs \persistNoneFa{} false alarms
 without it, \persistHalfFa{} at 0.5\,s and \persistOneFa{} at 1\,s.}
-{Section~\ref*{R-sec:persistence}; Figures~\ref*{R-fig:operating-log} and~\ref*{R-fig:latency}, Table~\ref*{R-tab:persistence}.}
+{Section~\ref*{R-sec:persistence}; Figure~\ref*{R-fig:operating}, Table~\ref*{R-tab:persistence}.}
 
 \QA{Which threshold would you deploy?}
 {Not the current default. P99.5 at 0.5\,s raises no false alarm but catches only \opPedDefaultDetected/\opPedEvents{}
 events on Ped2 and \opAvenueDefaultDetected/\opAvenueEvents{} on Avenue. On Avenue, P95 catches
 \opAvenueMiddleDetected/\opAvenueEvents{} with \opAvenueMiddleFa{} false alarms in \opAvenueNormalSeconds\,s. The right point
 is a site decision; we would choose it on a separate validation recording, not on the test set.}
-{Figure~\ref*{R-fig:operating}; Tables~\ref*{R-tab:operating} and \ref*{R-tab:operating-full}.}
+{Figure~\ref*{R-fig:operating}; Table~\ref*{R-tab:operating}.}
 
 \QA{How reliable are your false-alarm rates?}
 {Not very, and we say so. The benchmarks contain \opPedNormalSeconds\,s (Ped2) and \opAvenueNormalSeconds\,s (Avenue)
@@ -1059,7 +1059,7 @@ the rate. Ped2 durations also assume 15\,fps, because Ped2 ships as frames.}
 pipeline (decode, score, localise, write H.264) at \fpsEndToEnd{} frames/s, above the 15\,fps target and Avenue's
 25\,fps. CPU is not viable (\fpsCpu{} frames/s, ONNX \fpsOnnx). Jetson is \notrun: we have no device. The paper's
 67\,fps was measured on a different GPU and is not comparable.}
-{Table~\ref*{R-tab:speed}, Figure~\ref*{R-fig:speed}.}
+{Table~\ref*{R-tab:speed}.}
 
 \QA{Why does fp16 change the memory model's AUC but not the other?}
 {Our explanation: the memory distance is of order $10^{-6}$, so the small rounding of the fp16 encoder's queries shifts
@@ -1077,8 +1077,7 @@ Misses happen when the anomaly is at the frame edge and the error peaks on a ped
 \Push On Avenue the centre is still on the anomaly (\locAvHit\,\% of alert frames) but IoU$\ge$0.3 drops to
 \locAvIou\,\%: the box covers the fastest-moving part of a large, close person, while the mask covers the whole
 person. The box says where to look, not the object's extent.}
-{Section~\ref*{R-sec:localisation}; Table~\ref*{R-tab:localisation}, Figures~\ref*{R-fig:localisation}, \ref*{R-fig:localisation-alerts}
-and~\ref*{R-fig:localisation-alerts-avenue}.}
+{Section~\ref*{R-sec:localisation}; Table~\ref*{R-tab:localisation}, Figures~\ref*{R-fig:localisation} and~\ref*{R-fig:localisation-alerts}.}
 
 \subsection*{Engineering and honesty}
 
@@ -1128,13 +1127,13 @@ false-alarm rates rest on very little normal footage.}
 {Train longer with a held-out validation split for checkpoint and threshold selection; run A2 and A3 to test whether a
 smaller memory or a stronger separateness loss stops the layout collapse; repeat the 20-epoch pair over seeds; record
 consented campus footage to measure real false alarms; measure on a Jetson.}
-{Report Chapter~\ref*{R-ch:discussion} (future work).}
+{Report Section~\ref*{R-ch:discussion} (future work).}
 
 \QA{Would you use MNAD in the FYP?}
 {\label{lastq}As the detection front end, yes, but for its prediction branch and the streaming pipeline around it rather than for the
 memory. The prediction error carries the score and localises the anomaly; the memory adds instability and no reliable
 gain on these benchmarks. A no-memory predictor with our calibration, EMA and persistence is the honest baseline to beat.}
-{Section~\ref*{R-sec:memory}; Chapter~\ref*{R-ch:conclusion}.}
+{Section~\ref*{R-sec:memory}; Section~\ref*{R-ch:conclusion}.}
 
 % ================================================================== traps
 \section{Trap questions}\label{traps}

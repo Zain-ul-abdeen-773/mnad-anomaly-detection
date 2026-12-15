@@ -65,6 +65,8 @@ report/latex/*.aux
 report/latex/*.log
 report/latex/*.out
 report/latex/*.toc
+report/latex/*.lof
+report/latex/*.lot
 report/latex/*.fls
 report/latex/*.fdb_latexmk
 report/latex/*.synctex.gz
