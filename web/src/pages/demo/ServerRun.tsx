@@ -32,6 +32,16 @@ export function ServerRun({ dataset: initial }: { dataset: DatasetKey }) {
     catch (e) { setConn({ state: "down", error: (e as Error).message }); }
   }, []);
   useEffect(() => { void check(base); }, [base, check]);
+  // While the server is down, keep looking quietly, so a server started after the page opened is picked up.
+  useEffect(() => {
+    if (conn.state !== "down") return;
+    const id = window.setInterval(() => {
+      health(base, AbortSignal.timeout(3000)).then((h) => setConn({ state: "up", health: h })).catch(() => undefined);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [conn.state, base]);
+  // Avenue has no server test clip: offer the upload directly.
+  useEffect(() => { setUseSample(Boolean(sample)); }, [sample]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const follow = (id: string) => {

@@ -51,15 +51,17 @@ export async function openVideo(file: File): Promise<{ video: HTMLVideoElement; 
   };
 }
 
-/** Grab frames at a fixed rate by seeking, which works the same in every browser. */
+/** Grab frames at a fixed rate by seeking, which works the same in every browser. Each seek aims at the middle
+ *  of a frame's display time: aimed at its first instant, a seek often lands on the frame before, and the
+ *  repeated frame then looks like a jolt of motion to the model. */
 export async function* videoFrames(video: HTMLVideoElement, fps: number, start: number, count: number,
                                    signal?: AbortSignal): AsyncGenerator<ImageData> {
   const { ctx } = canvas(SIZE, SIZE);
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingQuality = "low";   // bilinear, as OpenCV's INTER_LINEAR in the Python pipeline
   for (let i = 0; i < count; i++) {
     if (signal?.aborted) return;
-    const t = start + i / fps;
+    const t = start + (i + 0.5) / fps;
     if (t > video.duration) return;
     await new Promise<void>((resolve) => {
       const done = () => { video.removeEventListener("seeked", done); resolve(); };

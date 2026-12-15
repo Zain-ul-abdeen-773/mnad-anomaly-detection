@@ -18,7 +18,7 @@ configurations, plus a training-free spatial/temporal extension called
 | Viva book, from the basics (PDF) | [`report/viva_prep_guidebook.pdf`](report/viva_prep_guidebook.pdf) |
 | Web app: the trained model running in the browser, a replay of every test video, and the full analysis | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`web/`](web/)) |
 | Earlier static site, kept as a backup | `/legacy/` on the same site (source in [`docs/`](docs/)) |
-| **Live demo on this PC** (web app, models run in the browser, no internet needed) | double-click `start_demo.bat`, or `.\start_demo.ps1` (opens http://localhost:5173) |
+| **Live demo on this PC** (web app, models run in the browser, no internet needed) | double-click `start_demo.bat`, or `.\start_demo.ps1`: opens the demo page, which runs the Ped2 test clip by itself; clips for *Your own video* are in `uploads/` (made by `python -m scripts.make_upload_clips`) |
 | Operations console (live inference; needs checkpoints; backup) | `python -m demo.app` |
 | Every number, figure and check | `scripts/make_report_assets.py`, `scripts/make_figures.py`, `scripts/verify_report.py` |
 

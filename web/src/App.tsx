@@ -113,7 +113,7 @@ function Pages() {
 export default function App() {
   return (
     <ThemeProvider>
-      <HashRouter>
+      <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Nav />
         <DataProvider fallback={<div className="loading">Loading…</div>}
           failed={(m) => <div className="container page-head"><h1>Could not load the site data</h1><p className="lead">{m}</p></div>}>

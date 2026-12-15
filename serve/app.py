@@ -155,8 +155,18 @@ def decode_clip(source: Path, frames_dir: Path) -> dict[str, Any]:
     return {"frames": count, "truncated": truncated, "fps": fps}
 
 
+def is_h264(video: Path) -> bool:
+    """True when the file's video stream is H.264, which every current browser plays."""
+    capture = cv2.VideoCapture(str(video))
+    code = int(capture.get(cv2.CAP_PROP_FOURCC))
+    capture.release()
+    return "".join(chr((code >> 8 * i) & 0xFF) for i in range(4)).lower() in {"h264", "avc1"}
+
+
 def browser_playable(video: Path) -> bool:
-    """Re-encode to H.264 with ffmpeg when OpenCV could only write MPEG-4 Part 2."""
+    """Keep OpenCV's H.264 output as it is; re-encode with ffmpeg when OpenCV could only write MPEG-4 Part 2."""
+    if is_h264(video):
+        return True
     if shutil.which("ffmpeg") is None:
         return False
     target = video.with_name("h264.mp4")

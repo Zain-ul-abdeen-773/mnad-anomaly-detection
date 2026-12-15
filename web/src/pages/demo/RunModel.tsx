@@ -32,6 +32,8 @@ export default function RunModel() {
   const [engineKind, setEngineKind] = useState<"browser" | "server">("browser");
   const [gpu, setGpu] = useState<boolean | null>(null);
   useEffect(() => { let live = true; hasWebGPU().then((v) => { if (live) setGpu(v); }); return () => { live = false; }; }, []);
+  // With WebGPU a whole 150-frame upload takes seconds; on WebAssembly a frame takes seconds, so start shorter.
+  useEffect(() => { if (gpu !== null) setLimit(gpu ? 150 : 60); }, [gpu]);
   const [dataset, setDataset] = useState<DatasetKey>("ped2");
   const [source, setSource] = useState<Source>("sample");
   const [file, setFile] = useState<File | null>(null);
@@ -75,7 +77,20 @@ export default function RunModel() {
   }, [alerts]);
   useEffect(() => { if (cursor !== null) draw(cursor); }, [cursor, draw]);
 
-  useEffect(() => () => { abort.current?.abort(); engineRef.current?.dispose(); }, []);
+  // The test clip of the chosen model runs by itself when the page opens, so the demo starts without a click.
+  const autoRan = useRef<DatasetKey | null>(null);
+  useEffect(() => () => {
+    abort.current?.abort(); engineRef.current?.dispose(); engineRef.current = null; engineFor.current = null;
+    autoRan.current = null;   // StrictMode unmounts once in development; the remount must start again
+  }, []);
+  useEffect(() => {
+    if (engineKind !== "browser" || source !== "sample" || !sample.value || sample.value.dataset !== dataset) return;
+    if (autoRan.current === dataset) return;
+    autoRan.current = dataset;
+    void start();
+    // start reads the same state this effect depends on
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engineKind, source, sample.value, dataset]);
   useEffect(() => { setPercentile(calibration ? Object.keys(calibration.percentiles).includes("99.5") ? "99.5" : Object.keys(calibration.percentiles)[0] : "99.5"); }, [calibration]);
 
   const stop = () => { abort.current?.abort(); };
@@ -110,7 +125,7 @@ export default function RunModel() {
         if (!file) throw new Error("Choose a video file first.");
         const opened = await openVideo(file);
         close = opened.close;
-        total = Math.min(limit, Math.floor(opened.info.duration * fps));
+        total = Math.min(limit, Math.round(opened.info.duration * fps));
         frames = videoFrames(opened.video, fps, 0, total, controller.signal);
       }
       const state: Run = { frames: total, scores: Array(total).fill(null), raw: Array(total).fill(null), truth, fps,
@@ -176,7 +191,7 @@ export default function RunModel() {
             <>
               <div>
                 <div className="small-caps mb-2">Model</div>
-                <Seg label="Model" value={dataset} onChange={(v) => { stop(); setDataset(v); setRun(null); }}
+                <Seg label="Model" value={dataset} onChange={(v) => { if (v === dataset) return; stop(); setDataset(v); setRun(null); setPhase({ kind: "idle" }); }}
                   options={[{ value: "ped2", label: "UCSD Ped2" }, { value: "avenue", label: "CUHK Avenue" }]} />
               </div>
               <div className="d-grid gap-2">
@@ -268,7 +283,8 @@ export default function RunModel() {
 
 function Status({ phase, run, cursor, avgMs, remaining }:
   { phase: Phase; run: Run | null; cursor: number | null; avgMs: number; remaining: number | null }) {
-  if (phase.kind === "idle") return <p className="text-secondary m-0">Choose the footage and press <b>Run the model</b>.</p>;
+  if (phase.kind === "idle" || (!run && phase.kind !== "loading" && phase.kind !== "error"))
+    return <p className="text-secondary m-0">Choose the footage and press <b>Run the model</b>.</p>;
   if (phase.kind === "error") return <div className="text-danger" role="alert">{phase.message}</div>;
   if (phase.kind === "loading") {
     const pct = phase.total ? (100 * phase.loaded) / phase.total : null;

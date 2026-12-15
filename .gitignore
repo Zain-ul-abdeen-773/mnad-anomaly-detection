@@ -77,3 +77,6 @@ report/latex/viva_guidebook.pdf
 # local experiment logs
 logs/
 report/submission/
+
+# demo clips for "Your own video" (made by scripts/make_upload_clips.py from the benchmark frames)
+uploads/*.mp4
