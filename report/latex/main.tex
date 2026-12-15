@@ -172,7 +172,7 @@
   \node[anchor=north west,text=ink2,font=\sffamily\footnotesize,inner sep=0pt] at ([yshift=-7pt]fb.south west)
     {\textbf{\color{headblue}2}\enspace A cyclist enters the walkway};
   \node[anchor=north west,text=ink2,font=\sffamily\footnotesize,inner sep=0pt] at ([yshift=-7pt]fc.south west)
-    {\textbf{\color{headblue}3}\enspace The score peaks: an alert};
+    {\textbf{\color{headblue}3}\enspace The anomaly score peaks};
   % people
   \node[anchor=north west,inner sep=0pt,text width=9cm,align=left] at ([xshift=2.5cm,yshift=-15.0cm]NW) {%
     {\color{headblue}\kicker{Submitted by}}\par\vspace{8pt}
@@ -281,6 +281,48 @@ camera. The work has five main components:
   \item \textbf{Engineering.} Versioned data and models, an automated pipeline, a model registry, a scoring API, the
         model running inside a web browser, \sysWorkflows{} automated workflows and \sysPythonTests{} test functions.
 \end{itemize}
+\Cref{fig:story} shows the core idea on one real test video: the model learns what normal walking looks like, so its
+anomaly score is mostly low on normal frames, then rises and stays high once something that does not fit, here a
+cyclist, enters the scene.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.6cm,xmin=4,xmax=180,ymin=0,ymax=0.72,clip=false,
+  axis lines=left,axis line style={ink2!55},tick style={ink2!55},
+  ytick={0,0.2,0.4,0.6},ymajorgrids,grid style={rule,line width=0.4pt},
+  ticklabel style={font=\sffamily\scriptsize,text=ink2},label style={font=\sffamily\footnotesize,text=ink2},
+  xlabel={frame},ylabel={anomaly score $S_t$}]
+  % frames labelled abnormal, drawn from the label column
+  \addplot[draw=none,fill=nomemory!14,const plot] table[x expr=\thisrow{frame}+4,y expr=0.72*\thisrow{label}]
+    {generated/cover_curve.dat} \closedcycle;
+  % score with a soft gradient under it
+  \addplot[name path=score,draw=none] table[x expr=\thisrow{frame}+4,y=score] {generated/cover_curve.dat};
+  \path[name path=base] (axis cs:4,0) -- (axis cs:180,0);
+  \addplot[top color=memory!45,bottom color=memory!4,draw=none] fill between[of=score and base];
+  \addplot[memory,line width=1.3pt,line join=round] table[x expr=\thisrow{frame}+4,y=score] {generated/cover_curve.dat};
+  \node[anchor=north west,font=\sffamily\scriptsize,text=ink2] at (axis cs:107,0.7) {frames labelled abnormal};
+  % three real frames of the same video, each tied to its point on the curve
+  \node[anchor=south,inner sep=0pt,draw=white,line width=1.5pt] (ta) at (axis cs:\coverFrameA,0.8) {\includegraphics[width=3.9cm]{cover_a.png}};
+  \node[anchor=south,inner sep=0pt,draw=white,line width=1.5pt] (tb) at (axis cs:\coverFrameB,0.8) {\includegraphics[width=3.9cm]{cover_b.png}};
+  \node[anchor=south,inner sep=0pt,draw=white,line width=1.5pt] (tc) at (axis cs:\coverFrameC,0.8) {\includegraphics[width=3.9cm]{cover_c.png}};
+  \node[anchor=south,font=\sffamily\scriptsize,text=ink,inner sep=0pt] at ([yshift=4pt]ta.north) {{\color{headblue}\bfseries 1}\enspace frame \coverFrameA: people walking};
+  \node[anchor=south,font=\sffamily\scriptsize,text=ink,inner sep=0pt] at ([yshift=4pt]tb.north) {{\color{headblue}\bfseries 2}\enspace frame \coverFrameB: a cyclist enters};
+  \node[anchor=south,font=\sffamily\scriptsize,text=ink,inner sep=0pt] at ([yshift=4pt]tc.north) {{\color{headblue}\bfseries 3}\enspace frame \coverFrameC: the score peaks};
+  \draw[ink2,dashed,line width=0.5pt] (ta.south) -- (axis cs:\coverFrameA,\coverScoreA);
+  \draw[ink2,dashed,line width=0.5pt] (tb.south) -- (axis cs:\coverFrameB,\coverScoreB);
+  \draw[ink2,dashed,line width=0.5pt] (tc.south) -- (axis cs:\coverFrameC,\coverScoreC);
+  \fill[memory,draw=white,line width=1.1pt] (axis cs:\coverFrameA,\coverScoreA) circle[radius=3.3pt];
+  \fill[memory,draw=white,line width=1.1pt] (axis cs:\coverFrameB,\coverScoreB) circle[radius=3.3pt];
+  \fill[memory,draw=white,line width=1.1pt] (axis cs:\coverFrameC,\coverScoreC) circle[radius=3.3pt];
+\end{axis}
+\end{tikzpicture}
+\caption[{One Ped2 test video from start to finish (video \coverVideo, 20-epoch model with memory, paper protocol)}]{One Ped2 test video from start to finish (video \coverVideo, 20-epoch model with memory, paper protocol).
+The score is mostly low while people walk, rises as a cyclist enters the walkway (orange band: frames labelled
+abnormal) and stays high while the cyclist crosses (orange boxes: ground truth). The video was chosen by a fixed rule, the
+two-class test video with the highest per-video AUC (\coverAuc\,\%).}
+\label{fig:story}
+\end{figure}
 
 \subsection{Motivation}
 A single security camera at 30 frames per second produces more than two million frames a day. Almost all of them show ordinary activity:
@@ -363,7 +405,7 @@ online scoring, persistence, localisation, false alarms per hour and throughput 
 \Cref{ch:api} describes the API and the web front end, and \cref{ch:system} the automation around them (MLOps).
 \Cref{ch:results} reports the reproduction and the ablations, \cref{ch:setup} the experimental method and the error
 analysis, and \cref{ch:extensions} our own extensions, including the streaming detector. \Cref{ch:conclusion}
-concludes. The appendices hold the configuration, every training run and the experiment log.
+concludes. The appendices hold the configuration and every training run.
 
 % ================================================================== 2 Background: the paper
 \section{Background: The MNAD Paper}\label{ch:background}
@@ -1308,7 +1350,7 @@ and every logged operating point, the score arithmetic, and the ONNX Runtime Web
 \subsection{Experiment tracking}
 Every training run writes its configuration, the code revision and its wall-clock time next to its metrics
 (\cref{app:runs}), and the registry links each model version to its data hash, configuration hash, metrics and commit.
-The experiment log (\cref{app:log}) records every step of the project in order. A script turns the logged results into
+The experiment log (\file{EXPERIMENT\_LOG.md}) records every step of the project in order. A script turns the logged results into
 the numbers and tables of this report, and a second script checks the document before it is built: every number is
 defined, every figure and source exists, every reference resolves, and no number is typed by hand.
 
@@ -2221,20 +2263,5 @@ code revision recorded with the run.}\label{tab:training}
 \input{generated/tab_training_runs.tex}
 \tabsrc{results/*/run\_info.json}
 \end{table}
-
-\section{Experiment log and use of AI tools}\label{app:log}
-\subsection{Experiment log}
-The project's experiment log records, in order: environment and data checks; the one-epoch pilot (excluded from
-results); the eight Level A runs; the 20-epoch Ped2 pair, including the resume at epoch 5; seeds 2021 and 2022;
-ablations A1, A4, A5, A8, A9 and A10; extensions E1, E2, E4 and E12; the retraining queue (A2, A3, A6, E13 and the
-reconstruction learning rate) and the full E4 grid; the 60-epoch Ped2 pair; calibration, alerts, speed and ONNX; the
-code review and refactor; the offline analyses; the qualitative figures; the operations console; the report assets and
-their verification; and the web app. Every entry names its inputs and output files.
-
-\subsection{Use of AI tools}
-An AI assistant (Claude, Anthropic) was used during the final phase of the project for code review and refactoring, the
-analysis and figure scripts, the operations console and web app, and drafting this report. All numbers come from the
-project's own scripts and logged results; no number was produced by the assistant. The group reviewed the code and text
-and is responsible for, and able to explain, every part of the work.
 
 \end{document}
