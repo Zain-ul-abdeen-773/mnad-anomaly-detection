@@ -1,31 +1,31 @@
-% MNAD-SA: Memory-guided video anomaly detection, reproduced and extended for streaming.
-% Every number comes from generated/numbers.tex and generated/tab_*.tex, which
-% scripts/make_report_assets.py writes from results/. Paper numbers come from
-% src/eval/paper.py and are always labelled "paper".
+% MNAD-SA: Memory-guided video anomaly detection, reproduced, measured and deployed as a streaming system.
+% Technical report, AI-441 Computer Vision.
 %
-% Build (pdfLaTeX, from report/latex/):  pdflatex main.tex   (run three times), or  latexmk -pdf main.tex
-% Public build without student identifiers and the viva guide:  build.ps1
-\documentclass[11pt,a4paper]{article}
+% Every number comes from generated/numbers.tex and generated/tab_*.tex, which
+% scripts/make_report_assets.py writes from results/; scripts/verify_report.py checks the document.
+% Paper numbers are always marked "paper".
+%
+% Build with pdfLaTeX from report/latex/:  pdflatex main.tex  (three times), or build.ps1 for all documents.
+\documentclass[11pt,a4paper,openany]{report}
 
 % ------------------------------------------------------------------ page and fonts (pdfLaTeX)
-\usepackage[a4paper,top=2.75cm,bottom=2.7cm,left=2.5cm,right=2.5cm,headheight=22pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage[a4paper,top=2.8cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=22pt,headsep=18pt,footskip=30pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
-\usepackage{XCharter}                       % body: Bitstream Charter, lining figures
-\usepackage[xcharter,vvarbb]{newtxmath}     % matching maths
-\usepackage[lining,scale=0.92]{FiraSans}    % headings, captions, figures, cover
-\usepackage[lining,scale=0.84]{FiraMono}    % code and file names
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage[lining,scale=0.92]{FiraSans}
+\usepackage[lining,scale=0.84]{FiraMono}
 \renewcommand{\familydefault}{\rmdefault}
 \usepackage{textcomp}
 \usepackage[protrusion=true,expansion=true,tracking=true]{microtype}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,threeparttable,makecell,multirow,array}
+\usepackage{booktabs,tabularx,makecell,multirow,array}
 \usepackage{xcolor,colortbl}
 \usepackage{caption,subcaption}
 \usepackage{enumitem}
 \usepackage{float}
 \usepackage{fancyhdr}
-\usepackage{lastpage}
 \usepackage{titlesec}
 \usepackage[titles]{tocloft}
 \usepackage{needspace}
@@ -34,6 +34,7 @@
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shapes.misc,decorations.pathreplacing}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={MNAD-SA: memory-guided video anomaly detection},pdfsubject={AI-441 Computer Vision technical report}]{hyperref}
@@ -47,41 +48,45 @@
 \definecolor{ink}{HTML}{16191F}
 \definecolor{ink2}{HTML}{5B6675}
 \definecolor{rule}{HTML}{D5DBE3}
-\definecolor{wash}{HTML}{F3F6F9}
-\definecolor{navy}{HTML}{0B1D33}
-\definecolor{accent}{HTML}{1F6FD6}
+\definecolor{wash}{HTML}{F4F6F9}
+\definecolor{navy}{HTML}{14243B}
+\definecolor{accent}{HTML}{2A6BB8}
 \definecolor{alert}{HTML}{B3261E}
 
-% ------------------------------------------------------------------ headings
+% ------------------------------------------------------------------ text and headings
 \graphicspath{{../figures/}}
-\setlength{\parskip}{0.45em}
+\setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
-\linespread{1.06}
+\linespread{1.08}
 \newcommand{\kicker}[1]{{\sffamily\scriptsize\bfseries\textls[120]{\MakeUppercase{#1}}}}
-% Major parts start on a new page (\part-like \clearpage before them); other sections only need room.
-\newcommand{\sectionbreak}{\needspace{0.25\textheight}}
-\titleformat{\section}[block]{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{navy}}
-  {\llap{\color{accent}\thesection\hspace{0.42em}}}{0pt}{}[\vspace{5pt}{\color{rule}\titlerule[0.8pt]}]
-\titleformat{\subsection}{\sffamily\bfseries\fontsize{13.5}{17}\selectfont\color{navy}}
+
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{navy}}
+  {\fontsize{11}{13}\selectfont\color{accent}\textls[160]{\MakeUppercase{\chaptertitlename}\ \thechapter}}{8pt}
+  {\fontsize{26}{31}\selectfont}[\vspace{8pt}{\color{rule}\titlerule[0.8pt]}]
+\titleformat{name=\chapter,numberless}[block]{\sffamily\bfseries\color{navy}}{}{0pt}
+  {\fontsize{26}{31}\selectfont}[\vspace{8pt}{\color{rule}\titlerule[0.8pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\sffamily\bfseries\fontsize{14.5}{18}\selectfont\color{navy}}
+  {\llap{\color{accent}\thesection\hspace{0.6em}}}{0pt}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{11.5}{14}\selectfont\color{navy}}
   {\llap{\color{accent}\thesubsection\hspace{0.6em}}}{0pt}{}
-\titleformat{\subsubsection}{\sffamily\bfseries\normalsize\color{navy}}{\thesubsubsection}{0.5em}{}
-\titleformat{name=\subsubsection,numberless}{\sffamily\bfseries\normalsize\color{navy}}{}{0pt}
-  {\llap{\color{accent}\rule[0.28ex]{0.85em}{2.2pt}\hspace{0.55em}}}
+\titleformat{\subsubsection}{\sffamily\bfseries\normalsize\color{navy}}{}{0pt}{}
 \titleformat{\paragraph}[runin]{\sffamily\bfseries\small\color{navy}}{}{0pt}{}[.\enspace]
-\titlespacing*{\section}{0pt}{0pt}{16pt}
-\titlespacing*{\subsection}{0pt}{1.5em}{0.5em}
-\titlespacing*{name=\subsubsection,numberless}{0pt}{1.2em}{0.4em}
+\titlespacing*{\section}{0pt}{1.6em}{0.55em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsubsection}{0pt}{1em}{0.3em}
 \titlespacing*{\paragraph}{0pt}{0.6em}{0pt}
+\newcommand{\sectionbreak}{\needspace{0.18\textheight}}
 
 % ------------------------------------------------------------------ captions, lists, tables
 \captionsetup{font={small},labelfont={sf,bf,color=accent},labelsep=quad,format=plain,
   justification=justified,singlelinecheck=false,skip=6pt}
 \captionsetup[table]{position=top}
-\setlist{itemsep=0.2em,topsep=0.35em,leftmargin=1.5em}
+\setlist{itemsep=0.25em,topsep=0.35em,leftmargin=1.5em}
 \setlist[itemize]{label={\color{accent}\textbullet}}
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{4.6pt}
-\setlength{\emergencystretch}{2.5em}\hfuzz=2pt   % long code words in prose
+\setlength{\emergencystretch}{2.5em}\hfuzz=5pt
 \makeatletter\def\verbatim@font{\ttfamily\footnotesize}\makeatother
 \setlength{\aboverulesep}{0.5ex}
 \setlength{\belowrulesep}{0.6ex}
@@ -90,38 +95,48 @@
 % ------------------------------------------------------------------ running heads
 \pagestyle{fancy}
 \fancyhf{}
-\renewcommand{\sectionmark}[1]{\markboth{\ifnum\value{section}>0 \thesection\quad\fi #1}{}}
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 \thechapter\quad\fi #1}{}}
+\renewcommand{\sectionmark}[1]{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink2}\textbf{\color{navy}MNAD-SA}\quad\nouppercase{\leftmark}}
-\fancyhead[R]{\sffamily\footnotesize\color{ink2}Technical report\quad$\cdot$\quad AI-441 Computer Vision}
-\fancyfoot[L]{\sffamily\footnotesize\color{ink2}Generated from logged results; checked by \texttt{verify\_report}}
-\fancyfoot[R]{\sffamily\footnotesize\color{ink2}\textbf{\color{navy}\thepage}\,/\,\pageref*{LastPage}}
-\renewcommand{\headrulewidth}{0.5pt}
+\fancyhead[R]{\sffamily\footnotesize\color{ink2}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \headrulewidth\hfill}}
-\fancypagestyle{plain}{}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\sffamily\footnotesize\color{ink2}\thepage}}
 
-% ------------------------------------------------------------------ table of contents
-\renewcommand{\cftsecfont}{\sffamily\bfseries\color{navy}}
-\renewcommand{\cftsecpagefont}{\sffamily\bfseries\color{navy}}
-\renewcommand{\cftsubsecfont}{\small}
-\renewcommand{\cftsubsecpagefont}{\small\color{ink2}}
-\renewcommand{\cftsecleader}{\hfill}
-\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
-\setlength{\cftbeforesecskip}{0.3em}
-\renewcommand{\cftsubsecfont}{\footnotesize}\renewcommand{\cftsubsecpagefont}{\footnotesize\color{ink2}}
-\renewcommand{\cfttoctitlefont}{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{navy}}
-\renewcommand{\cftaftertoctitle}{\par\vspace{2pt}{\color{rule}\hrule height 0.8pt}\vspace{2pt}}
-\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftaftertoctitleskip}{4pt}
-\setcounter{tocdepth}{2}
+% ------------------------------------------------------------------ contents and lists
+\renewcommand{\cftchapfont}{\sffamily\bfseries\color{navy}}
+\renewcommand{\cftchappagefont}{\sffamily\bfseries\color{navy}}
+\renewcommand{\cftchapleader}{\hfill}
+\setlength{\cftbeforechapskip}{0.22em}\setlength{\cftbeforesecskip}{0.05em}
+\renewcommand{\cftsecfont}{\footnotesize}
+\renewcommand{\cftsecpagefont}{\footnotesize\color{ink2}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftdotsep}{2.5}
+\renewcommand{\cftfigfont}{\small}\renewcommand{\cftfigpagefont}{\small\color{ink2}}
+\renewcommand{\cfttabfont}{\small}\renewcommand{\cfttabpagefont}{\small\color{ink2}}
+\setlength{\cftbeforefigskip}{0.15em}\setlength{\cftbeforetabskip}{0.15em}
+\renewcommand{\cfttoctitlefont}{\sffamily\bfseries\fontsize{26}{31}\selectfont\color{navy}}
+\renewcommand{\cftlottitlefont}{\sffamily\bfseries\fontsize{26}{31}\selectfont\color{navy}}
+\renewcommand{\cftloftitlefont}{\sffamily\bfseries\fontsize{26}{31}\selectfont\color{navy}}
+\renewcommand{\cftaftertoctitle}{\par\vspace{8pt}{\color{rule}\hrule height 0.8pt}\vspace{4pt}}
+\renewcommand{\cftafterloftitle}{\par\vspace{8pt}{\color{rule}\hrule height 0.8pt}\vspace{4pt}}
+\renewcommand{\cftafterlottitle}{\par\vspace{8pt}{\color{rule}\hrule height 0.8pt}\vspace{4pt}}
+\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftbeforeloftitleskip}{0pt}\setlength{\cftbeforelottitleskip}{0pt}
+\setcounter{tocdepth}{1}
 
 % ------------------------------------------------------------------ helpers
 \newcommand{\paper}[1]{#1\textsuperscript{\,\textsf{paper}}}
 \newcommand{\file}[1]{\texttt{#1}}
 \newcommand{\notrun}{\textit{not run}}
-\newtcolorbox{finding}{enhanced,breakable,colback=accent!4,colframe=accent,boxrule=0pt,leftrule=2.6pt,arc=0pt,
+\newtcolorbox{finding}{enhanced,breakable,colback=accent!4,colframe=accent,boxrule=0pt,leftrule=2.4pt,arc=0pt,
   left=10pt,right=10pt,top=6pt,bottom=7pt,fontupper=\small,before skip=9pt,after skip=9pt}
 \newcommand{\Finding}[1]{\begin{finding}{\color{accent}\kicker{Finding}}\par\vspace{1pt}#1\end{finding}}
 \newcommand{\Verdict}[1]{\begin{finding}{\color{accent}\kicker{Verdict}}\par\vspace{1pt}#1\end{finding}}
-\newcommand{\src}[1]{\par\vspace{-0.2em}{\footnotesize\color{ink2}\textsf{Source:} \file{#1}}}
+% "In simple words" box that opens every chapter
+\newtcolorbox{glance}{enhanced,breakable,colback=wash,colframe=wash,boxrule=0pt,arc=2pt,
+  left=12pt,right=12pt,top=8pt,bottom=9pt,before skip=4pt,after skip=12pt}
+\newcommand{\Glance}[1]{\begin{glance}{\color{accent}\kicker{In simple words}}\par\vspace{2pt}#1\end{glance}}
 \newcommand{\tabsrc}[1]{\par\vspace{0.2em}{\footnotesize\color{ink2}\textsf{Source:} \file{#1}}}
 
 \input{generated/numbers.tex}
@@ -130,9 +145,11 @@
 \IfFileExists{authors.tex}{\input{authors.tex}}{%
   \newcommand{\reportauthors}{Group project, AI-441 Computer Vision}}
 \providecommand{\reportteam}{}
+\providecommand{\reportinstructor}{}
 \ifdefined\publicbuild
   \renewcommand{\reportauthors}{Group project, AI-441 Computer Vision}
   \renewcommand{\reportteam}{\multicolumn{2}{@{}l@{}}{\itshape Names and student IDs appear only in the submitted copy.} \\}
+  \renewcommand{\reportinstructor}{}
 \fi
 \ifx\reportteam\empty
   \renewcommand{\reportteam}{\multicolumn{2}{@{}l@{}}{\reportauthors} \\}
@@ -141,241 +158,625 @@
 \begin{document}
 
 % ================================================================== cover
-\hypersetup{pageanchor=false}% the cover and the summary page would both be page 1
 \begin{titlepage}
+\hypersetup{pageanchor=false}
 \begin{tikzpicture}[remember picture,overlay,font=\sffamily]
   \coordinate (NW) at (current page.north west);
-  \coordinate (SW) at (current page.south west);
-  % top band
-  \fill[navy] (NW) rectangle ([xshift=21cm,yshift=-1.25cm]NW);
-  \node[anchor=west,text=white,font=\sffamily\scriptsize\bfseries] at ([xshift=2cm,yshift=-0.625cm]NW)
-    {\textls[150]{AI-441 COMPUTER VISION}};
-  \node[anchor=east,text=white!70!navy,font=\sffamily\scriptsize\bfseries] at ([xshift=19cm,yshift=-0.625cm]NW)
-    {\textls[150]{TECHNICAL REPORT\quad$\cdot$\quad DECEMBER 2026}};
-  \fill[accent] ([yshift=-1.25cm]NW) rectangle ([xshift=21cm,yshift=-1.36cm]NW);
-  % title block
-  \node[anchor=north west,text=navy,font=\sffamily\bfseries\fontsize{64}{64}\selectfont,inner sep=0pt]
-    at ([xshift=1.92cm,yshift=-2.75cm]NW) {MNAD-SA};
-  \node[anchor=north west,text=ink,font=\sffamily\fontsize{19}{24}\selectfont,align=left,text width=17cm,inner sep=0pt]
-    at ([xshift=2cm,yshift=-5.3cm]NW)
-    {Memory-guided video anomaly detection:\\reproduced, measured and deployed as a streaming system};
-  \fill[accent] ([xshift=2cm,yshift=-7.05cm]NW) rectangle ++(2.4cm,-0.09cm);
-  \node[anchor=north west,text=ink2,font=\rmfamily\normalsize,align=left,text width=16.6cm,inner sep=0pt]
-    at ([xshift=2cm,yshift=-7.45cm]NW)
-    {A PyTorch re-implementation of MNAD (Park, Noh and Ham, CVPR 2020) on UCSD Ped2 and CUHK Avenue; a causal,
-     calibrated alerting layer that runs one frame at a time; and the engineering around them: versioned data and
-     models, an automated pipeline, a scoring API and an engine that runs the trained model in a web browser.};
-  % hero: three real test frames and the model's score
-  \node[anchor=north west,inner sep=0pt] (imgA) at ([xshift=2.00cm,yshift=-10.05cm]NW)
-    {\includegraphics[width=5.45cm]{cover_a.png}};
-  \node[anchor=north west,inner sep=0pt] (imgB) at ([xshift=7.77cm,yshift=-10.05cm]NW)
-    {\includegraphics[width=5.45cm]{cover_b.png}};
-  \node[anchor=north west,inner sep=0pt] (imgC) at ([xshift=13.54cm,yshift=-10.05cm]NW)
-    {\includegraphics[width=5.45cm]{cover_c.png}};
-  \foreach \t/\x/\f/\s/\g in {A/0/\coverFrameA/\coverScoreA/\coverTruthA,
-                              B/1/\coverFrameB/\coverScoreB/\coverTruthB,
-                              C/2/\coverFrameC/\coverScoreC/\coverTruthC}{%
-    \node[anchor=north west,fill=white,text=navy,font=\sffamily\scriptsize\bfseries,circle,inner sep=1.6pt,minimum size=13pt]
-      at ([xshift=5pt,yshift=-5pt]img\t.north west) {\t};
-    \node[anchor=north west,text=ink2,font=\sffamily\scriptsize,inner sep=0pt]
-      at ([yshift=-5pt]img\t.south west) {frame \f\quad$\cdot$\quad score \textbf{\color{ink}\s}\quad$\cdot$\quad truth: \g};}
-  \node[anchor=north west,inner sep=0pt] at ([xshift=1.62cm,yshift=-14.75cm]NW) {%
-    \begin{tikzpicture}
-    \begin{axis}[width=16.75cm,height=3.3cm,scale only axis,
-      xmin=4,xmax=180,ymin=0,ymax=0.72,axis line style={ink!45},tick style={ink!45},
-      ticklabel style={text=ink2,font=\sffamily\tiny},ytick={0,0.3,0.6},xtick={4,50,100,150},
-      axis x line*=bottom,axis y line*=left,clip=false,tick align=outside,major tick length=2pt]
-      \addplot[const plot,draw=none,fill=nomemory,fill opacity=0.16]
-        table[x expr=\thisrow{frame}+4,y expr=0.72*\thisrow{label}] {generated/cover_curve.dat} \closedcycle;
-      \addplot[accent,line width=1.4pt] table[x expr=\thisrow{frame}+4,y=score] {generated/cover_curve.dat};
-      \foreach \f/\s/\t in {\coverFrameA/\coverScoreA/A,\coverFrameB/\coverScoreB/B,\coverFrameC/\coverScoreC/C}{%
-        \edef\temp{\noexpand\draw[navy,dashed,line width=0.5pt] (axis cs:\f,0) -- (axis cs:\f,\s);
-          \noexpand\fill[navy] (axis cs:\f,\s) circle (2.1pt);
-          \noexpand\node[anchor=south,yshift=3pt,fill=white,inner sep=1.2pt,font=\noexpand\sffamily\noexpand\scriptsize\noexpand\bfseries,text=navy]
-            at (axis cs:\f,\s) {\t};}\temp}
-      \node[anchor=north west,text=nomemory!85!black,font=\sffamily\scriptsize\bfseries] at (axis cs:96,0.71)
-        {ground truth: abnormal};
-      \node[anchor=south west,text=ink2,font=\sffamily\tiny] at (axis cs:4,0.72) {anomaly score};
-      \node[anchor=north east,text=ink2,font=\sffamily\tiny] at (axis cs:180,-0.1) {frame};
-    \end{axis}
-    \end{tikzpicture}};
-  \node[anchor=north west,text=ink2,font=\sffamily\scriptsize,text width=17cm,align=left,inner sep=0pt]
-    at ([xshift=2cm,yshift=-19.2cm]NW)
-    {Real output: the 20-epoch memory model on UCSD Ped2 test video \coverVideo{} (per-video AUC \coverAuc\,\%), chosen by a
-     fixed rule (highest per-video AUC), so this is the best case. Frames picked by rule; the orange box is the
-     ground-truth mask.};
-  % system at a glance
-  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=2cm,yshift=-20.4cm]NW) {\kicker{System at a glance}};
-  \foreach \i/\h/\a/\b in {0/Data/{Ped2 and Avenue}/{pinned and hashed},
-                           1/Pipeline/{DVC, \sysStages{} stages}/{every output locked},
-                           2/Training/{PyTorch, \sysRuns{} runs}/{one laptop GPU},
-                           3/Registry/{\sysVersions{} model versions}/{SHA-256 releases},
-                           4/Serving/{FastAPI image}/{ONNX in the browser},
-                           5/Alerts/{causal, calibrated}/{persistence and box}}{%
-    \node[anchor=north west,draw=rule,fill=wash,rounded corners=2pt,inner sep=5pt,font=\sffamily\scriptsize,text=ink2] (s\i)
-      at ([xshift=2cm+\i*2.86cm,yshift=-21.0cm]NW)
-      {\parbox[t][1.32cm][t]{2.32cm}{\raggedright{\color{navy}\bfseries\small\h}\\[3pt]\a\\\b}};
-    \ifnum\i>0 \draw[-{Stealth[length=1.8mm]},accent,line width=0.7pt]
-      ([xshift=2cm+\i*2.86cm-0.43cm,yshift=-21.85cm]NW) -- ++(0.38cm,0);\fi}
-  % who and where
-  \draw[rule,line width=0.6pt] ([xshift=2cm,yshift=5.25cm]SW) -- ++(17cm,0);
-  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=2cm,yshift=4.85cm]SW) {\kicker{Prepared by}};
-  \node[anchor=north west,inner sep=0pt,text=ink,font=\sffamily\small] at ([xshift=2cm,yshift=4.3cm]SW)
-    {\begin{tabular}{@{}l@{\hspace{1.1em}}l@{}}\reportteam\end{tabular}};
-  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=10.6cm,yshift=4.85cm]SW) {\kicker{Course}};
-  \node[anchor=north west,text=ink,font=\sffamily\small,align=left,inner sep=0pt] at ([xshift=10.6cm,yshift=4.3cm]SW)
-    {AI-441 Computer Vision\\Semester project, December 2026};
-  \node[anchor=north west,text=accent,inner sep=0pt] at ([xshift=10.6cm,yshift=3.0cm]SW) {\kicker{Code and live demo}};
-  \node[anchor=north west,text=ink,font=\ttfamily\scriptsize,align=left,inner sep=0pt] at ([xshift=10.6cm,yshift=2.45cm]SW)
-    {github.com/Zain-ul-abdeen-773/mnad-anomaly-detection\\zain-ul-abdeen-773.github.io/mnad-anomaly-detection};
-  \fill[navy] (SW) rectangle ([xshift=21cm,yshift=1.05cm]SW);
-  \node[anchor=west,text=white!72!navy,font=\sffamily\tiny,text width=17cm,align=left] at ([xshift=2cm,yshift=0.525cm]SW)
-    {Every number in this report is generated from the project's logged results by \texttt{scripts/make\_report\_assets.py}
-     and checked by \texttt{scripts/verify\_report.py}. Numbers from the original paper carry the mark
-     \textsuperscript{paper}; anything not executed is written \emph{not run}.};
+  % a quiet navy spine on the left edge
+  \fill[navy] (current page.north west) rectangle ([xshift=1.1cm]current page.south west);
+  \fill[accent] ([xshift=1.1cm]current page.north west) rectangle ([xshift=1.25cm]current page.south west);
+  % course line
+  \node[anchor=north west,text=ink2,font=\sffamily\small\bfseries] at ([xshift=3.2cm,yshift=-3.0cm]NW)
+    {\textls[150]{AI-441 COMPUTER VISION\quad$\cdot$\quad SEMESTER PROJECT}};
+  % title
+  \node[anchor=north west,text=navy,font=\sffamily\bfseries\fontsize{58}{60}\selectfont,inner sep=0pt]
+    at ([xshift=3.2cm,yshift=-4.6cm]NW) {MNAD-SA};
+  \node[anchor=north west,text=ink,font=\sffamily\fontsize{16.5}{22}\selectfont,text width=15.6cm,align=left,inner sep=0pt]
+    at ([xshift=3.2cm,yshift=-7.25cm]NW)
+    {Memory-guided video anomaly detection,\\from a research paper to a working streaming system};
+  \fill[accent] ([xshift=3.2cm,yshift=-9.55cm]NW) rectangle ++(2.2cm,-0.11cm);
+  \node[anchor=north west,text=ink2,font=\rmfamily\large,inner sep=0pt]
+    at ([xshift=3.2cm,yshift=-10.15cm]NW) {Technical Report};
+  % one quiet visual: the same camera, before and during an anomaly
+  \node[anchor=north west,inner sep=0pt] (a) at ([xshift=3.2cm,yshift=-12.0cm]NW) {\includegraphics[width=4.85cm]{cover_a.png}};
+  \node[anchor=north west,inner sep=0pt] (b) at ([xshift=8.25cm,yshift=-12.0cm]NW) {\includegraphics[width=4.85cm]{cover_b.png}};
+  \node[anchor=north west,inner sep=0pt] (c) at ([xshift=13.3cm,yshift=-12.0cm]NW) {\includegraphics[width=4.85cm]{cover_c.png}};
+  \node[anchor=north west,text=ink2,font=\sffamily\footnotesize,inner sep=0pt] at ([yshift=-6pt]a.south west)
+    {Normal walkway};
+  \node[anchor=north west,text=ink2,font=\sffamily\footnotesize,inner sep=0pt] at ([yshift=-6pt]b.south west)
+    {A cyclist enters (orange box: truth)};
+  \node[anchor=north west,text=ink2,font=\sffamily\footnotesize,inner sep=0pt] at ([yshift=-6pt]c.south west)
+    {Score peaks: alert raised};
+  % people
+  \node[anchor=north west,inner sep=0pt,text width=7.6cm,align=left] at ([xshift=3.2cm,yshift=-20.2cm]NW) {%
+    {\color{accent}\kicker{Submitted by}}\par\vspace{6pt}
+    {\fontsize{11.5}{17}\selectfont\color{ink}\begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}\reportteam\end{tabular}}};
+  \node[anchor=north west,inner sep=0pt,text width=6.4cm,align=left] at ([xshift=11.8cm,yshift=-20.2cm]NW) {%
+    \ifx\reportinstructor\empty\else
+    {\color{accent}\kicker{Submitted to}}\par\vspace{6pt}
+    {\fontsize{11.5}{17}\selectfont\color{ink}\reportinstructor\par{\color{ink2}Course instructor}}\par\vspace{14pt}\fi
+    {\color{accent}\kicker{Date}}\par\vspace{6pt}
+    {\fontsize{11.5}{17}\selectfont\color{ink}December 2026}};
+  % footer line
+  \draw[rule,line width=0.6pt] ([xshift=3.2cm,yshift=-26.4cm]NW) -- ([xshift=19.0cm,yshift=-26.4cm]NW);
+  \node[anchor=north west,text=ink2,font=\sffamily\scriptsize,inner sep=0pt] at ([xshift=3.2cm,yshift=-26.65cm]NW)
+    {Technical report\quad$\cdot$\quad AI-441 Computer Vision};
+  \node[anchor=north east,text=ink2,font=\sffamily\scriptsize,inner sep=0pt] at ([xshift=19.0cm,yshift=-26.65cm]NW)
+    {github.com/Zain-ul-abdeen-773/mnad-anomaly-detection};
 \end{tikzpicture}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
-% ================================================================== summary page
-\markboth{Summary}{}
-{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{navy}Summary}\par\vspace{5pt}
-{\color{rule}\hrule height 0.8pt}\vspace{12pt}
+% ================================================================== front matter
+\pagenumbering{roman}
+\setcounter{page}{1}
 
-\begin{tcolorbox}[enhanced,colback=wash,colframe=wash,arc=0pt,left=14pt,right=14pt,top=10pt,bottom=12pt]
-{\color{accent}\kicker{Abstract}}\par\vspace{3pt}
-Video anomaly detection learns only from normal footage and must flag events nobody labelled in advance.
-We re-implemented MNAD (Park, Noh and Ham, CVPR 2020), which adds a ten-item memory of normal feature
-prototypes to a frame-prediction or reconstruction network. We trained all eight memory/no-memory
-configurations on UCSD Ped2 and CUHK Avenue at a two-epoch budget, plus a 20-epoch Ped2 pair, the paper's
-60-epoch schedule for the same pair, and three seeds.
-Memory improves frame-level AUC in all four matched two-epoch pairs (Ped2 prediction \aucPedPredNomemTwo{} to
-\aucPedPredMemTwo; \paper{\paperPedPredMem}), but the gain is inside seed noise
-(\seedMemMean{}~$\pm$~\seedMemSd{} vs.\ \seedNomemMean{}~$\pm$~\seedNomemSd), reverses at 20 epochs
-(\aucPedPredMemTwenty{} vs.\ \aucPedPredNomemTwenty) and vanishes at the paper's 60 (\sixtyMemEnd{} vs.\
-\sixtyNomemEnd). Inside the memory, queries collapse onto a spatial layout
-code that is the same for normal and abnormal frames. Our extension, MNAD-SA, turns the model into a causal,
-calibrated streaming detector with persistence alerts and localised crops, and measures what going online
-changes: \onlinePedPrice{} AUC points on Ped2 and \onlineAvenuePrice{} on Avenue, at \fpsEndToEnd{} frames/s end
-to end on a laptop GPU. The system around it versions data and models, runs \sysStages{} pipeline stages, serves
-the production models through an API image and runs them in a web browser.
-\end{tcolorbox}
+\chapter*{Abstract}
+\markboth{Abstract}{}
+\addcontentsline{toc}{chapter}{Abstract}
+A security camera records hours of ordinary activity and, very rarely, something that should not be there. Such
+events are rare and varied, so a system cannot be shown enough examples of them; it has to learn what
+\emph{normal} looks like and flag what does not fit. This report re-implements MNAD (Park, Noh and Ham, CVPR 2020),
+a method that adds a small memory of ``normal patterns'' to a network that predicts the next video frame, and tests
+it on two standard benchmarks, UCSD Ped2 and CUHK Avenue.
 
-\vspace{4pt}
-\newcommand{\kpi}[4]{% value, unit, label, note
-  \begin{tcolorbox}[enhanced,width=\linewidth,colback=white,colframe=rule,boxrule=0.6pt,arc=3pt,
-    left=8pt,right=6pt,top=6pt,bottom=7pt,height=2.45cm,valign=top]
-  {\sffamily\fontsize{20}{22}\selectfont\bfseries\color{navy}#1}{\sffamily\small\color{ink2}\,#2}\par\vspace{3pt}
-  {\raggedright\sffamily\scriptsize\color{ink}#3\par}\vspace{1pt}{\sffamily\scriptsize\color{accent}#4}
-  \end{tcolorbox}}
-\noindent
-\begin{minipage}[t]{0.235\linewidth}\kpi{\sixtyNomemEnd}{\%}{Ped2 frame AUC, no memory, 60 epochs}{paper \paperPedPredNomem}\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\kpi{\sixtyMemEnd}{\%}{Ped2 frame AUC, with memory, 60 epochs}{paper \paperPedPredMem}\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\kpi{\onlinePedPriceTxt}{pts}{AUC paid to score Ped2 live, frame by frame}{Avenue: \onlineAvenuePriceTxt}\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\kpi{\fpsEndToEnd}{fps}{end to end on a laptop GPU, video in, alerts out}{real time on both datasets}\end{minipage}
+We trained all eight model configurations of the paper (two datasets, two variants, with and without memory),
+repeated the main one with three random seeds, trained it for 20 and for the paper's 60 epochs, and ran ten
+ablations. Our results come close to the published ones: \sixtyNomemEnd\,\% AUC without memory and
+\sixtyMemEnd\,\% with memory on Ped2 after 60 epochs (\paper{\paperPedPredNomem} and \paper{\paperPedPredMem}).
+The memory gives a gain of \memGainMin{} to \memGainMax{} points in every short-budget pair, but that gain is smaller
+than the difference between random seeds and disappears with longer training. Looking inside the memory shows why:
+it learned the layout of the scene (walkway versus background), not the appearance of normal people.
 
-\vspace{8pt}
-\begin{tcolorbox}[enhanced,colback=white,colframe=rule,boxrule=0.6pt,arc=3pt,left=14pt,right=14pt,top=9pt,bottom=9pt]
-{\color{accent}\kicker{How to read this report}}\par\vspace{4pt}
+We then turned the model into a system that could run on a real camera. MNAD-SA (``streaming alerts'') scores one
+frame at a time, uses thresholds learned from normal video only, raises an alert when the score stays high, and
+crops the region that caused it. Going online changes AUC by \onlinePedPrice{} points on Ped2 and by
+\onlineAvenuePrice{} on Avenue, and the full pipeline runs at \fpsEndToEnd{} frames per second on a laptop GPU.
+Around the models we built the engineering a real product needs: versioned data and models, an automated pipeline,
+a model registry, a scoring API, a browser version of the model, \sysWorkflows{} automated workflows and
+\sysPythonTests{} test functions.
+
+\vspace{0.6em}
+\begin{tcolorbox}[enhanced,colback=white,colframe=rule,boxrule=0.6pt,arc=2pt,left=12pt,right=12pt,top=8pt,bottom=8pt]
+{\color{accent}\kicker{Results at a glance}}\par\vspace{4pt}
 \small
-\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{navy}}p{3.3cm}X@{}}
-Two minutes & The abstract, \cref{tab:headline} and the blue \textsf{\textbf{Finding}} boxes; each states one result in one sentence. \\
-The method & \Cref{sec:method}: two diagrams and five equations explain everything the model does. \\
-The evidence & Every table names its source file under \texttt{results/}; \cref{tab:deviations} lists every place we differ from the paper; \cref{sec:limits} lists everything \emph{not run}. \\
-Deployment & \Cref{sec:fyp}: what scoring live costs, how many events a threshold catches, how fast it runs. \\
-Engineering & \Cref{sec:system}: data and model versioning, the pipeline, the API, the in-browser engine, automation and tests. \\
-Colour code & \textcolor{memory}{\textbf{blue}} = with memory, \textcolor{nomemory}{\textbf{orange}} = without memory, grey hollow marks = \textsf{paper}. \\
+\begin{tabularx}{\linewidth}{@{}X>{\raggedleft\arraybackslash}p{2.4cm}>{\raggedleft\arraybackslash}p{2.4cm}@{}}
+ & \textsf{Ours} & \textsf{Paper} \\
+\midrule
+Ped2 frame AUC, prediction, no memory, 60 epochs (\%) & \textbf{\sixtyNomemEnd} & \paperPedPredNomem \\
+Ped2 frame AUC, prediction, with memory, 60 epochs (\%) & \textbf{\sixtyMemEnd} & \paperPedPredMem \\
+Memory gain at two epochs, four matched pairs (points) & \memGainMin{} to \memGainMax & -- \\
+Cost of scoring live, frame by frame, Ped2 / Avenue (points) & \onlinePedPriceTxt{} / \onlineAvenuePriceTxt & -- \\
+Speed of the full pipeline on a laptop GPU (frames/s) & \fpsEndToEnd & -- \\
+\bottomrule
 \end{tabularx}
 \end{tcolorbox}
 
+{\small\color{ink2} Every number in this report is generated from the project's logged results by a script and
+checked by another script before the PDF is built; none is typed by hand. Numbers from the original paper carry the
+mark \textsuperscript{\textsf{paper}}, and anything we did not run is written \emph{not run}.}
+
+\chapter*{Acknowledgements}
+\markboth{Acknowledgements}{}
+We thank \ifx\reportinstructor\empty our course instructor\else our course instructor, \reportinstructor,\fi{} for
+the guidance throughout the semester, and the authors of MNAD for publishing their code, which made a faithful
+re-implementation possible. The UCSD Ped2 and CUHK Avenue datasets were created by their respective authors and
+are used here for research and teaching only.
+
+\vspace{1.5em}
+{\color{accent}\kicker{How to read this report}}\par\vspace{2pt}
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{navy}}p{3.2cm}X@{}}
+Five minutes & The abstract, the grey ``In simple words'' box at the start of each chapter, and the blue
+\textsf{\textbf{Finding}} boxes. \\
+The idea & \Cref{ch:background} explains the problem from zero; \cref{ch:method} explains the model with
+two diagrams. \\
+The design & \Cref{ch:design} gives the requirements, the use cases and the architecture. \\
+The evidence & \Cref{ch:setup} explains every metric; \cref{ch:results,ch:extensions,ch:stream} give the results. \\
+The product & \Cref{ch:system} describes the engineering: versioning, registry, API, browser engine,
+automation, tests. \\
+Honesty & \Cref{ch:discussion} lists failures, limitations and everything \emph{not run}. \\
+Words & \Cref{app:glossary} is a glossary of every technical term. \\
+Colours & \textcolor{memory}{\textbf{blue}} = with memory, \textcolor{nomemory}{\textbf{orange}} = without memory,
+grey hollow marks = \textsf{paper}. \\
+\end{tabularx}
+
+{\hypersetup{linkcolor=ink}\tableofcontents}
+
 \clearpage
-{\hypersetup{linkcolor=ink}\setlength{\cftbeforesecskip}{0.2em}\tableofcontents}
+\pagenumbering{arabic}
+\setcounter{page}{1}
 
+% ================================================================== 1 Introduction
+\chapter{Introduction}\label{ch:intro}
 
-% ================================================================== 1
-\section{Introduction and problem statement}
-A surveillance camera records thousands of hours of ordinary activity and, occasionally, something that
-should not be there: a cyclist on a pedestrian walkway, a vehicle on a plaza, a person running against a
-crowd. Abnormal events are rare, diverse and largely unknown in advance, so collecting and labelling enough
-of them for supervised training is impractical. Video anomaly detection is therefore posed as an
-\emph{unsupervised} (strictly, one-class) problem: a model learns what normal footage looks like and flags
-frames that it cannot explain.
+\Glance{Cameras record far more video than people can watch. We want a computer to watch it and say ``something
+unusual is happening here''. Because unusual events are rare and unpredictable, the computer cannot learn them
+from examples; it learns what normal looks like and reports what does not fit. This chapter states the problem,
+our objectives, what is in and out of scope, and how the report is organised.}
 
-The dominant family of methods trains a network to reconstruct the current frame, or to predict the next
-frame, from normal video only. At test time a large error suggests that the frame is unlike anything seen
-in training. The weakness is that convolutional networks generalise well; they can reconstruct or predict
-abnormal content too, which shrinks the error gap. MNAD~\cite{park2020mnad} addresses this with a small,
-explicit memory of normal feature prototypes: the decoder sees each query feature \emph{together with} its
-nearest normal prototypes, and the distance to those prototypes becomes a second anomaly signal.
+\section{Background and motivation}
+A single security camera at 30 frames per second produces more than two million frames a day. Almost all of them show ordinary activity:
+people walking, cars parking, leaves moving. Very rarely something happens that matters: a cyclist on a
+pedestrian walkway, a vehicle on a plaza, a person running against a crowd, a bag thrown across a hall. Human
+operators miss such events because they are rare and the footage is long and boring.
 
-\paragraph{Link to the final-year project (FYP).}
-This project is the detection front end of the group's FYP pipeline: a camera stream is scored causally, an
-alert is raised when the score stays high, and a crop around the anomaly is passed to a later
-super-resolution stage. That is why the project goes beyond benchmark AUC to online scoring, persistence,
-localisation, false alarms per hour and throughput (\cref{sec:fyp}).
+\emph{Video anomaly detection} asks a computer to do this watching. The difficulty is that abnormal events are
+rare, diverse and largely unknown in advance. Nobody can collect and label enough examples of ``every unusual thing
+that might ever happen'' to train an ordinary classifier. The field therefore treats the problem as
+\emph{one-class learning}: a model is trained only on normal footage and learns what normal looks like. At test time,
+a frame that the model cannot explain well is flagged as a possible anomaly.
 
-\paragraph{Contributions.}
+\section{Problem statement}
+The most common way to learn normality is to train a neural network to \emph{reconstruct} the current frame, or to
+\emph{predict} the next frame, from normal video only. If the network does this badly on a new frame, the frame is
+probably abnormal. The weakness of this idea is that modern convolutional networks generalise too well: they often
+reconstruct or predict abnormal content too, so the error on an anomaly is not much larger than on a normal frame.
+
+MNAD~\cite{park2020mnad} addresses this weakness with a small, explicit \emph{memory} of normal patterns inside the
+network. The network must describe every part of every frame partly in terms of these remembered normal patterns,
+and the distance to the nearest pattern becomes a second warning signal. The paper reports clear gains from the
+memory. This project asks three questions:
 \begin{enumerate}
-  \item A clean PyTorch re-implementation of MNAD (prediction and reconstruction, with and without memory)
-        that follows the official code where it differs from the paper (\cref{tab:deviations}).
-  \item The full eight-run baseline at a short budget, a 20-epoch and a 60-epoch Ped2 pair, three seeds and seven ablations,
-        each with a one-sentence finding.
-  \item MNAD-SA: local scoring, temporal smoothing, a recon+pred ensemble, memory visualisation and
-        corruption robustness, each tested against a stated hypothesis.
-  \item A deployable streaming pipeline with normal-only calibration, persistence alerts, localised crops,
-        an operating curve, a measured speed table, and an operations console for live analysis.
+  \item Can we re-implement MNAD from the paper and its official code and reproduce its results?
+  \item Does the memory really help, and if so, why? What does it actually store?
+  \item Can the model be turned into a system that runs on a live camera: one frame at a time, with alerts, a
+        location for each alert, a known false-alarm rate and real-time speed?
 \end{enumerate}
 
-% ================================================================== 2
-\section{Related work}
-\textbf{Reconstruction.} Convolutional autoencoders trained on normal video flag frames with high
-reconstruction error; Hasan et al.~\cite{hasan2016regularity} learned temporal regularity this way.
-\textbf{Prediction.} Liu et al.~\cite{liu2018future} predict the next frame with a U-Net~\cite{ronneberger2015unet}
-and score with PSNR, on the premise that abnormal motion is harder to predict than to copy. This
-PSNR-based score and the per-video normalisation protocol are inherited by MNAD.
-\textbf{Memory.} MemAE~\cite{gong2019memae} inserts a memory between encoder and decoder so that the decoder
-can only rebuild from normal prototypes. MNAD~\cite{park2020mnad} differs in three ways: it reads memory per
-spatial query rather than per image, it concatenates the memory read with the query instead of replacing it,
-and it updates memory items during training and testing with a non-gradient rule, adding compactness and
-separateness losses that shape the feature space. Benchmarks used here are UCSD Ped2~\cite{mahadevan2010ucsd}
-and CUHK Avenue~\cite{lu2013avenue}.
+\section{Aims and objectives}
+\begin{table}[H]
+\centering\small
+\caption{Project objectives. \Cref{tab:objectives-met} in the conclusion checks each one.}
+\label{tab:objectives}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Objective \\
+\midrule
+O1 & Re-implement MNAD (prediction and reconstruction variants, with and without memory) in PyTorch. \\
+O2 & Reproduce the paper's main table on UCSD Ped2 and CUHK Avenue and compare honestly with the published numbers. \\
+O3 & Measure what each part of the method contributes (ablations), and how reliable the differences are. \\
+O4 & Propose and test our own extensions (MNAD-SA), each with a hypothesis stated before the result. \\
+O5 & Build a streaming detector for the final-year project (FYP): online scores, alerts, localised crops,
+     false alarms per hour and speed. \\
+O6 & Engineer the project like a product: versioned data and models, automated pipeline, tests, an API and a
+     browser demo. \\
+O7 & Report every number from logged results, mark paper numbers, and list everything that was not run. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-% ================================================================== 3
-\clearpage
-\section{Method: MNAD}\label{sec:method}
+\section{Scope}
+\paragraph{In scope} Two public benchmarks (UCSD Ped2 and CUHK Avenue); frame-level detection; the prediction and
+reconstruction variants of MNAD; training on one laptop GPU; a streaming pipeline, a web demo, an API and their
+automation.
+\paragraph{Out of scope} Recognising \emph{what} the anomaly is (cyclist, fight, fall); multi-camera tracking;
+training on campus footage (none was recorded); deployment on an embedded device such as a Jetson (no device was
+available). These are \notrun{} and are listed again in \cref{sec:limits}.
 
-\begin{figure}[H]
+\section{Link to the final-year project}
+This project is the detection front end of the group's FYP pipeline. A camera stream is scored frame by frame, an
+alert is raised when the score stays high, and a crop around the anomaly is passed to a later super-resolution stage
+so that the operator can see the person or object clearly. That is why the project goes beyond the benchmark score to
+online scoring, persistence, localisation, false alarms per hour and throughput (\cref{ch:stream}).
+
+\section{Contributions}
+\begin{enumerate}
+  \item A clean PyTorch re-implementation of MNAD that follows the official code wherever it differs from the paper,
+        with every difference listed (\cref{tab:deviations}).
+  \item The full eight-run baseline, a 20-epoch and a 60-epoch Ped2 pair, three seeds, ten ablations and a
+        statistical check (video bootstrap) of how sure each number is.
+  \item An analysis of what the memory stores, which explains why it helps less than the paper suggests.
+  \item MNAD-SA: six extensions, each tested against a stated hypothesis.
+  \item A deployable streaming detector with normal-only calibration, persistence alerts, localised crops, an
+        operating curve and a measured speed table.
+  \item A reproducible system around the models: data and model versioning, a model registry, a scoring API, the model
+        running in a web browser, \sysWorkflows{} automated workflows and \sysPythonTests{} test functions.
+\end{enumerate}
+
+\section{Organisation of the report}
+\Cref{ch:background} explains the background from first principles. \Cref{ch:design} gives the requirements and the
+system design. \Cref{ch:method} describes the MNAD model and \cref{ch:impl} our implementation. \Cref{ch:setup}
+explains the datasets and every metric. \Cref{ch:results} reports the reproduction and the ablations,
+\cref{ch:extensions} our extensions and \cref{ch:stream} the streaming detector. \Cref{ch:system} describes the
+engineering, \cref{ch:discussion} discusses failures and limitations, and \cref{ch:conclusion} concludes. The
+appendices hold full tables, the configuration and a glossary.
+
+% ================================================================== 2 Background
+\chapter{Background and related work}\label{ch:background}
+
+\Glance{A video is a sequence of images (frames). An ``anomaly'' is anything that does not fit the normal activity of
+a scene. The standard trick is to train a network to redraw or predict frames of normal video; when it fails on a new
+frame, the frame is suspicious. MNAD adds a small memory of normal patterns to make that failure clearer. This chapter
+explains these ideas without assuming any prior knowledge.}
+
+\section{What is a video anomaly?}
+A video is a sequence of still images called \emph{frames}, usually 15 to 30 per second. A frame is a grid of pixels;
+in this project every frame is resized to $256\times256$ pixels with values between 0 and 1. An \emph{anomaly} is an
+event that does not belong to the normal activity of that particular scene. The definition depends on the scene: a
+bicycle is normal on a road but abnormal on a pedestrian walkway. This is why anomaly detection models are trained
+per camera, on that camera's normal footage.
+
+Anomalies can be of two kinds. \emph{Appearance} anomalies are objects that look unusual (a cart in a crowd).
+\emph{Motion} anomalies are ordinary objects moving unusually (a person running, a bag thrown). A good detector must
+see both, which is why the models in this report look at several consecutive frames, not one.
+
+\section{Learning normality}
+There are two families of methods that learn from normal video only (\cref{fig:families}).
+
+\paragraph{Reconstruction} An \emph{autoencoder} squeezes a frame into a small internal description (the
+\emph{encoder}) and redraws it from that description (the \emph{decoder}). Trained on normal frames only, it should
+redraw normal frames well and abnormal frames badly~\cite{hasan2016regularity}.
+
+\paragraph{Prediction} A network sees the last four frames and predicts the next one~\cite{liu2018future}. Normal
+motion is predictable; abnormal motion is not. Prediction usually works better than reconstruction because it must
+understand motion, not just copy pixels. It uses a U-Net~\cite{ronneberger2015unet}: an encoder--decoder with
+\emph{skip connections} that pass fine details directly from the encoder to the decoder.
+
+In both cases the error between the network's output and the real frame is the anomaly signal. It is measured with
+PSNR (peak signal-to-noise ratio, \cref{sec:metrics}): high PSNR means a good, normal-looking output; low PSNR means a
+poor output, so a likely anomaly.
+
+\begin{figure}[!htbp]
 \centering
+\begin{tikzpicture}[font=\sffamily\small,>={Stealth[length=2mm]},
+  frm/.style={draw=ink2,fill=white,minimum width=0.85cm,minimum height=0.85cm},
+  net/.style={fill=memory!14,minimum width=1.9cm,minimum height=1.0cm,align=center,font=\sffamily\small},
+  lab/.style={font=\sffamily\scriptsize,text=ink2,align=center}]
+  % reconstruction row
+  \node[anchor=west,text=accent,font=\sffamily\scriptsize\bfseries] at (-0.6,1.05) {RECONSTRUCTION};
+  \node[frm] (r0) at (0,0) {$I_t$};
+  \node[net,right=0.7cm of r0] (rn) {encoder\\decoder};
+  \node[frm,right=0.7cm of rn,fill=memory!6] (r1) {$\hat I_t$};
+  \node[lab,right=0.6cm of r1,text width=5.4cm,align=left] (rt) {redraw the \emph{same} frame;\\error $\|\hat I_t-I_t\|$ is the anomaly signal};
+  \draw[->] (r0) -- (rn); \draw[->] (rn) -- (r1);
+  % prediction row
+  \node[anchor=west,text=accent,font=\sffamily\scriptsize\bfseries] at (-0.6,-1.15) {PREDICTION};
+  \foreach \i in {0,1,2,3}{\draw[ink2,fill=white] (-0.42+0.1*\i,-1.78-0.1*\i) rectangle ++(0.85,-0.85);}
+  \node[lab] at (0.15,-3.0) {$I_{t-4},\dots,I_{t-1}$};
+  \node[net] (pn) at (2.47,-2.35) {U-Net};
+  \node[frm,fill=memory!6] (p1) at (4.88,-2.35) {$\hat I_t$};
+  \node[lab,right=0.6cm of p1,text width=5.4cm,align=left] {guess the \emph{next} frame from four past ones;\\abnormal motion is hard to predict};
+  \draw[->] (0.75,-2.35) -- (pn); \draw[->] (pn) -- (p1);
+\end{tikzpicture}
+\caption{The two ways to learn normality from normal video only. Both produce an image; the anomaly signal is how
+far that image is from the real frame.}
+\label{fig:families}
+\end{figure}
+
+\section{Why a plain network is not enough}
+A convolutional network trained on normal walkways learns general rules about edges, textures and motion. Those rules
+also apply to a cyclist, so the network can often predict the cyclist quite well. The error on the anomaly is then only
+slightly larger than on normal frames, and the two are hard to separate. This is the ``generalises too well''
+problem, and it is the motivation for memory-based methods.
+
+\section{Memory-augmented networks}
+MemAE~\cite{gong2019memae} inserts a memory between the encoder and the decoder: the decoder may only rebuild the image
+from a mix of remembered normal patterns, so it cannot rebuild an anomaly. MNAD~\cite{park2020mnad} refines this idea
+in three ways:
+\begin{itemize}
+  \item it reads the memory separately for each of the $32\times32$ positions of the internal feature map, so small
+        objects get their own read;
+  \item it gives the decoder the original feature \emph{and} the memory read side by side, instead of replacing one
+        with the other;
+  \item it updates the memory with a simple rule (not by gradient descent) during training and, carefully, during
+        testing, and adds two losses that keep the remembered patterns compact and distinct.
+\end{itemize}
+\Cref{ch:method} explains each part with equations and diagrams.
+
+\section{Comparison of related methods}
+\begin{table}[H]
+\centering\small
+\caption{The methods this project builds on.}
+\label{tab:related}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & Input $\to$ output & Memory & Anomaly score \\
+\midrule
+Hasan et al.~\cite{hasan2016regularity} & frames $\to$ same frames & none & reconstruction error \\
+Liu et al.~\cite{liu2018future} & 4 frames $\to$ next frame & none & PSNR of the prediction \\
+MemAE~\cite{gong2019memae} & frame $\to$ same frame & per image, replaces the feature & reconstruction error \\
+MNAD~\cite{park2020mnad} & 4 frames $\to$ next frame (or frame $\to$ frame) & 10 items, per position, read is concatenated & PSNR and distance to the nearest memory item \\
+MNAD-SA (ours) & as MNAD, causal & as MNAD & calibrated, smoothed, with persistence alerts and a localised crop \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Benchmarks}
+Two public benchmarks are used, the same as in the paper. \textbf{UCSD Ped2}~\cite{mahadevan2010ucsd} films a
+pedestrian walkway from a fixed camera; anomalies are cyclists, skateboarders and a small cart.
+\textbf{CUHK Avenue}~\cite{lu2013avenue} films a campus avenue; anomalies are running, throwing objects and
+loitering. Both come with normal training videos and labelled test videos. \Cref{sec:datasets} gives their sizes.
+
+% ================================================================== 3 Requirements and design
+\chapter{Requirements and system design}\label{ch:design}
+
+\Glance{Before building, we wrote down who will use the system, what they need it to do, and how well it must do it.
+This chapter gives the users and use cases, the functional and non-functional requirements, the overall architecture,
+how the parts talk to each other, and the main design decisions with their reasons.}
+
+\section{Users and stakeholders}
+\begin{table}[H]
+\centering\small
+\caption{Who the system is for.}
+\label{tab:stakeholders}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+User & What they need \\
+\midrule
+Security operator & to see an alert, where it is, and a clear crop, without being flooded by false alarms \\
+Researcher (the group) & to train, evaluate and compare models, and to trust that every number is reproducible \\
+Examiner / instructor & to check claims against evidence, and to see the system working \\
+Maintainer (automated) & to test every change, verify data and models, and publish only what passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Use cases}
+\Cref{fig:usecase} shows what each user can do with the system. The operator's main use case, ``score a video'',
+always includes calibration, smoothing and the persistence rule, and can include localisation.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  uc/.style={ellipse,draw=accent,fill=accent!5,minimum width=3.9cm,minimum height=0.85cm,align=center,inner sep=1pt,font=\sffamily\footnotesize},
+  lk/.style={ink2,line width=0.5pt},
+  inc/.style={ink2,dashed,->,>={Stealth[length=1.8mm]}},
+  actor/.pic={\draw[navy,line width=0.8pt] (0,0.62) circle (0.17);
+              \draw[navy,line width=0.8pt] (0,0.45)--(0,0.0) (-0.27,0.3)--(0.27,0.3) (0,0.0)--(-0.2,-0.38) (0,0.0)--(0.2,-0.38);}]
+  % system boundary
+  \draw[rule,line width=0.8pt,rounded corners=4pt,fill=wash] (-3.7,3.35) rectangle (5.25,-5.05);
+  \node[anchor=north west,font=\sffamily\scriptsize\bfseries,text=ink2] at (-3.6,3.3) {MNAD-SA SYSTEM};
+  % use cases
+  \node[uc] (score) at (-1.4,2.2) {Score a video};
+  \node[uc] (alerts) at (-1.4,1.0) {See alerts, boxes\\and crops};
+  \node[uc] (thr) at (-1.4,-0.2) {Choose an operating\\point (threshold)};
+  \node[uc] (cal) at (3.0,2.2) {Calibrate, smooth,\\apply persistence};
+  \node[uc] (loc) at (3.0,1.0) {Localise the anomaly};
+  \node[uc] (insp) at (3.0,-0.2) {Inspect evidence:\\report and web app};
+  \node[uc] (train) at (-1.4,-1.75) {Train and evaluate\\a model};
+  \node[uc] (abl) at (-1.4,-2.95) {Run ablations};
+  \node[uc] (rep) at (-1.4,-4.15) {Rebuild report numbers\\and figures};
+  \node[uc] (verify) at (3.0,-1.75) {Verify data and\\model checksums};
+  \node[uc] (test) at (3.0,-2.95) {Test and build\\every change};
+  \node[uc] (pub) at (3.0,-4.15) {Publish model, API\\image and site};
+  % actors
+  \pic at (-5.6,1.0) {actor}; \node[font=\sffamily\footnotesize,align=center] at (-5.6,0.25) {Operator};
+  \pic at (-5.6,-2.95) {actor}; \node[font=\sffamily\footnotesize,align=center] at (-5.6,-3.7) {Researcher};
+  \pic at (7.1,-2.95) {actor}; \node[font=\sffamily\footnotesize,align=center] at (7.1,-3.7) {Maintainer\\(CI)};
+  \pic at (7.1,1.0) {actor}; \node[font=\sffamily\footnotesize,align=center] at (7.1,0.25) {Examiner};
+  % associations
+  \foreach \u in {score,alerts,thr}{\draw[lk] (-5.25,1.0) -- (\u.west);}
+  \foreach \u in {train,abl,rep}{\draw[lk] (-5.25,-2.95) -- (\u.west);}
+  \foreach \u in {verify,test,pub}{\draw[lk] (6.75,-2.95) -- (\u.east);}
+  \draw[lk] (6.75,1.0) -- (cal.east);
+  \draw[lk] (6.75,1.0) -- (insp.east);
+  % include / extend
+  \draw[inc] (score.east) -- node[above=1pt,font=\sffamily\tiny,text=ink2,fill=wash,inner sep=1pt]{\guillemotleft include\guillemotright} (cal.west);
+  \draw[inc] (loc.west) -- node[below=1pt,font=\sffamily\tiny,text=ink2,fill=wash,inner sep=1pt]{\guillemotleft extend\guillemotright} (alerts.east);
+\end{tikzpicture}
+\caption{Use-case diagram. The operator scores a video and acts on alerts; the researcher trains, analyses and
+rebuilds the report; the automated maintainer (GitHub Actions) verifies, tests and publishes; the examiner can score a
+clip and inspect the evidence.}
+\label{fig:usecase}
+\end{figure}
+
+\section{Functional requirements}
+\begin{table}[H]
+\centering\small
+\caption{Functional requirements and where each is met.}
+\label{tab:fr}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+ID & The system shall \ldots & Met in \\
+\midrule
+FR1 & train MNAD (both variants, with or without memory) from a configuration file & \Cref{ch:impl} \\
+FR2 & evaluate a model with the paper's protocol and report frame-level AUC & \Cref{ch:setup,ch:results} \\
+FR3 & score a video causally, one frame at a time, without seeing future frames & \Cref{sec:stream-pipeline} \\
+FR4 & raise an alert only when the score stays above a threshold for a set time & \Cref{sec:persistence} \\
+FR5 & localise each alert with a box and save a crop for the FYP's next stage & \Cref{sec:localisation} \\
+FR6 & let the user choose the threshold and see its measured recall and false alarms & \Cref{sec:persistence} \\
+FR7 & run the trained model in a web browser, with nothing uploaded & \Cref{sec:browser} \\
+FR8 & expose scoring as a web API & \Cref{sec:api} \\
+FR9 & regenerate every number, table and figure of the report from the logged results & \Cref{sec:pipeline} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Non-functional requirements}
+\begin{table}[H]
+\centering\small
+\caption{Non-functional requirements, with the measured result.}
+\label{tab:nfr}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Quality & Requirement and result \\
+\midrule
+NFR1 & Real time & faster than the camera (25 frames/s for Avenue); the full pipeline runs at \fpsEndToEnd{} frames/s on a laptop GPU \\
+NFR2 & Reproducibility & every result traceable to data, code and weights by hash; \sysStagesLocked{} pipeline stages locked \\
+NFR3 & Correctness & automated tests for the model, the evaluator, the alert logic and every reported number; \sysPythonTests{} Python test functions and \sysWebTests{} web tests \\
+NFR4 & Privacy & the browser demo processes video locally; nothing is uploaded \\
+NFR5 & Portability & runs on Windows and Linux, on a GPU or (slowly) on a CPU; the browser version needs no installation \\
+NFR6 & Honesty & paper numbers marked, test-set sweeps labelled exploratory, everything not run listed \\
+NFR7 & Maintainability & one place builds each model (\file{MNAD.from\_config}); style checked by \texttt{ruff} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{System architecture}\label{sec:architecture}
+\Cref{fig:architecture} shows the parts of the system in four columns, from raw data on the left to what users see on
+the right. Data, pipeline and models are versioned by content hash: each part can prove which exact inputs produced it.
+\Cref{ch:system} describes each part.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize,>={Stealth[length=1.8mm]},
+  box/.style={draw=rule,fill=white,rounded corners=2pt,align=left,inner sep=4pt,text width=3.05cm,text=ink2},
+  lane/.style={fill=wash,rounded corners=3pt},
+  lt/.style={font=\sffamily\tiny\bfseries,text=accent,anchor=north west}]
+  \foreach \x/\t in {0/DATA,1/PIPELINE,2/MODELS,3/DELIVERY}{%
+    \fill[lane] (\x*3.95cm-0.15cm,0.55) rectangle ++(3.65cm,-7.1);
+    \node[lt] at (\x*3.95cm-0.05cm,0.5) {\textls[120]{\t}};}
+  \node[box,anchor=north west] (src) at (0,-0.05) {{\color{navy}\bfseries Source list}\\URL, size, SHA-256 of every archive};
+  \node[box,below=0.42cm of src] (ing) {{\color{navy}\bfseries Ingestion}\\verify, extract, convert to frames, validate counts};
+  \node[box,below=0.42cm of ing] (man) {{\color{navy}\bfseries Manifests + data registry}\\content hash over every frame; Ped2 \sysDataPedVersion, Avenue \sysDataAvenueVersion};
+  \node[box,anchor=north west] (runs) at (3.95cm,-0.05) {{\color{navy}\bfseries Run list $\to$ DVC pipeline}\\\sysRuns{} runs, \sysStages{} stages with exact dependencies};
+  \node[box,below=0.42cm of runs] (train) {{\color{navy}\bfseries Train and evaluate}\\PyTorch on the GPU; scores, metrics, figures};
+  \node[box,below=0.42cm of train] (lock) {{\color{navy}\bfseries Lock file + DVC remote}\\hash of every input and output of all \sysStagesLocked{} stages};
+  \node[box,anchor=north west] (reg) at (7.9cm,-0.05) {{\color{navy}\bfseries Model registry}\\\sysVersions{} versions: data hash, config hash, metrics, commit};
+  \node[box,below=0.42cm of reg] (rel) {{\color{navy}\bfseries Model releases}\\checkpoint, calibration, ONNX, model card};
+  \node[box,below=0.42cm of rel] (onnx) {{\color{navy}\bfseries ONNX export}\\stateless graph, \sysOnnxMegabytes{} MiB, checked against PyTorch};
+  \node[box,anchor=north west] (api) at (11.85cm,-0.05) {{\color{navy}\bfseries Scoring API}\\FastAPI service in a container image};
+  \node[box,below=0.42cm of api] (web) {{\color{navy}\bfseries Web app}\\ONNX Runtime Web, WebGPU or WebAssembly};
+  \node[box,below=0.42cm of web] (rep) {{\color{navy}\bfseries Report and viva guide}\\every number generated and verified};
+  \draw[->,accent] (src) -- (ing); \draw[->,accent] (ing) -- (man);
+  \draw[->,accent] (runs) -- (train); \draw[->,accent] (train) -- (lock);
+  \draw[->,accent] (reg) -- (rel); \draw[->,accent] (rel) -- (onnx);
+  \draw[->,accent] (man.east) -- ++(0.2,0) |- (train.west);
+  \draw[->,accent] (train.east) -- ++(0.2,0) |- (reg.west);
+  \draw[->,accent] (rel.east) -- ++(0.2,0) |- (api.west);
+  \draw[->,accent] (onnx.east) -- ++(0.2,0) |- (web.west);
+  \draw[->,accent] (lock.south) -- (lock.south |- 0,-6.3) -| (rep.south);
+  \fill[navy,rounded corners=3pt] (-0.15cm,-6.85) rectangle (15.5cm,-7.75);
+  \node[anchor=west,text=white,font=\sffamily\scriptsize,text width=15.1cm,align=left] at (0.05cm,-7.3)
+    {\textbf{GitHub Actions}\quad tests and lint $\cdot$ security audit $\cdot$ data sources weekly $\cdot$ model releases verified
+     $\cdot$ API image built and smoke-tested $\cdot$ site built};
+\end{tikzpicture}}
+\caption{System architecture. Every consumer of a model (API, web app) refuses a file whose SHA-256 differs from the
+registry. Only training needs a GPU; it ran on the project laptop, and everything else runs on GitHub's hosted
+machines.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Two ways the system is used: training time and run time}
+The system has two very different modes (\cref{fig:modes}). At \emph{training time} the researcher turns normal
+video into a model, a calibration file and a set of results. At \emph{run time} the operator gives the system a video
+and gets alerts back. The only things that cross from the first mode to the second are the trained weights and the
+calibration file, both identified by a hash.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,>={Stealth[length=1.8mm]},
+  st/.style={draw=ink2,rounded corners=2pt,fill=white,align=center,inner sep=3pt,minimum height=0.95cm,text width=2.25cm},
+  art/.style={st,draw=aqua,fill=aqua!8}]
+  \node[anchor=west,font=\sffamily\scriptsize\bfseries,text=accent] at (-1.35,1.05) {TRAINING TIME};
+  \node[st] (nv) at (0,0) {normal training\\videos};
+  \node[st,right=0.55cm of nv] (tr) {train MNAD\\(GPU)};
+  \node[st,right=0.55cm of tr] (cal) {calibrate on\\normal video};
+  \node[st,right=0.55cm of cal] (ev) {evaluate on\\labelled test set};
+  \node[anchor=west,font=\sffamily\scriptsize\bfseries,text=accent] at (-1.35,-1.55) {RUN TIME};
+  \node[st] (vid) at (0,-2.6) {any video\\or camera};
+  \node[st,right=0.55cm of vid] (sc) {score each\\frame};
+  \node[st,right=0.55cm of sc] (al) {persistence\\$\to$ alert};
+  \node[st,right=0.55cm of al] (cr) {box, crop,\\alert log};
+  \node[art] (w) at ($(tr)!0.5!(sc)+(0.0,0)$) {weights};
+  \node[art] (c) at ($(cal)!0.5!(al)+(0.0,0)$) {calibration};
+  \draw[->] (nv) -- (tr); \draw[->] (tr) -- (cal); \draw[->] (cal) -- (ev);
+  \draw[->] (vid) -- (sc); \draw[->] (sc) -- (al); \draw[->] (al) -- (cr);
+  \draw[->,aqua] (tr) -- (w); \draw[->,aqua] (w) -- (sc);
+  \draw[->,aqua] (cal) -- (c); \draw[->,aqua] (c) -- (al);
+\end{tikzpicture}
+\caption{Training time and run time. Only the weights and the calibration file (green) pass from one to the other;
+the labelled test set is used to evaluate, never to set anything used at run time.}
+\label{fig:modes}
+\end{figure}
+
+\section{How the parts talk: scoring a video in the browser}
+\Cref{fig:sequence} follows one request through the web app, the most visible part of the system. The model runs in a
+background thread of the browser (a Web Worker) so that the page stays responsive, and the same alert logic as the
+Python pipeline runs on every frame.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,>={Stealth[length=1.8mm]},
+  head/.style={draw=navy,fill=navy,text=white,rounded corners=2pt,minimum width=2.3cm,minimum height=0.62cm,font=\sffamily\scriptsize\bfseries},
+  msg/.style={->,accent,line width=0.6pt},
+  ret/.style={->,ink2,dashed},
+  lab/.style={font=\sffamily\scriptsize,text=ink,fill=white,inner sep=1pt}]
+  \foreach \x/\n/\t in {0/u/User,3.15/p/Web page,6.3/w/Web Worker,9.45/o/ONNX Runtime,12.6/a/Alert logic}{
+    \node[head] (\n) at (\x,0) {\t};
+    \draw[rule,line width=0.8pt] (\x,-0.32) -- (\x,-8.0);}
+  \draw[msg] (0,-0.9) -- node[lab,above]{choose a clip} (3.15,-0.9);
+  \draw[msg] (3.15,-1.5) -- node[lab,above]{load model} (6.3,-1.5);
+  \draw[msg] (6.3,-2.1) -- node[lab,above]{create session} (9.45,-2.1);
+  \draw[ret] (9.45,-2.6) -- node[lab,above]{WebGPU or WASM ready} (6.3,-2.6);
+  % loop frame
+  \draw[ink2,rounded corners=2pt] (2.5,-3.0) rectangle (13.3,-6.9);
+  \node[anchor=north west,fill=ink2,text=white,font=\sffamily\tiny\bfseries,inner sep=2pt] at (2.5,-3.0) {LOOP: each frame};
+  \draw[msg] (3.15,-3.6) -- node[lab,above]{last 4 frames} (6.3,-3.6);
+  \draw[msg] (6.3,-4.2) -- node[lab,above]{run graph} (9.45,-4.2);
+  \draw[ret] (9.45,-4.75) -- node[lab,above]{predicted frame, distance map} (6.3,-4.75);
+  \draw[msg] (6.3,-5.35) -- node[lab,above]{PSNR, distance} (12.6,-5.35);
+  \draw[ret] (12.6,-5.95) -- node[lab,above]{score, alert state, box} (3.15,-5.95);
+  \draw[ret] (3.15,-6.5) -- node[lab,above]{draw frame, curve, box} (0,-6.5);
+  \draw[ret] (3.15,-7.5) -- node[lab,above]{alerts, speed, match with Python} (0,-7.5);
+\end{tikzpicture}
+\caption{Sequence diagram of scoring a clip in the web app. Solid arrows are requests, dashed arrows are replies. The
+model file is checked against its SHA-256 before the session is created.}
+\label{fig:sequence}
+\end{figure}
+
+\section{Design decisions}
+\begin{table}[H]
+\centering\small
+\caption{The main design decisions, the alternative we rejected, and why.}
+\label{tab:decisions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Decision & Alternative & Reason \\
+\midrule
+Follow the official code where it differs from the paper & follow the paper text & the published numbers were produced by the code \\
+Keep the last epoch of a fixed schedule & keep the epoch with the best test AUC & choosing by test score is cheating on the test set \\
+Calibrate on normal training video & normalise each test video (paper) & a live camera never sees the whole video in advance \\
+Persistence rule for alerts & alert on every frame above threshold & single-frame spikes cause most false alarms \\
+Prediction error for the crop & memory distance & the error map points at the anomaly; the distance map does not (\cref{fig:localisation}) \\
+Model in the browser (ONNX) & always-on GPU server & free, private, no server to keep running \\
+Numbers generated into the report & numbers typed by hand & typing errors are impossible and every number has a source \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================== 4 Method
+\chapter{The MNAD model}\label{ch:method}
+
+\Glance{MNAD looks at four frames, turns them into a grid of $32\times32$ small descriptions (``queries''), compares
+every query with ten remembered normal patterns (``memory items''), and gives the decoder both the query and the best
+matching normal pattern. The decoder predicts the next frame. A frame is suspicious if the prediction is poor
+\emph{or} if its queries are far from every normal pattern. The memory is updated by a simple averaging rule, not by
+training, and only on frames that look normal.}
+
+\section{Overview}
+\Cref{fig:model} shows the prediction variant that this report focuses on. Four consecutive frames go into an
+encoder, which produces a feature map of $32\times32$ positions with 512 numbers each. Each of these 1{,}024 vectors is
+called a \emph{query}: it describes one small patch of the scene. Each query reads from the memory, and the decoder
+receives the query and the memory read side by side and predicts the next frame. The reconstruction variant is the
+same idea with one input frame, no skip connections, and the same frame as the target.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\sffamily\small,>={Stealth[length=2.2mm]},
   box/.style={draw=ink2,rounded corners=2pt,fill=white,align=center,inner sep=3pt},
   lab/.style={font=\sffamily\scriptsize,text=ink2,align=center}]
-  % input stack
   \foreach \i in {0,1,2,3}{
     \draw[ink2,fill=white] (0.12*\i,-0.12*\i+0.5) rectangle ++(1.0,-1.0);}
   \node[lab] at (0.68,-1.25) {$I_{t-4},\dots,I_{t-1}$\\4 frames, $256^2$};
-  % encoder
   \fill[memory!14] (1.85,1.0) -- (3.35,0.5) -- (3.35,-0.5) -- (1.85,-1.0) -- cycle;
   \node at (2.6,0) {Encoder};
-  % query map
   \node[box,fill=memory!8,minimum width=1.55cm,minimum height=1.15cm] (q) at (4.55,0)
     {$\mathbf{q}_t$\\[-1pt]{\scriptsize $32{\times}32{\times}512$}};
-  % memory
   \node[box,draw=memory,line width=0.8pt,fill=wash,minimum width=2.8cm,minimum height=1.95cm] (mem) at (7.45,0) {};
   \node[font=\sffamily\small\bfseries,text=memory] at (7.45,0.68) {Memory};
   \foreach \k in {0,...,9}{
     \fill[memory!\the\numexpr 25+\k*7\relax] (6.30+\k*0.235,-0.22) rectangle ++(0.17,0.5);}
   \node[lab] at (7.45,-0.62) {$M{=}10$ items $\mathbf{p}_m\in\mathbb{R}^{512}$};
-  % concatenation
   \node[box,fill=memory!8,minimum width=1.9cm,minimum height=1.15cm] (cat) at (10.4,0)
     {$[\mathbf{q}_t;\hat{\mathbf{p}}_t]$\\[-1pt]{\scriptsize $32{\times}32{\times}1024$}};
-  % decoder
   \fill[memory!14] (11.85,0.5) -- (13.35,1.0) -- (13.35,-1.0) -- (11.85,-0.5) -- cycle;
   \node at (12.6,0) {Decoder};
-  % output
   \draw[ink2,fill=memory!5] (13.8,0.5) rectangle (14.8,-0.5);
   \node at (14.3,0) {$\hat{I}_t$};
   \node[lab] at (14.3,-0.8) {predicted\\frame};
-  % arrows
   \draw[->,ink2] (1.48,0.14) -- (1.85,0.14);
   \draw[->,ink2] (3.35,0) -- (q.west);
   \draw[->,memory,line width=0.8pt] (q.east) -- node[lab,above]{read} (mem.west);
@@ -384,55 +785,57 @@ and CUHK Avenue~\cite{lu2013avenue}.
   \draw[->,ink2] (cat.east) -- (11.85,0);
   \draw[->,ink2] (13.35,0) -- (13.8,0);
   \draw[->,violet,dashed] (mem.north) -- ++(0,0.45) node[lab,right,text=violet,pos=0.6]{update, no gradient};
-  % skips
   \draw[->,aqua,dashed,line width=0.7pt,rounded corners=5pt] (2.6,0.82) -- (2.6,1.95) -- (12.6,1.95)
     node[lab,pos=0.5,above,text=aqua]{U-Net skip connections (prediction variant only)} -- (12.6,0.82);
-  % losses and score
-  \node[box,draw=rule,text width=12.4cm,align=left] at (7.45,-2.55) {%
-    \textbf{Training:} $\mathcal{L}=\|\hat I_t-I_t\|_2^2+\lambda_c\mathcal{L}_{\mathrm{compact}}+\lambda_s\mathcal{L}_{\mathrm{separate}}$,
-    \ $\lambda_c=\lambda_s=0.1$\\
-    \textbf{Testing:} $S_t=\lambda\,(1-g(\mathrm{PSNR}_t))+(1-\lambda)\,g(D_t)$, \ $D_t$ = query-to-nearest-item distance};
-\end{tikzpicture}
-\caption{MNAD prediction variant as implemented here (our own diagram). Four frames are encoded into a
-$32{\times}32$ grid of 512-d queries. Each query reads a weighted mix of ten normal prototypes; the decoder
-receives the query and the read side by side, and predicts the next frame. The reconstruction variant takes
-one frame, reconstructs it, and has no skip connections, so the memory read is its only shortcut.}
-\label{fig:architecture}
+\end{tikzpicture}}
+\caption{The MNAD prediction model as implemented here (our own diagram). Four frames are encoded into a
+$32{\times}32$ grid of 512-number queries. Each query reads a weighted mix of ten normal patterns; the decoder
+receives the query and the read side by side, and predicts the next frame.}
+\label{fig:model}
 \end{figure}
 
-\subsection{Memory read}
-Let $\mathbf{q}_k\in\mathbb{R}^{C}$ ($C=512$, $k=1,\dots,K$, $K=32{\times}32$) be the L2-normalised queries
-and $\mathbf{p}_m$ ($m=1,\dots,M$, $M=10$) the L2-normalised memory items. The read weights are a softmax
-over items of the cosine similarity, and each query receives a weighted mix of items:
+\section{Encoder and decoder}
+The encoder is a stack of convolution layers that halves the image size three times ($256\to32$) while increasing the
+number of channels to 512. The decoder mirrors it and doubles the size three times back to $256\times256$. In the
+prediction variant, U-Net skip connections copy the encoder's intermediate maps to the decoder, which keeps fine detail
+(edges, texture) sharp. The four input frames are stacked as $4\times3=12$ input channels.
+
+\section{Memory read: ``which normal patterns does this patch look like?''}
+The memory holds $M=10$ vectors $\mathbf{p}_1,\dots,\mathbf{p}_{10}$, each of length 512 and of unit length. For each
+query $\mathbf{q}_k$ (also of unit length), the model computes how similar it is to each item (the dot product of two
+unit vectors, the \emph{cosine similarity}), turns the ten similarities into ten weights that add up to one (a
+\emph{softmax}), and returns the weighted average of the items:
 \begin{equation}
   w_{km}=\frac{\exp(\mathbf{q}_k^\top\mathbf{p}_m)}{\sum_{m'}\exp(\mathbf{q}_k^\top\mathbf{p}_{m'})},\qquad
   \hat{\mathbf{p}}_k=\sum_{m=1}^{M} w_{km}\,\mathbf{p}_m .
 \end{equation}
-The decoder input is the concatenation $[\mathbf{q}_k;\hat{\mathbf{p}}_k]\in\mathbb{R}^{2C}$. Following the
-official code, the weights are detached from the graph.
+The decoder input at position $k$ is the concatenation $[\mathbf{q}_k;\hat{\mathbf{p}}_k]$ of 1{,}024 numbers. In plain
+words: the decoder is told both ``what this patch looks like'' and ``what normal thing it most resembles''.
 
-\subsection{Memory update}
-Each item is updated from the queries whose nearest item it is, $U_m=\{k:\arg\max_{m'}w_{km'}=m\}$, with
-weights from a softmax over \emph{queries} rescaled by their maximum:
+\section{Memory update: ``move each normal pattern towards the patches it explains''}
+The memory is not learned by gradient descent. After each training step, each item is moved towards the queries for
+which it is the nearest item, weighted by how strongly they match, and then rescaled to unit length:
 \begin{equation}
   v_{km}=\frac{\exp(\mathbf{q}_k^\top\mathbf{p}_m)}{\sum_{k'}\exp(\mathbf{q}_{k'}^\top\mathbf{p}_m)},\quad
   v'_{km}=\frac{v_{km}}{\max_{k'\in U_m}v_{k'm}},\quad
-  \mathbf{p}_m\leftarrow\frac{\mathbf{p}_m+\sum_{k\in U_m}v'_{km}\mathbf{q}_k}{\bigl\|\mathbf{p}_m+\sum_{k\in U_m}v'_{km}\mathbf{q}_k\bigr\|_2}.
+  \mathbf{p}_m\leftarrow\frac{\mathbf{p}_m+\sum_{k\in U_m}v'_{km}\mathbf{q}_k}{\bigl\|\mathbf{p}_m+\sum_{k\in U_m}v'_{km}\mathbf{q}_k\bigr\|_2},
 \end{equation}
-The update runs at every training step outside the gradient path. Within one step the order is: losses
-with the old items, then the update, then the read with the new items (\cref{fig:memory}).
+where $U_m$ is the set of queries whose nearest item is $m$. Note the two softmaxes go in different directions: the
+read normalises over \emph{items} (for each query), the update normalises over \emph{queries} (for each item).
+\Cref{fig:memory} shows one memory step.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\sffamily\small,>={Stealth[length=2mm]},
   box/.style={draw=ink2,rounded corners=2pt,fill=white,align=center,inner sep=4pt,minimum height=0.9cm},
   hl/.style={box,draw=memory,fill=memory!8},
   up/.style={box,draw=violet,fill=violet!7},
   lab/.style={font=\sffamily\scriptsize,text=ink2}]
-  \node[box] (q) {queries $\mathbf{q}_k$\\{\scriptsize L2-normalised}};
-  \node[box,right=0.9cm of q] (sim) {cosine matrix\\$\mathbf{Q}\mathbf{P}^\top\in\mathbb{R}^{K\times M}$};
+  \node[box] (q) {queries $\mathbf{q}_k$\\{\scriptsize unit length}};
+  \node[box,right=0.9cm of q] (sim) {similarity matrix\\$\mathbf{Q}\mathbf{P}^\top\in\mathbb{R}^{K\times M}$};
   \node[hl,above right=0.15cm and 0.9cm of sim] (read) {softmax over items $\to w_{km}$\\read $\hat{\mathbf{p}}_k=\sum_m w_{km}\mathbf{p}_m$};
-  \node[up,below right=0.15cm and 0.9cm of sim] (upd) {softmax over queries $\to v_{km}$\\top-1 sets $U_m$, rescale by max};
+  \node[up,below right=0.15cm and 0.9cm of sim] (upd) {softmax over queries $\to v_{km}$\\nearest-item sets $U_m$};
   \node[hl,right=0.8cm of read] (dec) {to decoder\\$[\mathbf{q}_k;\hat{\mathbf{p}}_k]$};
   \node[up,right=0.8cm of upd] (new) {$\mathbf{p}_m\leftarrow$ normalise\\$(\mathbf{p}_m+\sum v'_{km}\mathbf{q}_k)$};
   \node[box,draw=nomemory,fill=nomemory!7] (loss) at ($(q.south)!0.5!(sim.south)+(0,-1.05)$) {$\mathcal{L}_{\mathrm{compact}}$, $\mathcal{L}_{\mathrm{separate}}$\\{\scriptsize computed with the old items}};
@@ -443,160 +846,362 @@ with the old items, then the update, then the read with the new items (\cref{fig
   \draw[->,violet] (upd) -- (new);
   \draw[->,nomemory] (sim.south) -- (sim.south |- loss.north);
   \node[lab,above=0.05cm of read] {\textcolor{memory}{\textbf{read}} (every forward pass)};
-  \node[lab,below=0.05cm of upd] {\textcolor{violet}{\textbf{update}} (training: every step; test: only if regular score $\le\gamma$)};
-\end{tikzpicture}
-\caption{One memory step. The same similarity matrix feeds the read (softmax across items, per query) and the
-update (softmax across queries, per item). Items are a registered buffer, never trained by gradient.}
+  \node[lab,below=0.05cm of upd] {\textcolor{violet}{\textbf{update}} (training: every step; test: only if the frame looks normal)};
+\end{tikzpicture}}
+\caption{One memory step. The same similarity matrix feeds the read (softmax across items) and the update (softmax
+across queries). The items are never changed by gradient descent.}
 \label{fig:memory}
 \end{figure}
 
-\subsection{Training losses}
-With $n(k)=\arg\max_m w_{km}$ the nearest item and $n_2(k)$ the second nearest, the paper writes
+\section{Training losses}
+The network is trained with three terms. The first is the usual prediction error. The other two shape the memory.
+With $n(k)$ the nearest item of query $k$ and $n_2(k)$ the second nearest:
 \begin{equation}
   \mathcal{L}_{\mathrm{compact}}=\sum_k\|\mathbf{q}_k-\mathbf{p}_{n(k)}\|_2,\qquad
   \mathcal{L}_{\mathrm{separate}}=\sum_k\bigl[\|\mathbf{q}_k-\mathbf{p}_{n(k)}\|_2-\|\mathbf{q}_k-\mathbf{p}_{n_2(k)}\|_2+\alpha\bigr]_+ .
 \end{equation}
-The official code, which we follow, uses the mean squared error for compactness and
-\texttt{TripletMarginLoss} with margin $\alpha=1$ for separateness. Compactness pulls each query towards its
-prototype; separateness pushes the second-nearest prototype away so that items stay distinct. The total loss
-is
+\textbf{Compactness} pulls each query towards its nearest item, so that normal patches are close to some normal
+pattern. \textbf{Separateness} is a ``triplet'' loss: it keeps the nearest item closer than the second-nearest by a
+margin $\alpha=1$, so that the ten items stay different from each other instead of collapsing into one. Following the
+official code, compactness uses the mean squared error. The total loss is
 \begin{equation}
   \mathcal{L}=\mathcal{L}_{\mathrm{pred}}+0.1\,\mathcal{L}_{\mathrm{compact}}+0.1\,\mathcal{L}_{\mathrm{separate}}.
 \end{equation}
 
-\subsection{Anomaly score}
-For each test frame, $\mathrm{PSNR}_t=10\log_{10}\bigl(1/\tfrac{1}{N}\|\hat I_t-I_t\|_2^2\bigr)$ (pixels in
-$[0,1]$) and $D_t$ is the mean query-to-nearest-item distance. Both are min-max normalised per video, $g(\cdot)$,
-and fused:
+\section{Anomaly score}
+For each test frame the model gives two numbers. $\mathrm{PSNR}_t=10\log_{10}\bigl(1/\tfrac{1}{N}\|\hat I_t-I_t\|_2^2\bigr)$
+measures how good the prediction is (higher is better, so lower means more abnormal). $D_t$ is the average distance of
+the frame's queries to their nearest memory item (higher means more abnormal). Both are rescaled to $[0,1]$ within
+each test video by min-max normalisation, written $g(\cdot)$, and combined:
 \begin{equation}
   S_t=\lambda\bigl(1-g(\mathrm{PSNR}_t)\bigr)+(1-\lambda)\,g(D_t),\qquad\lambda=0.6\ \text{(prediction)},\ 0.7\ \text{(reconstruction)}.
   \label{eq:score}
 \end{equation}
+A high $S_t$ means ``probably abnormal''. The per-video rescaling follows the paper; \cref{sec:minmax} shows that it
+has side effects, and \cref{ch:stream} replaces it with a version that works on a live stream.
 
-\subsection{Test-time memory update}
-At test time the memory keeps adapting to the normal content of the scene, but only on frames that look
-normal: the update is applied if the \emph{regular score}, an error-weighted pixel MSE,
-$r_t=\sum_i (1-e^{-\epsilon_i})\epsilon_i/\sum_i(1-e^{-\epsilon_i})$ with $\epsilon_i$ the squared pixel error,
-is at most $\gamma=0.01$. The updated memory is carried over from frame to frame and from video to video.
+\section{Updating the memory at test time}
+The scene can change slowly (light, season, new benches), so the memory keeps adapting during testing, but only on
+frames that look normal, to avoid learning the anomaly. The update is applied if the error-weighted pixel error of the
+frame, $r_t=\sum_i (1-e^{-\epsilon_i})\epsilon_i/\sum_i(1-e^{-\epsilon_i})$ with $\epsilon_i$ the squared error of
+pixel $i$, is at most $\gamma=0.01$. The updated memory carries over from frame to frame and from video to video.
 
-% ================================================================== 4
-\section{Implementation}\label{sec:impl}
+\section{The model in five sentences}
+\begin{enumerate}[nosep]
+  \item An encoder turns four frames into $32\times32$ patch descriptions (queries).
+  \item Each query is compared with ten remembered normal patterns and reads a weighted mix of them.
+  \item The decoder sees the query and the mix, and predicts the next frame.
+  \item A frame is suspicious if the prediction is poor or its queries are far from every normal pattern.
+  \item The patterns are kept compact and distinct by two losses, and updated only by normal-looking frames.
+\end{enumerate}
 
-\subsection{Code structure}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+% ================================================================== 5 Implementation
+\chapter{Implementation}\label{ch:impl}
+
+\Glance{We wrote the whole system in Python (PyTorch) with a web front end in TypeScript (React). Where the paper and the
+authors' code disagree, we followed the code. Training ran on one laptop GPU. A code review before the final runs found
+and fixed several subtle bugs; none of them changed a reported number, which we checked.}
+
+\section{Technology stack}
+\begin{table}[H]
+\centering\small
+\caption{Technologies used and their role.}
+\label{tab:stack}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\file{src/models/} & \file{blocks.py} (encoder/decoder), \file{memory.py} (read, update, losses; fp32 even under mixed precision), \file{mnad.py} (model, \file{MNAD.from\_config}, \file{load\_model}) \\
-\file{src/data/} & window dataset over extracted frames; training reads only \file{training/}, evaluation only \file{testing/} \\
-\file{src/train.py}, \file{src/evaluate.py} & training with full resumable checkpoints; evaluation with per-video normalisation, optional local-score sweeps, distance override and fp16 \\
-\file{src/ext/} & MNAD-SA: local score, online calibration, persistence alerts, localisation and crops \\
-\file{scripts/} & ablations, calibration, streaming pipeline \file{run\_on\_video.py}, speed, ONNX, analyses, figures, report assets \\
-\file{demo/} & operations console (\cref{sec:console}); calls \file{run\_on\_video.process\_video}, no scoring logic of its own \\
-\file{tests/} & unit, integration and GPU tests (\cref{sec:quality}) \\
+Technology & Role \\
+\midrule
+Python, PyTorch~\cite{paszke2019pytorch}, CUDA & model, training, evaluation \\
+NumPy, scikit-learn, OpenCV & scores, ROC AUC, video decoding and drawing \\
+Matplotlib & every figure, in one shared style \\
+DVC & data and pipeline versioning; a lock file pins every input and output \\
+ONNX, ONNX Runtime (Web) & a portable copy of the model, run on CPU, GPU or in the browser \\
+FastAPI, Docker & the scoring API and its container image \\
+Gradio & the operations console used for live analysis \\
+React, TypeScript, Vite & the web app \\
+GitHub Actions & tests, security checks, releases and builds on every change \\
+pytest, Vitest, ruff & Python tests, web tests, style checks \\
+pdf\LaTeX & this report, with numbers generated from the results \\
 \bottomrule
 \end{tabularx}
+\end{table}
 
-\subsection{Deviations from the paper}
-Where the paper and the official code differ, we follow the code, because the published hyper-parameters
-were tuned for it. \Cref{tab:deviations} lists every such point and every deviation of our own.
-
-\begin{table}[t]
+\section{Code organisation}
+\begin{table}[H]
 \centering\small
-\caption{Paper text, official code, and what this project does. The upper block reproduces the brief's
-comparison of paper and code; the lower block lists deviations specific to this project.}
+\caption{Where each part of the system lives in the repository.}
+\label{tab:code}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Folder & Contents \\
+\midrule
+\file{src/models/} & encoder and decoder blocks, the memory module (read, update, losses), the full model \\
+\file{src/data/} & the dataset of four-frame windows; training reads only training videos, evaluation only test videos \\
+\file{src/train.py}, \file{src/evaluate.py} & training with resumable checkpoints; evaluation with the paper's protocol \\
+\file{src/ext/} & MNAD-SA: local scoring, online calibration, persistence alerts, localisation and crops \\
+\file{scripts/} & ablations, calibration, the streaming pipeline, speed, ONNX export, analyses, figures, report assets \\
+\file{serve/}, \file{web/}, \file{demo/} & the scoring API, the web app, the operations console \\
+\file{pipeline/}, \file{models/}, \file{data/} & run list, model registry and data registry \\
+\file{tests/} & unit, integration, results and GPU tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data preparation}
+Each dataset is downloaded from a pinned address, checked against its recorded size and SHA-256 fingerprint,
+extracted, and converted to one image file per frame. A data check then confirms the number of videos and frames,
+the image sizes and the label lengths, and writes a manifest with a fingerprint over every frame. Training reads only
+the normal training videos; the test videos and their labels are touched only by the evaluator.
+
+\section{Training procedure}
+\begin{table}[H]
+\centering\small
+\caption{Training settings (prediction variant; reconstruction differences in \cref{app:config}).}
+\label{tab:hyper}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X@{}}
+\toprule
+Setting & Value \\
+\midrule
+Image size, input & $256\times256$, four frames in, the fifth predicted \\
+Memory & 10 items of 512 numbers, read temperature 1 \\
+Optimiser & Adam~\cite{kingma2015adam}, $\beta=(0.9,0.999)$ \\
+Learning rate & $2\times10^{-4}$ (prediction), $2\times10^{-5}$ (reconstruction), cosine schedule over the run \\
+Batch size & 4 \\
+Loss weights & $\lambda_c=\lambda_s=0.1$, margin $\alpha=1$ \\
+Test-time update gate & $\gamma=0.01$ \\
+Epochs & 2 for every configuration (Level A); 20 and 60 for Ped2 prediction (Level B) \\
+Seeds & 2020 (main); 2021 and 2022 repeat the Ped2 prediction pair \\
+Checkpoint kept & the last epoch of the fixed schedule, never chosen by test score \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Differences from the paper}
+Where the paper and the official code differ, we follow the code, because the published numbers were produced by
+it. \Cref{tab:deviations} lists every such point and every choice of our own.
+
+\begin{table}[H]
+\centering\small
+\caption{Paper text, official code, and what this project does. The lower block lists choices specific to this
+project.}
 \label{tab:deviations}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
 Item & Paper text & Official code & This project \\
 \midrule
-Similarity & dot product in the softmax & queries and items L2-normalised: cosine & cosine \\
-Compactness loss & sum of L2 norms to nearest item & \texttt{MSELoss} (mean) & MSE (mean) \\
-Separateness loss & hinge on L2 distances, margin $\alpha$ & \texttt{TripletMarginLoss}\allowbreak\texttt{(margin=1)} & triplet, margin 1 \\
-Test distance $D_t$ & mean L2 distance to nearest item & same MSE as compactness & MSE; L2 as ablation A7 \\
-Read weights & softmax over items & same, detached & same \\
-Update weights & softmax over queries $\div$ max & same, top-1 assignment & same \\
-Training update & every step & every step, no gradient & every step under \texttt{no\_grad} \\
+Similarity & dot product & queries and items of unit length: cosine & cosine \\
+Compactness loss & sum of distances to nearest item & mean squared error & mean squared error \\
+Separateness loss & hinge on distances, margin $\alpha$ & triplet loss, margin 1 & triplet, margin 1 \\
+Test distance $D_t$ & mean distance to nearest item & same error as compactness & squared error; plain distance as ablation A7 \\
+Read weights & softmax over items & same, no gradient & same \\
+Training update & every step & every step, no gradient & every step, no gradient \\
 Order in a step & not stated & losses, update, read & same \\
-LR schedule & cosine annealing & \texttt{CosineAnnealingLR}\allowbreak\texttt{(T\_max=epochs)}, per epoch & same; with 2 epochs the LR is halved in epoch 2 \\
-Test-time memory & update if regular score $<\gamma$ & same, carried across frames & same, plus reset-per-video flag (A5) \\
+Learning-rate schedule & cosine annealing & cosine over the configured epochs & same \\
+Test-time memory & update if regular score $<\gamma$ & same, carried across frames & same, plus a reset-per-video option (A5) \\
 \midrule
-Training budget & long schedules & -- & Level A: 2 epochs; Level B: 20 and 60 epochs (Ped2 prediction) \\
-Checkpoint & -- & -- & final epoch of the fixed schedule, never selected by test AUC \\
+Training budget & long schedules & -- & 2 epochs; 20 and 60 epochs for Ped2 prediction \\
+Checkpoint & -- & -- & last epoch of the fixed schedule \\
 Reconstruction LR & $2\times10^{-5}$ & -- & $2\times10^{-5}$; $2\times10^{-4}$ also run (\cref{tab:reconlr}) \\
-Online scoring & per-video min-max (offline) & -- & added: fixed bounds from normal training videos, clipping, EMA (\cref{sec:fyp}) \\
-20-epoch memory run & -- & -- & resumed from its epoch-5 checkpoint after a Windows data-loader import error; optimizer, scheduler and RNG state restored \\
+Online scoring & per-video min-max & -- & added: fixed bounds from normal training video (\cref{ch:stream}) \\
+20-epoch memory run & -- & -- & resumed from its epoch-5 checkpoint after a crash; optimiser, schedule and random state restored \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Hardware, budgets and seeds}
-All training and evaluation ran on one NVIDIA GeForce RTX 4050 Laptop GPU (6\,GB) with PyTorch 2.5.1 and
-CUDA 12.1. Images are $256{\times}256$, batch size 4, Adam ($\beta=(0.9,0.999)$), learning rate
-$2\times10^{-4}$ for prediction and $2\times10^{-5}$ for reconstruction. Seed 2020 is the main seed; seeds
-2021 and 2022 repeat the Ped2 prediction pair. The \trainRunCount{} reported training runs took
-\trainTotalHours{} GPU-hours in total (\cref{tab:training} in the appendix).
+\section{Hardware, budget and seeds}
+All training and evaluation ran on one NVIDIA GeForce RTX 4050 Laptop GPU with 6\,GB of memory, PyTorch 2.5.1 and
+CUDA 12.1. The \trainRunCount{} training runs took \trainTotalHours{} GPU-hours in total (\cref{tab:training}). The paper
+trains for far longer, so most of our comparisons are at a short budget; the 60-epoch pair matches the paper's
+schedule for Ped2 prediction.
 
-\subsection{Code quality and bugs fixed during review}\label{sec:quality}
-A full review before the final analyses found and fixed these problems; none changes a reported number,
-which we verified by re-evaluating a checkpoint and reproducing its logged AUC to all printed digits.
+\section{Quality: bugs found and fixed}\label{sec:quality}
+A full review before the final analyses found and fixed these problems. None changes a reported number: we
+re-evaluated a saved checkpoint after the fixes and reproduced its logged AUC to every printed digit.
 \begin{itemize}
-  \item \textbf{Silent configuration drift.} Four scripts (speed benchmark, calibration, ONNX export,
-        memory visualisation) rebuilt the model by hand and dropped the \texttt{distance} option, so an L2
-        model would have been scored with MSE. All model construction now goes through
-        \file{MNAD.from\_config}; \file{load\_model} also refuses a memory checkpoint without
-        \texttt{memory.items}.
-  \item \textbf{Mixed-precision memory.} Under autocast the memory maths could run in fp16, where distances
-        of order $10^{-6}$ (\cref{sec:memory}) lose precision. The memory module now always computes in fp32.
-  \item \textbf{Browser-incompatible video.} The streaming pipeline wrote MPEG-4 Part 2, which browsers do
-        not play; it now writes H.264 with a fallback.
-  \item Smaller items: a deprecated mixed-precision API, a duplicated normalisation helper, unused
-        variables, and a dataset-specific axis label.
+  \item \textbf{Silent configuration drift.} Four scripts rebuilt the model by hand and dropped one option, so a model
+        trained with the plain distance would have been scored with the squared one. All model construction now goes
+        through one function, and loading refuses a memory checkpoint that has no memory items.
+  \item \textbf{Mixed-precision memory.} In half precision the memory distances, which are tiny (\cref{sec:memory}), lose
+        precision. The memory module now always computes in full precision.
+  \item \textbf{Video that browsers cannot play.} The pipeline wrote an old video format; it now writes H.264.
+  \item Smaller items: a deprecated API, a duplicated helper, unused variables, a wrong axis label.
 \end{itemize}
-The final state passes \texttt{ruff} with no findings and a suite of \sysPythonTests{} test functions, mapped
-requirement by requirement to the brief in \file{tests/README.md}:
-\begin{itemize}[nosep]
-  \item the model contract of brief Section 5.8 (shapes, unit-norm items, only the assigned item moves,
-        gradients, checkpoint round trip, overfitting one batch, seed determinism);
-  \item the evaluator pitfalls and cross-checks of Sections 8.4--8.5: an oracle model run through the real
-        evaluator scores AUC 1.0, shuffled labels about 0.5, an untrained model near chance; the $\gamma$ gate
-        updates the memory only after the frame is scored;
-  \item persistence and alert metrics identical to the brief's printed reference code on thousands of
-        random inputs, ONNX parity, localisation and robustness properties;
-  \item every logged AUC, ablation row and operating point recomputed from the saved score arrays, the
-        report's macros, the web app's data and the absence of student identifiers in the public PDFs;
-  \item the web app's JavaScript pipeline run in Node against the Python, and a GPU re-evaluation of a
-        saved checkpoint that reproduces its logged AUC.
-\end{itemize}
-The tests also documented two edge cases: a video with constant PSNR scores 1 on every frame (the official
-formula; it cannot occur on real footage), and unassigned memory items move by about $10^{-7}$ when the
-memory is renormalised (float32 rounding).
 
-% ================================================================== 5
-\needspace{12\baselineskip}
-\clearpage
-\section{Experiments}\label{sec:experiments}
+\section{Testing strategy}\label{sec:testing}
+Tests are organised in four layers (\cref{fig:testing}). The lower layers are fast and run on every change; the top
+layer needs a GPU and is run by hand.
 
-\subsection{Datasets and protocol}
-\textbf{UCSD Ped2}~\cite{mahadevan2010ucsd}: a fixed camera over a pedestrian walkway, 16 training and 12
-test videos (\framesPed{} test frames). Anomalies are cyclists, skateboarders and a cart.
-\textbf{CUHK Avenue}~\cite{lu2013avenue}: a campus avenue, 16 training and 21 test videos
-(\framesAvenue{} test frames), with running, throwing and loitering. Labels are the official frame-level
-arrays distributed with the MNAD code. Training uses only the normal training videos. Prediction cannot
-score the first four frames of each video, so their labels are dropped per video.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \fill[accent!35] (-1.6,3.0) -- (1.6,3.0) -- (2.2,2.2) -- (-2.2,2.2) -- cycle;
+  \fill[accent!25] (-2.2,2.2) -- (2.2,2.2) -- (2.8,1.4) -- (-2.8,1.4) -- cycle;
+  \fill[accent!16] (-2.8,1.4) -- (2.8,1.4) -- (3.4,0.6) -- (-3.4,0.6) -- cycle;
+  \fill[accent!8] (-3.4,0.6) -- (3.4,0.6) -- (4.0,-0.2) -- (-4.0,-0.2) -- cycle;
+  \node[text=navy,font=\sffamily\footnotesize\bfseries] at (0,2.6) {GPU};
+  \node[text=navy,font=\sffamily\footnotesize\bfseries] at (0,1.8) {Results};
+  \node[text=navy,font=\sffamily\footnotesize\bfseries] at (0,1.0) {Integration};
+  \node[text=navy,font=\sffamily\footnotesize\bfseries] at (0,0.2) {Unit};
+  \node[anchor=west,text width=8.2cm,text=ink2] at (4.4,2.6) {re-evaluate a saved checkpoint and reproduce its logged AUC};
+  \node[anchor=west,text width=8.2cm,text=ink2] at (4.4,1.8) {recompute every logged AUC, ablation row and operating point from the saved scores};
+  \node[anchor=west,text width=8.2cm,text=ink2] at (4.4,1.0) {real evaluator with an oracle model (AUC 1), shuffled labels (about one half), the alert pipeline end to end};
+  \node[anchor=west,text width=8.2cm,text=ink2] at (4.4,0.2) {shapes, unit-length items, only the nearest item moves, losses, checkpoint round trip, overfitting one batch};
+\end{tikzpicture}
+\caption{The test layers. In total \sysPythonTests{} Python test functions, plus \sysWebTests{} web tests that run the
+browser's alert logic and model against the Python reference.}
+\label{fig:testing}
+\end{figure}
 
-\textbf{Metric.} Frame-level ROC AUC over all test frames, after per-video min-max normalisation as in the
-paper. We also report the macro AUC (mean of per-video AUCs over two-class videos). The two test sets differ
-sharply in balance (\cref{fig:labels}): \abnormalSharePed\,\% of Ped2 test frames are abnormal against
-\abnormalShareAvenue\,\% for Avenue, and four Ped2 videos (\minmaxVideos) contain no normal frame at all.
+The tests also documented two edge cases: a video with constant PSNR scores 1 on every frame (the official formula;
+it cannot happen on real footage), and memory items that should not move shift by about $10^{-7}$ when the memory is
+renormalised (rounding in 32-bit arithmetic).
 
-\begin{figure}[H]
+% ================================================================== 6 Experimental setup and metrics
+\chapter{Experimental setup and evaluation metrics}\label{ch:setup}
+
+\Glance{We test on two standard datasets. The main score is the ROC AUC: the chance that a random abnormal frame gets a
+higher anomaly score than a random normal frame. 100\,\% is perfect, 50\,\% is guessing. For the live system we also
+count events detected, false alarms per hour, how well the box matches the anomaly, and frames per second. This chapter
+explains every metric with a picture or an example.}
+
+\section{Datasets}\label{sec:datasets}
+\textbf{UCSD Ped2}~\cite{mahadevan2010ucsd}: a fixed camera over a pedestrian walkway, 16 training and 12 test videos
+(\framesPed{} test frames). \textbf{CUHK Avenue}~\cite{lu2013avenue}: a campus avenue, 16 training and 21 test videos
+(\framesAvenue{} test frames). Labels are the official frame-level arrays distributed with the MNAD code. Prediction
+cannot score the first four frames of each video, so their labels are dropped.
+
+The two test sets are very different in balance (\cref{fig:labels}): \abnormalSharePed\,\% of Ped2 test frames are
+abnormal against \abnormalShareAvenue\,\% for Avenue, and four Ped2 videos (\minmaxVideos) contain no normal frame at
+all. This matters later (\cref{sec:minmax}).
+
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.82\linewidth]{dataset_labels.pdf}
-\caption{Test-set label balance, from the frame-label arrays. Ped2 is mostly abnormal and four of its videos
-are entirely abnormal, which interacts with per-video normalisation (\cref{sec:minmax}).}
+\caption{Test-set label balance. Ped2 is mostly abnormal and four of its videos are entirely abnormal.}
 \label{fig:labels}
 \end{figure}
 
-\subsection{Headline results}
+\section{Evaluation metrics}\label{sec:metrics}
+
+\subsection{PSNR: how good is a predicted frame?}
+Peak signal-to-noise ratio compares the predicted frame with the real one: $\mathrm{PSNR}=10\log_{10}(1/\mathrm{MSE})$
+for pixel values between 0 and 1, where MSE is the mean squared pixel error. It is measured in decibels (dB). Higher is
+better: a perfect prediction has infinite PSNR, and every 10\,dB more means ten times less squared error. A sudden drop in PSNR is the main sign of an anomaly.
+
+\subsection{ROC curve and AUC: how well are abnormal frames ranked?}
+Every frame gets an anomaly score. If we pick a threshold, frames above it are called abnormal. The \emph{true positive
+rate} (TPR) is the share of abnormal frames caught; the \emph{false positive rate} (FPR) is the share of normal frames
+wrongly flagged. Moving the threshold from high to low traces the ROC curve (\cref{fig:roc-explain}). The area under it,
+the \textbf{AUC}, summarises it in one number: the probability that a randomly chosen abnormal frame scores higher than a
+randomly chosen normal frame. It does not depend on any threshold, which is why the papers use it.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.2cm,height=6.2cm,xmin=0,xmax=1,ymin=0,ymax=1,
+  xlabel={false positive rate},ylabel={true positive rate},
+  label style={font=\sffamily\footnotesize},ticklabel style={font=\sffamily\scriptsize},
+  xtick={0,0.5,1},ytick={0,0.5,1},axis line style={ink!50},tick style={ink!50}]
+  \addplot[name path=good,memory,line width=1.2pt,domain=0:1,samples=60] {1-(1-x)^4};
+  \addplot[name path=base,draw=none,domain=0:1] {0};
+  \addplot[memory!12] fill between[of=good and base];
+  \addplot[ink2,dashed,domain=0:1] {x};
+  \node[font=\sffamily\scriptsize,text=memory,anchor=west] at (axis cs:0.18,0.86) {good detector};
+  \node[font=\sffamily\scriptsize,text=ink2,anchor=west,rotate=45] at (axis cs:0.52,0.44) {guessing (AUC 50\,\%)};
+  \node[font=\sffamily\scriptsize\bfseries,text=navy] at (axis cs:0.68,0.25) {area = AUC};
+\end{axis}
+\end{tikzpicture}
+\caption{How to read a ROC curve (schematic, not data). A curve that hugs the top-left corner catches most abnormal
+frames before flagging many normal ones. The real curves are in \cref{fig:roc}.}
+\label{fig:roc-explain}
+\end{figure}
+
+\subsection{Frame AUC and macro AUC}
+The \emph{frame AUC} (the paper's metric) pools all test frames of a dataset into one ROC curve. The \emph{macro AUC}
+computes the AUC inside each video that has both normal and abnormal frames and averages them. The frame AUC rewards a
+model whose scores are comparable across videos; the macro AUC rewards ranking within each video.
+
+\subsection{Min-max normalisation per video}
+Before computing the frame AUC, the paper rescales the scores of each test video so that the lowest becomes 0 and the
+highest becomes 1. This makes videos comparable, but it needs the whole video in advance (impossible on a live camera)
+and it forces the least abnormal frame of an all-abnormal video to 0 (\cref{sec:minmax}).
+
+\subsection{Metrics for the live system}
+\begin{table}[H]
+\centering\small
+\caption{Metrics of the streaming detector, in plain words.}
+\label{tab:stream-metrics}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Metric & Meaning & Better when \\
+\midrule
+Event recall & share of ground-truth anomaly events that at least one alert overlaps & higher \\
+False alarms & alerts that overlap no event, with the duration of normal footage they came from & lower \\
+False alarms per hour & false alarms divided by hours of normal footage & lower \\
+Latency & time from the first abnormal frame of an event to its alert & lower \\
+Hit rate & share of alert frames whose box centre lies inside the anomaly mask & higher \\
+IoU & overlap of box and true region divided by their union (0 to 1) & higher \\
+Throughput & frames processed per second (frames/s) & higher \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{How sure is a number? The video bootstrap}
+An AUC computed on twelve test videos is one draw: other videos of the same scene would give a different number. We
+estimate this uncertainty by resampling whole test videos with replacement \bootResamples{} times and recomputing the
+AUC each time; the middle 95\,\% of the results is the \emph{95\,\% interval}. A difference between two models is only
+convincing if its interval does not contain zero.
+
+\section{Protocol and fairness rules}
+\begin{itemize}
+  \item Training uses only normal training videos. Test labels are used only to compute metrics.
+  \item The checkpoint is always the last epoch of a fixed schedule, never the epoch with the best test score.
+  \item Every sweep that reads test labels (choosing $\lambda$, patch size, smoothing, ensemble weights) is labelled
+        \emph{exploratory}; no deployed setting was chosen from one.
+  \item Every number is computed by a script from saved scores, and checked by tests.
+\end{itemize}
+
+\section{Experiment plan}
+\begin{table}[H]
+\centering\small
+\caption{Every experiment in this report, with the question it answers.}
+\label{tab:plan}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+ID & Question & Where \\
+\midrule
+Base & Do we reproduce the paper's eight numbers? & \Cref{sec:headline} \\
+A1, A8 & Does memory help, and is the gain larger than seed noise? & \Cref{sec:memory-help} \\
+A10 & Does longer training (20 and 60 epochs) change the answer? & \Cref{sec:length} \\
+A9, A4 & Which part of the score does the work: PSNR or memory distance? & \Cref{sec:carries} \\
+A5, A7 & Does updating the memory at test time help? Which distance? & \Cref{sec:policy} \\
+A2, A3, A6 & Memory size, memory-loss weights, read temperature & \Cref{sec:retrain} \\
+LR & Is the paper's reconstruction learning rate too small for two epochs? & \Cref{sec:reconlr} \\
+E1 & Does scoring the worst patch beat the whole-frame average? & \Cref{sec:e1} \\
+E2 & Does smoothing the score over time help? & \Cref{sec:e2} \\
+E12 & Does combining reconstruction and prediction help? & \Cref{sec:e12} \\
+E3 & What does the memory actually store? & \Cref{sec:memory} \\
+E4, E13 & Is the memory model more robust to camera corruptions? Does augmentation help? & \Cref{sec:e4} \\
+Stream & What does live scoring cost, how many false alarms, how fast? & \Cref{ch:stream} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================== 7 Results
+\chapter{Results: reproducing MNAD}\label{ch:results}
+
+\Glance{Our models score within a few points of the paper on both datasets, and after the paper's 60 epochs our
+model without memory even matches the published number. The memory helps in every short run with seed 2020, but the
+help is smaller than the effect of changing the random seed, and it disappears with longer training. The prediction
+quality (PSNR) does most of the work; the memory distance adds little for the prediction model. Finally, the paper's
+per-video normalisation inflates Ped2 numbers in a way a live system cannot copy.}
+
+Each ablation changes one thing against a reference configuration. Sweeps that read test labels are exploratory and
+labelled as such; no deployed setting was chosen from them.
+
+\section{Headline results: reproducing the paper}\label{sec:headline}
+The first question is simply whether our implementation works. \Cref{tab:headline} compares all eight
+configurations with the paper; \cref{fig:headline} shows the same numbers as dots.
 \begin{table}[H]
 \centering\small
 \caption{Frame-level ROC AUC (\%), seed 2020. Bold marks the better of each memory/no-memory pair.
@@ -607,7 +1212,7 @@ for far longer.}
 \tabsrc{results/summary.csv; runs \{dataset\}\_\{variant\}\_\{mem|nomem\}\_e\{2|20\}\_s2020/metrics.json}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{headline_vs_paper.pdf}
 \caption{Our runs (filled dots) against the published numbers (hollow grey diamonds, \textsf{paper}). With two
@@ -620,11 +1225,10 @@ within half a point. The 20-epoch Ped2 memory model is \emph{below} its 2-epoch 
 Our numbers sit \paperGapMin{} to \paperGapMax{} points below the paper, which is expected from a budget of 2 epochs. At
 20 epochs on Ped2 the order flips: no memory \aucPedPredNomemTwenty{} against memory \aucPedPredMemTwenty.}
 
-\subsection{Ablations}
-Each ablation changes one thing against a reference configuration. Sweeps that read test labels are
-exploratory and labelled as such; no deployed setting was chosen from them.
 
-\subsubsection*{A1 \& A8: Does memory help, beyond seed noise?}
+\section{Does memory help? (A1, A8)}\label{sec:memory-help}
+A1 compares each memory model with its twin without memory. A8 repeats the main pair with two more random seeds:
+if the gain is real it should survive a change of seed.
 \begin{table}[H]
 \centering\small
 \begin{minipage}[t]{0.52\linewidth}\centering
@@ -638,7 +1242,7 @@ exploratory and labelled as such; no deployed setting was chosen from them.
 \tabsrc{results/ablations/A8.csv}
 \end{minipage}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.86\linewidth]{memory_effect_seeds.pdf}
 \caption{Memory effect per seed. The sign of the gain changes with the seed, from \seedGainMin{} to
@@ -652,7 +1256,7 @@ standard deviation. Following the brief's rule, we report ``no reliable memory g
 that switching memory off also changes the decoder width and the loss, so A1 is a matched-configuration
 comparison, not a single-parameter intervention.}
 
-\subsubsection*{How sure is each number? A video bootstrap}
+\subsection{How sure is each number? A video bootstrap}
 A frame AUC computed on twelve videos is one draw: if the benchmark had contained other videos of the same
 scenes, the number would differ. We resample whole test videos with replacement (\bootResamples{} resamples,
 the same resampled video sets for the memory and no-memory model of a pair) and recompute the frame AUC
@@ -666,7 +1270,7 @@ interval (paired resamples). The last column is the share of resamples on which 
 \resizebox{\linewidth}{!}{\input{generated/tab_bootstrap.tex}}
 \tabsrc{results/analysis/bootstrap\_auc.csv; results/analysis/bootstrap\_gain.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{bootstrap_intervals.pdf}
 \caption{Left: every run's AUC with its 95\,\% interval; on Ped2 an interval spans \bootPedWidthMin{} to
@@ -679,7 +1283,9 @@ only \bootSignificantPositive{} of them favours memory: seed 2020 on Ped2 predic
 points. Seed 2021 and the 20-epoch run favour \emph{no} memory just as clearly. The evaluation-set uncertainty
 alone is as large as the effect being measured, which is the statistical form of the A8 conclusion.}
 
-\subsubsection*{A10: Training length}
+\section{Training length (A10)}\label{sec:length}
+The paper trains for much longer than two epochs. A10 evaluates the saved checkpoints of the 20-epoch and the
+60-epoch Ped2 prediction runs, to see whether the memory gain grows with training.
 \begin{table}[H]
 \centering\small
 \begin{minipage}[c]{0.40\linewidth}\centering
@@ -716,7 +1322,7 @@ The no-memory model peaks at \sixtyNomemBest{} (epoch \sixtyNomemBestEpoch). Lon
 no-memory model to the paper's number and beyond, but leaves the memory model short of its own, and the memory gain
 the paper reports does not appear in this single-seed run.}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{training_dynamics.pdf}
 \caption{Training dynamics of the 20-epoch runs. Left: the memory run's total loss is noisier and, in the last epoch, \lossRatioTotal$\times$ that of the
@@ -726,7 +1332,9 @@ of order $10^{-6}$: queries sit almost exactly on their items.}
 \label{fig:dynamics}
 \end{figure}
 
-\subsubsection*{A9 \& A4: What carries the score?}
+\section{What carries the score? (A9, A4)}\label{sec:carries}
+The anomaly score has two parts (\cref{eq:score}): prediction quality (PSNR) and memory distance. A9 scores each
+part alone; A4 varies the weight $\lambda$ between them.
 \begin{table}[H]
 \centering\small
 \caption{A9: AUC (\%) of each score component alone and fused, memory models, 2 epochs.}
@@ -734,7 +1342,7 @@ of order $10^{-6}$: queries sit almost exactly on their items.}
 \input{generated/tab_a9_decomposition.tex}
 \tabsrc{results/ablations/A9.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{score_decomposition.pdf}
 \caption{Score decomposition. For prediction, PSNR alone carries the score and the memory distance is weak
@@ -742,7 +1350,7 @@ on Ped2 (\distaucPedPredMemTwo{} at 2 epochs, \distaucPedPredMemTwenty{} at 20, 
 reconstruction, the distance is as informative as PSNR (\distaucPedReconMemTwo{} on Ped2).}
 \label{fig:decomposition}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{score_space.pdf}
 \caption{Every scored frame in the plane of the two score terms, 2-epoch prediction models with memory; dashed
@@ -771,7 +1379,9 @@ memory model. Using PSNR alone ($\lambda=1$, \lambdaOneAuc) beats the paper's $\
 three of four memory models). The distance is strongest without skip connections: for reconstruction on Ped2 it is
 almost as informative as PSNR on its own.}
 
-\subsubsection*{A5 \& A7: Update policy and distance definition}
+\section{Memory update policy and distance (A5, A7)}\label{sec:policy}
+A5 asks whether updating the memory during testing helps, and how strict the gate $\gamma$ should be. A7 compares
+the squared distance of the official code with the plain distance of the paper text.
 \begin{table}[H]
 \centering\small
 \begin{minipage}[t]{0.47\linewidth}\centering
@@ -785,7 +1395,7 @@ almost as informative as PSNR on its own.}
 \tabsrc{results/ablations/A7.csv}
 \end{minipage}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{update_policy_distance.pdf}
 \caption{A5 and A7. Updating the memory at test time helps; the gate value matters at the low end
@@ -803,7 +1413,7 @@ distance alone is \distOnlyGainMin{} to \distOnlyGainMax{} points better than MS
 (\distFusedLtwoTwo{} vs.\ \distFusedMseTwo) and drops at 20 (\distFusedLtwoTwenty{} vs.\
 \distFusedMseTwenty), so following the official MSE is the safer default.}
 
-\subsubsection*{A2, A3 \& A6: Retraining the memory}
+\section{Retraining the memory (A2, A3, A6)}\label{sec:retrain}
 Each setting is a new Ped2 prediction model trained for two epochs with seed 2020; only the named setting
 differs from the paper configuration (a test checks the configuration files). Seed 2020 is the best of the
 three A8 seeds, so the paper setting sits at the top of the seed range (\seedBandLow{} to \seedBandHigh, a
@@ -826,7 +1436,7 @@ spread of \seedBandWidth{} points): a single retrained run has to be read agains
 \tabsrc{results/ablations/A6.csv}
 \end{minipage}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{retraining_ablations.pdf}
 \caption{A2, A3 and A6 (frame AUC, \%). Top: the fused score moves by up to \retrainMSpread{} points while PSNR
@@ -834,7 +1444,7 @@ alone stays between \retrainPsnrMin{} and \retrainPsnrMax{} for every setting. B
 which is what the settings actually change. Shaded: the A8 seed range of the paper setting.}
 \label{fig:retraining}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{memory_ablation_usage.pdf}
 \caption{How the memory is used by each retrained model (nearest item over sampled test queries). Top: items
@@ -856,7 +1466,7 @@ seed range, all by less than its width, so the evidence that any of them beats t
 Distance quality drives the fused score in A2 and A6 but not in A3: without the memory losses the distance is
 the best of any model, yet the fused score (\retrainLamZero) stays below that of $\lambda=0.01$.}
 
-\subsubsection*{Reconstruction learning rate under the two-epoch budget}
+\section{Reconstruction learning rate}\label{sec:reconlr}
 The brief (Section 7.1) warns that the paper's reconstruction learning rate of $2\times10^{-5}$ may be too small for
 two epochs, and asks for both. Both were trained, for the memory and the no-memory model.
 \begin{table}[H]
@@ -871,7 +1481,7 @@ model (\reconLrMemChange), so the memory gain on Ped2 reconstruction flips from 
 \reconLrGainFast. The A1 reconstruction gain therefore depends on a learning rate that is too low for the
 no-memory model at this budget, which is one more reason the memory gain is not reliable at two epochs.}
 
-\subsection{Where the per-video protocol misleads}\label{sec:minmax}
+\section{Where the per-video protocol misleads}\label{sec:minmax}
 \begin{table}[H]
 \centering\small
 \caption{Frame AUC (\%) on all Ped2 test videos and on two-class videos only. The last column is the share of
@@ -886,14 +1496,14 @@ where every frame is abnormal. On Ped2 this alone costs \minmaxCostMin{} to \min
 three ``missed anomalies'' of the failure analysis (\cref{sec:failures}). It also means the offline AUC
 cannot be reached by a streaming detector, which never sees the whole video.}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{roc_curves.pdf}
 \caption{ROC curves, full test sets. The Ped2 curves cross: no model dominates at every operating point.}
 \label{fig:roc}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{ped2_score_timelines.pdf}
 \caption{Per-frame score of the 20-epoch Ped2 models on every test video, ground-truth anomalies shaded. Both
@@ -902,7 +1512,7 @@ stretches the score to fill $[0,1]$.}
 \label{fig:timelines}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{avenue_score_timelines.pdf}
 \caption{The same view for all 21 CUHK Avenue test videos (2-epoch prediction models; per-video AUC at top
@@ -913,7 +1523,7 @@ the event's.}
 \label{fig:avenue-timelines}
 \end{figure}
 
-\subsubsection*{How much do the Avenue labels matter?}
+\subsection{How much do the Avenue labels matter?}
 Avenue has two sets of frame labels in circulation: the official frame-level ground truth used by Park et al.,
 and the labels derived from the CUHK pixel masks (a frame is abnormal when its mask is non-empty). They
 disagree on \labelSensFrames{} frames. We rescored the saved scores under both.
@@ -929,7 +1539,7 @@ the memory gain itself (\labelSensPredGainOfficial{} points under the official l
 under the mask labels). Every Avenue number in this report uses the official labels, as the paper does; a
 comparison with another paper is only valid if it states which labels it used.}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{per_video_auc_heatmap.pdf}
 \caption{Per-video AUC. Aggregate differences hide large per-video swings, which is why the macro AUC is
@@ -937,13 +1547,18 @@ reported alongside the frame AUC.}
 \label{fig:pervideo}
 \end{figure}
 
-% ================================================================== 6
-\clearpage
-\section{Our extensions: MNAD-SA}\label{sec:extensions}
-Each extension states a hypothesis before its result. All are evaluated on the test set and are therefore
-exploratory unless stated otherwise.
+% ================================================================== 8 Extensions
+\chapter{Our extensions: MNAD-SA}\label{ch:extensions}
 
-\subsection{E1: Local scoring}
+\Glance{We tried six ideas of our own, each written down as a hypothesis before we looked at the result. Scoring the
+worst patch instead of the whole frame helps a well-trained model. Smoothing the score over time helps. Combining two
+models helps a little. Looking inside the memory shows it stores the scene layout, not normal appearance. The memory
+model is not more robust to camera problems, and training with noisy images did not fix that.}
+
+Each extension states a hypothesis before its result. All are evaluated on the test set and are therefore
+exploratory unless stated otherwise. \Cref{tab:verdicts} at the end of the chapter summarises the verdicts.
+
+\section{E1: Local scoring}\label{sec:e1}
 \textbf{Hypothesis.} Ped2 anomalies are small (one cyclist in a crowd), so a frame-wide average dilutes them;
 scoring the worst patch (PSNR of the highest-error $32{\times}32$ patch) and the top-$k$ fraction of the
 distance map should rank anomalies higher.
@@ -964,7 +1579,7 @@ with $k=1$ reproduces the global score: maximum difference \eOneSelfTestDb\,dB i
 \tabsrc{results/ablations/E1\_sweep.csv}
 \end{minipage}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{spatial_scoring.pdf}
 \caption{E1 sweep. Patch 32 is best for both models; patch 16 is worst, and the top-$k$ fraction barely
@@ -976,7 +1591,7 @@ matters. The pre-registered setting happens to be the best patch size.}
 \aucPedPredMemTwo{} global, and only the post-hoc best (patch \eOneShortBestPatch, $k=\eOneShortBestK$,
 \eOneShortBest) beats it. Patches smaller than the anomaly (16\,px) hurt both models.}
 
-\subsection{E2: Temporal smoothing}
+\section{E2: Temporal smoothing}\label{sec:e2}
 \textbf{Hypothesis.} Anomalies last many frames while score noise does not, so smoothing should help.
 Gaussian smoothing is offline (it uses future frames); an exponential moving average (EMA) is causal.
 \begin{table}[H]
@@ -988,7 +1603,7 @@ Gaussian smoothing is offline (it uses future frames); an exponential moving ave
 \Verdict{Supported. Offline Gaussian smoothing reaches \smoothGaussBest{} from \smoothNone; the causal EMA
 with $\alpha=0.3$ reaches \smoothEmaDefault{} and is the setting used by the streaming pipeline.}
 
-\subsection{E12: Reconstruction + prediction ensemble}
+\section{E12: Reconstruction + prediction ensemble}\label{sec:e12}
 \textbf{Hypothesis.} The two variants fail differently (distance is informative for reconstruction, PSNR for
 prediction), so a late fusion of their normalised scores should beat either alone.
 \begin{table}[H]
@@ -998,7 +1613,7 @@ prediction), so a late fusion of their normalised scores should beat either alon
 prediction alone.}\label{tab:e12}
 \tabsrc{results/ablations/E12.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{ensemble.pdf}
 \caption{E12. A prediction-heavy fusion (0.7/0.3) helps three of four configurations and ties on Avenue with
@@ -1008,10 +1623,10 @@ memory; equal weights are worse.}
 \Verdict{Weakly supported: the 0.7/0.3 fusion improves both no-memory models and Ped2 with memory, and ties
 on Avenue with memory (\cref{tab:e12}). The gain does not justify running two networks in deployment.}
 
-\subsection{E3: What does the memory store?}\label{sec:memory}
+\section{E3: What does the memory store?}\label{sec:memory}
 \textbf{Hypothesis.} If memory items are prototypes of normal appearance, abnormal frames should sit further
 from their nearest item and use different items.
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{memory_space.pdf}
 \caption{Memory space of the Ped2 models (\memQueryCount{} sampled query positions). Left: distance to the
@@ -1021,7 +1636,7 @@ two of them almost exclusively (\memTopShare\,\% and \memSecondShare\,\% of posi
 items are mutually dissimilar (mean off-diagonal cosine \memOffDiagTwo{} at 2 epochs, \memOffDiagTwenty{} at 20).}
 \label{fig:memoryspace}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{localisation_maps.pdf}
 \caption{Four abnormal Ped2 frames. The prediction error (second column) lights up the cyclists and the cart.
@@ -1033,7 +1648,7 @@ The whole-frame view above samples positions at random, so most abnormal-frame q
 background around a small anomaly. To look at the anomaly itself, we took every query \emph{inside} the
 ground-truth mask of an abnormal Ped2 frame and paired it with a control: the query at the same grid position
 in the nearest normal frame of the same video (\mqPairs{} pairs, 2-epoch model with memory).
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{memory_assignment.pdf}
 \caption{What each memory item stands for: for every query position the nearest item, painted over the scene.
@@ -1041,7 +1656,7 @@ Only \mqItemsUsed{} items are used, one for the walkway (\mqTopShare\,\% of posi
 background (\mqSecondShare\,\%); the other eight items are almost never the nearest.}
 \label{fig:memory-assignment}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{memory_attention.pdf}
 \caption{Read weights of the ten items over one abnormal frame (video \mqAttnVideo, frame \mqAttnFrame). The
@@ -1049,7 +1664,7 @@ softmax over items is almost flat: weights range from \mqAttnMin{} to \mqAttnMax
 every read mixes all items, and the two used items dominate only slightly.}
 \label{fig:memory-attention}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{memory_query_space.pdf}
 \caption{Queries at the anomaly against position-matched normal queries. Left: PCA of the residual from the
@@ -1066,7 +1681,7 @@ them with an AUC of \mqNearestAuc, and a linear probe on the queries reaches \mq
 exists but is local and tiny, and the frame-wide mean distance dilutes it, the same mechanism that E1 exploits
 for PSNR.}
 
-\subsection{E4: Robustness to camera corruptions}
+\section{E4: Robustness to camera corruptions}\label{sec:e4}
 \textbf{Hypothesis.} Prototypes of normal appearance should make the memory model more robust to global
 image changes than the no-memory model.
 
@@ -1082,7 +1697,7 @@ different clean accuracy can be compared.
 (first row). Same frames, same labels, same scoring for every model.}\label{tab:e4}
 \tabsrc{results/ablations/E4.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{robustness_grid.pdf}
 \caption{E4 and E13: frame AUC against corruption strength. Brightness is the only corruption that breaks the
@@ -1097,7 +1712,7 @@ brightness $\times1.5$ \robustBrightMem{} against \robustBrightNomem{}; only str
 models without augmentation lose between \robustWorstNomemTwoTxt{} and \robustWorstMemTwoTxt{} points, while
 darkening, JPEG and mild noise cost each of them only a few.}
 
-\subsection{E13: Does training with corruptions help?}
+\section{E13: Does training with corruptions help?}
 \textbf{Hypothesis.} Training the memory model on frames with random brightness ($\times0.7$ to $\times1.3$) and
 noise ($\sigma\le0.05$), the same factor for every frame of a training window, should shrink the E4 losses
 at a small cost in clean AUC.
@@ -1116,14 +1731,39 @@ background lose to different degrees, which is the first thing to test.
 mattered most and cost clean accuracy. A wider brightness range, augmentation applied to inputs only, or
 per-frame contrast normalisation are untested alternatives.}
 
-% ================================================================== 7
-\clearpage
-\section{FYP components: from benchmark to stream}\label{sec:fyp}
-The benchmark protocol scores a whole video at once. A deployed detector sees one frame at a time, must
-decide whether to raise an alert, and must say where the anomaly is. \Cref{fig:pipeline} shows the
-pipeline that does this; the rest of the section measures what each step costs.
+\section{Summary of the extensions}
+\begin{table}[H]
+\centering\small
+\caption{Verdicts of the six extensions.}
+\label{tab:verdicts}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Idea & Verdict & In one sentence \\
+\midrule
+E1 & score the worst patch & supported (20 epochs) & small anomalies are diluted by a whole-frame average \\
+E2 & smooth the score over time & supported & anomalies last, noise does not; the causal version is used live \\
+E12 & combine reconstruction and prediction & weakly supported & a small gain, not worth two networks \\
+E3 & inspect the memory & partly supported & the memory stores scene layout; the signal at the anomaly is real but tiny \\
+E4 & robustness to corruptions & not supported & the memory model loses more than its twin under blur and brightening \\
+E13 & train with corruptions & not supported & less robust where it mattered and lower clean accuracy \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{figure}[H]
+% ================================================================== 9 Stream
+\chapter{From benchmark to stream: the live detector}\label{ch:stream}
+
+\Glance{A benchmark scores a whole video after the fact; a real camera delivers one frame at a time and needs a yes/no
+decision now. We changed the scoring so it only uses the past, learned the score range from normal video only, raised an
+alert only when the score stays high for half a second, and drew a box around the cause. This costs some accuracy on
+Ped2, gains some on Avenue, produces very few false alarms, and runs faster than real time on a laptop GPU.}
+
+\section{The streaming pipeline}\label{sec:stream-pipeline}
+The benchmark protocol scores a whole video at once. A deployed detector sees one frame at a time, must decide whether
+to raise an alert, and must say where the anomaly is. \Cref{fig:pipeline} shows the pipeline that does this; the rest
+of the chapter measures what each step costs.
+
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[font=\sffamily\small,>={Stealth[length=2mm]},node distance=0.42cm,
   st/.style={draw=ink2,rounded corners=2pt,fill=white,align=center,inner sep=3.5pt,minimum height=1.05cm,text width=1.85cm},
@@ -1154,7 +1794,7 @@ normal training footage and clipped.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{The price of online scoring}
+\section{The price of online scoring}
 \begin{table}[H]
 \centering\small
 \caption{Offline protocol against the causal, calibrated pipeline (frame AUC, \%). ``Clipped'' is the share
@@ -1162,7 +1802,7 @@ of online scores that fell outside the calibration bounds.}\label{tab:online}
 \resizebox{\linewidth}{!}{\input{generated/tab_online_price.tex}}
 \tabsrc{results/analysis/online\_price.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{online_price.pdf}
 \caption{Price of online scoring. Moving from offline min-max to the online pipeline changes AUC by
@@ -1176,7 +1816,7 @@ normalisation hands the offline protocol an advantage, because each mostly-abnor
 $[0,1]$; on Avenue, a mostly-normal dataset, fixed bounds are a fairer common scale across videos than
 per-video stretching.}
 
-\subsection{Persistence, the operating curve and false alarms per hour}
+\section{Persistence, the operating curve and false alarms per hour}\label{sec:persistence}
 An alert is raised when the smoothed score stays above the threshold for a persistence window ($0.3$, $0.5$ or
 $1$\,s; Ped2 at an assumed 15\,fps because it ships as frames, Avenue at its recorded 25\,fps), and an alert overlapping a ground-truth event detects it.
 False alarms are alerts that overlap no event; the hourly rate divides their count by the duration of normal
@@ -1192,7 +1832,7 @@ Events = detected/total ground-truth events; FA = false-alarm count over the sta
 \input{generated/tab_operating_main.tex}
 \tabsrc{results/analysis/operating\_curve.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{operating_curve.pdf}
 \caption{Operating curve. Top: event recall; bottom: false-alarm count, against the threshold percentile.
@@ -1209,12 +1849,12 @@ The right threshold is a site decision that trades false alarms (at P95 on Avenu
 offline replay reproduces the live pipeline's alert and event counts on every video at the default
 (\cref{tab:alerts}); alert boundaries can differ by a few frames.}
 
-\subsubsection*{Does persistence actually cut false alarms?}
+\subsection{Does persistence actually cut false alarms?}
 The brief's claim for persistence is that, at the same event recall, it lowers the false-alarm count. Testing it
 needs the whole trade-off, not one threshold, so we swept the threshold finely over the calibrated scale
 (161 values) for each persistence window and kept, for every recall level, the fewest false alarms
 that reach it.
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{operating_curve_log.pdf}
 \caption{Event recall against false alarms per hour of normal footage (log axis; ``0'' is drawn at the
@@ -1236,11 +1876,11 @@ short, isolated threshold crossings that make up most false alarms, while real e
 survive it. On Ped2 every recall the detector reaches (up to \persistPedMaxRecall\,\%) is reached with no false
 alarm at all, so the test cannot discriminate there.}
 
-\subsubsection*{How late is an alert?}
+\subsection{How late is an alert?}
 Persistence has a price: an alert can only fire once the score has stayed high for the window. We measured, for
 every ground-truth event at the default operating point, the time from the event's first abnormal frame to the
 alert that detects it.
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{latency_and_separation.pdf}
 \caption{Left and centre: the causal score of normal and abnormal test frames, with the calibrated P90 and
@@ -1256,7 +1896,7 @@ strict P99.5 threshold well after onset, so most of the delay comes from the sco
 default, \latPedDetected{} of \latPedEvents{} Ped2 events and \latAvenueDetected{} of \latAvenueEvents{} Avenue
 events are detected; the missed Avenue events are short (\latAvenueMissedMeanLength\,s on average).}
 
-\subsection{Localisation and crops}
+\section{Localisation and crops}\label{sec:localisation}
 At the peak frame of each alert, the prediction-error map is blurred, thresholded at half its maximum, and the
 largest connected region above a minimum area becomes the box; the crop is saved for the FYP's
 super-resolution stage. \Cref{fig:localisation} shows that the prediction error, not the memory distance, is
@@ -1276,7 +1916,7 @@ every ground-truth abnormal frame, whether or not an alert was raised.}
 \input{generated/tab_localisation.tex}
 \tabsrc{results/analysis/localisation\_ped2.csv; results/analysis/localisation\_avenue.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{localisation_alerts.pdf}
 \caption{Twelve alert frames at the default operating point, chosen by a fixed rule: the first six, then the
@@ -1292,7 +1932,7 @@ is a hit in \locPeakHits{} of \locPeakFrames{} alerts. Alert frames localise bet
 threshold (P90) brings in weaker frames and the hit rate drops to \locLooseHit\,\%. So the crops handed to the
 FYP's super-resolution stage mostly contain the anomaly.}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{localisation_alerts_avenue.pdf}
 \caption{The same rule on Avenue (2-epoch model). The box centre lands on the person in almost every alert
@@ -1309,7 +1949,7 @@ object; for the FYP's super-resolution stage the box should be grown to the conn
 replaced by a person detector seeded at the box centre. A looser threshold (P90, \locAvLooseFrames{} frames)
 drops the hit rate to \locAvLooseHit\,\%.}
 
-\subsection{Speed}
+\section{Speed}
 \begin{table}[H]
 \centering\small
 \caption{Throughput, Ped2 prediction models at $256{\times}256$. Model-only rows exclude video decoding; the
@@ -1317,7 +1957,7 @@ end-to-end row decodes, scores, localises and writes an annotated H.264 video.}\
 \input{generated/tab_speed.tex}
 \tabsrc{results/analysis/speed\_table.csv}
 \end{table}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{speed.pdf}
 \caption{Throughput on a log axis. fp16 autocast gives \halfSpeedup$\times$ for the memory model; the CPU paths are
@@ -1336,7 +1976,7 @@ datasets. fp16 changes AUC by \fpSixteenMemChange{} points on the memory model e
 fp32, because the distance term is of order $10^{-6}$. CPU inference (\fpsCpu{} frames/s, ONNX \fpsOnnx) is
 not viable. Jetson measurements are \notrun{} (no device).}
 
-\subsection{Operations console}\label{sec:console}
+\section{Operations console}\label{sec:console}
 \file{demo/app.py} is a five-tab operations console rather than a chat-style assistant: it presents status,
 measurements and evidence in a fixed layout and never generates text. \emph{Live analysis} runs the streaming
 pipeline on a benchmark clip or an upload, with the threshold percentile, persistence and E1 local score as
@@ -1347,11 +1987,11 @@ up measured recall and false alarms for a chosen threshold from \file{operating\
 figure of this report with its finding, the speed table and the list of items not run. The console calls
 \file{process\_video} and contains no scoring logic; with no GPU it falls back to the CPU and says so.
 
-The public counterpart of the console is the web app of \cref{sec:system}, which runs the production models
+The lighter counterpart of the console is the web app of \cref{ch:system}, which runs the production models
 in the browser.
 
 \IfFileExists{../figures/console_live.png}{%
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\linewidth]{console_live.png}
 \caption{Live analysis of Ped2 test video 03 at the deployed default. Two persistent anomalies are raised, as
@@ -1359,63 +1999,20 @@ in the logged pipeline run (\cref{tab:alerts}); the crops show the localised cyc
 \label{fig:console}
 \end{figure}}{}
 
-% ================================================================== system
-\clearpage
-\section{System engineering}\label{sec:system}
-The models of the previous sections were trained once, on one laptop GPU. Everything around them is automated
-and versioned, so that any number in this report and any alert raised by the system can be traced back to the
-exact data, code and weights that produced it. \Cref{fig:architecture} shows the parts; this section describes
-each one and how it is checked.
+% ================================================================== 10 System
+\chapter{System engineering and deployment}\label{ch:system}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[font=\sffamily\scriptsize,>={Stealth[length=1.8mm]},
-  box/.style={draw=rule,fill=white,rounded corners=2pt,align=left,inner sep=4pt,text width=3.05cm,text=ink2},
-  hd/.style={font=\sffamily\scriptsize\bfseries,text=navy},
-  lane/.style={fill=wash,rounded corners=3pt},
-  lt/.style={font=\sffamily\tiny\bfseries,text=accent,anchor=north west}]
-  % lanes
-  \foreach \x/\t in {0/DATA,1/PIPELINE,2/MODELS,3/DELIVERY}{%
-    \fill[lane] (\x*3.95cm-0.15cm,0.55) rectangle ++(3.65cm,-7.1);
-    \node[lt] at (\x*3.95cm-0.05cm,0.5) {\textls[120]{\t}};}
-  % data
-  \node[box,anchor=north west] (src) at (0,-0.05) {{\color{navy}\bfseries sources.yaml}\\URL, size, SHA-256 of every archive};
-  \node[box,below=0.42cm of src] (ing) {{\color{navy}\bfseries ingest.py}\\verify, extract, convert to frames, validate counts};
-  \node[box,below=0.42cm of ing] (man) {{\color{navy}\bfseries manifests + data registry}\\content hash over every frame; Ped2 \sysDataPedVersion, Avenue \sysDataAvenueVersion};
-  % pipeline
-  \node[box,anchor=north west] (runs) at (3.95cm,-0.05) {{\color{navy}\bfseries runs.yaml $\to$ dvc.yaml}\\\sysRuns{} runs, \sysStages{} stages with exact dependencies};
-  \node[box,below=0.42cm of runs] (train) {{\color{navy}\bfseries train and evaluate}\\PyTorch on the GPU; scores, metrics, figures};
-  \node[box,below=0.42cm of train] (lock) {{\color{navy}\bfseries dvc.lock + DVC remote}\\hash of every input and output of all \sysStagesLocked{} stages};
-  % models
-  \node[box,anchor=north west] (reg) at (7.9cm,-0.05) {{\color{navy}\bfseries registry.yaml}\\\sysVersions{} versions: data hash, config hash, metrics, commit};
-  \node[box,below=0.42cm of reg] (rel) {{\color{navy}\bfseries GitHub Releases}\\checkpoint, calibration, ONNX, model card};
-  \node[box,below=0.42cm of rel] (onnx) {{\color{navy}\bfseries ONNX export}\\stateless graph, \sysOnnxMegabytes{} MiB, checked against PyTorch};
-  % delivery
-  \node[box,anchor=north west] (api) at (11.85cm,-0.05) {{\color{navy}\bfseries Scoring API}\\FastAPI image on GitHub Container Registry};
-  \node[box,below=0.42cm of api] (web) {{\color{navy}\bfseries Web app}\\GitHub Pages; ONNX Runtime Web, WebGPU or WebAssembly};
-  \node[box,below=0.42cm of web] (rep) {{\color{navy}\bfseries Report and viva guide}\\every number generated and verified};
-  % arrows
-  \draw[->,accent] (src) -- (ing); \draw[->,accent] (ing) -- (man);
-  \draw[->,accent] (runs) -- (train); \draw[->,accent] (train) -- (lock);
-  \draw[->,accent] (reg) -- (rel); \draw[->,accent] (rel) -- (onnx);
-  \draw[->,accent] (man.east) -- ++(0.2,0) |- (train.west);
-  \draw[->,accent] (train.east) -- ++(0.2,0) |- (reg.west);
-  \draw[->,accent] (rel.east) -- ++(0.2,0) |- (api.west);
-  \draw[->,accent] (onnx.east) -- ++(0.2,0) |- (web.west);
-  \draw[->,accent] (lock.south) -- (lock.south |- 0,-6.3) -| (rep.south);
-  % actions band
-  \fill[navy,rounded corners=3pt] (-0.15cm,-6.85) rectangle (15.5cm,-7.75);
-  \node[anchor=west,text=white,font=\sffamily\scriptsize,text width=15.1cm,align=left] at (0.05cm,-7.3)
-    {\textbf{GitHub Actions}\quad tests and lint $\cdot$ security audit $\cdot$ data sources weekly $\cdot$ model releases verified
-     $\cdot$ API image built and smoke-tested $\cdot$ site built and published};
-\end{tikzpicture}
-\caption{System architecture. Data, pipeline and models are versioned by content hash; every consumer of a model
-(API, web app) refuses a file whose SHA-256 differs from the registry. Only training needs a GPU; it ran on the
-project laptop, and everything else runs on GitHub's hosted runners.}
-\label{fig:architecture}
-\end{figure}
+\Glance{A model on one laptop is not a product. Everything around our models is automated and versioned: the data
+is fingerprinted, every pipeline step is recorded, every model has a registry entry and a release, the model runs in an
+API and in a web browser, and seven automated workflows test and build every change. Any number in this report and any
+alert can be traced back to the exact data, code and weights that produced it.}
 
-\subsection{Data ingestion and versioning}
+The models of the previous chapters were trained once, on one laptop GPU. \Cref{fig:architecture}
+(\cref{sec:architecture}) shows the parts around them; this chapter describes each one and how it is checked.
+
+
+
+\section{Data ingestion and versioning}
 \file{data/sources.yaml} pins every archive and label file by URL, size and SHA-256.
 \file{scripts/ingest.py} downloads, verifies, extracts and converts each dataset to frames, refuses any file whose
 hash differs from the pin and any archive member that would escape its folder, and checks the video and frame counts.
@@ -1424,7 +2021,7 @@ in \file{data/registry.yaml}: UCSD Ped2 version \sysDataPedVersion{} (\sysDataPe
 \sysDataAvenueVersion{} (\sysDataAvenueHash). Every registered model carries the content hash it was trained on,
 and a weekly workflow checks that every pinned source is still online and unchanged. The data never enters Git.
 
-\subsection{Pipeline and lineage}
+\section{Pipeline and lineage}\label{sec:pipeline}
 \file{pipeline/runs.yaml} lists the \sysRuns{} training runs of this report, and \file{scripts/make\_pipeline.py}
 generates \file{dvc.yaml} from it: ingestion, EDA, training, evaluation, calibration and the report, \sysStages{}
 stages, each with its exact dependencies. \file{dvc.lock} pins the hash of every input and output of all
@@ -1432,7 +2029,7 @@ stages, each with its exact dependencies. \file{dvc.lock} pins the hash of every
 with the run list. \texttt{dvc repro} reruns only what changed; GitHub's hosted runners have no GPU, so training is
 never run in CI, and a test enforces that no workflow trains a model.
 
-\subsection{Model registry and releases}
+\section{Model registry and releases}
 \file{scripts/register\_models.py} rebuilds \file{models/registry.yaml} from the runs, their metrics and the data
 manifests. Each of the \sysVersions{} versions records its data version and hash, configuration hash, metrics, the
 commit that registered it, and the SHA-256 of its checkpoint, calibration and ONNX export. A version is
@@ -1450,7 +2047,7 @@ with its checkpoint, calibration, ONNX export, metrics and model card.}
 \input{generated/tab_registry.tex}
 \end{table}
 
-\subsection{Serving: the scoring API}
+\section{Serving: the scoring API}\label{sec:api}
 \file{serve/} is a FastAPI service around \file{scripts/run\_on\_video.process\_video}, the same function as the
 command line and the operations console, so the service cannot drift from the evaluated pipeline. On start-up it
 resolves the production models from the registry, downloads them from their releases and refuses any file whose
@@ -1474,15 +2071,10 @@ Method & Path & Returns \\
 \end{tabularx}
 \end{table}
 
-Every push to \texttt{main} builds the image, starts it, scores a clip over HTTP and only then publishes it to the
-GitHub Container Registry, so one command serves the production models on any machine:
-\begin{verbatim}
-docker run -p 7860:7860 ghcr.io/zain-ul-abdeen-773/mnad-api
-\end{verbatim}
-\noindent There is no always-on public instance: the free container hosts we checked either
-need a paid plan or offer too little memory for PyTorch. The web app does not depend on one.
+Every change to the main branch builds the container image, starts it, scores a clip over HTTP and only then
+publishes it, so the same image serves the production models on any machine with Docker.
 
-\subsection{The model in the browser}
+\section{The model in the browser}\label{sec:browser}
 The production checkpoints are exported to ONNX as a stateless graph: four stacked frames in, the predicted frame
 and the $32{\times}32$ memory-distance map out. The web app (\cref{fig:webdemo}) runs this graph with ONNX Runtime Web
 in a Web Worker, on the GPU through WebGPU where the browser supports it and on the CPU through WebAssembly
@@ -1496,7 +2088,7 @@ video \sysOnnxAvenueVideo{} (\file{scripts/build\_web\_samples.py}). Second, the
 computes with the score Python computed on the same pixels and shows the largest difference, and the web test suite
 runs ONNX Runtime Web against the Python reference on every change.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{web_demo.png}
 \caption{The web app running the production Ped2 model in the browser on test video \sysOnnxPedVideo. The alert box
@@ -1505,7 +2097,7 @@ grey bar the frames labelled abnormal. Top right: backend, speed and the differe
 \label{fig:webdemo}
 \end{figure}
 
-\subsection{Automation}
+\section{Automation}
 Seven GitHub Actions workflows (\cref{tab:workflows}) run on GitHub's hosted runners. Pull requests are tested but
 never publish anything; images, releases and the site are published only from \texttt{main}.
 
@@ -1516,18 +2108,30 @@ never publish anything; images, releases and the site are published only from \t
 \input{generated/tab_workflows.tex}
 \end{table}
 
-\subsection{Testing}
+\section{Testing}
 The Python suite has \sysPythonTests{} test functions (more cases after parametrisation), marked \texttt{unit},
 \texttt{integration}, \texttt{results} (recompute every logged number from the saved score arrays) and \texttt{gpu}
 (re-evaluate a saved checkpoint), and \file{tests/README.md} maps them requirement by requirement to the brief
-(\cref{sec:quality}). The web app adds \sysWebTests{} tests: the alert pipeline against the Python on random streams
+(\cref{sec:quality,sec:testing}). The web app adds \sysWebTests{} tests: the alert pipeline against the Python on random streams
 and every logged operating point, the score arithmetic, and the ONNX Runtime Web parity check above.
 
 
-% ================================================================== 8
-\clearpage
+\section{Running the live demo}
+The demo needs no internet connection and no server. A one-click launcher in the project folder starts the web app on
+the presenting laptop and opens it in the browser; the two production models are already on disk and run on the
+laptop's GPU through WebGPU, or on its CPU otherwise. The viewer picks a Ped2 or Avenue test clip, or any video of
+their own, and watches the score curve, the threshold, the alert box and the crops appear frame by frame. For a
+deeper session the operations console (\cref{sec:console}) runs the full Python pipeline on the same machine.
+
+% ================================================================== 11 Discussion
+\chapter{Discussion and limitations}\label{ch:discussion}
+
+\Glance{No model is perfect. We picked the frames where our model fails by a fixed rule, not by hand, and explain each
+one. We then list what we learned, every limitation of the work, the ethical questions a surveillance system raises,
+and what should come next.}
+
 \section{Failure cases}\label{sec:failures}
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{failure_cases.pdf}
 \caption{Six Ped2 frames selected by a fixed rule (20-epoch memory model): the three highest-scoring
@@ -1547,35 +2151,71 @@ anomalies). Bottom row: prediction error.}
         videos are entirely abnormal, so per-video min-max assigns their least-abnormal frame a score of 0
         (\cref{tab:minmax}). The miss is a protocol artefact, not a model failure.
 \end{enumerate}
-The brief also asks for false alarms from lighting change, camera noise and harmless rare activity. Ped2
-contains no lighting change and little noise, so no such frame exists to select; E4 (\cref{tab:e4}) measures
-the effect of synthetic brightness and noise instead, and real lighting failures remain to be checked on
-campus footage, which is \notrun.
+Ped2 contains no lighting change and little camera noise, so no such failure exists to select. E4 (\cref{tab:e4})
+measures the effect of synthetic brightness, blur, noise and compression instead; real lighting failures remain to be
+checked on campus footage, which is \notrun.
 
-% ================================================================== 9
-\section{Limitations and honest statements}\label{sec:limits}
+\section{What we learned}
 \begin{itemize}
-  \item \textbf{Short budget.} Level A uses 2 epochs on all eight configurations; only the Ped2 prediction pair
-        was also trained for 20 epochs and for the paper's 60 (\cref{tab:a10long}). The other configurations are
-        a short-budget reproduction, not a full one, and the 60-epoch pair is a single seed.
-  \item \textbf{Scene-specific models.} Each model is trained for one camera; nothing here transfers to a new
-        scene without retraining and recalibration.
-  \item \textbf{Test-set sweeps.} A4, E1-sweep, E2 and E12 read test labels; they are exploratory. The
-        deployed settings ($\lambda$, patch 32, $k=0.1$, EMA 0.3) were fixed before the sweeps.
-  \item \textbf{Noisy false-alarm rates.} The benchmarks contain \opPedNormalSeconds\,s (Ped2) and
-        \opAvenueNormalSeconds\,s (Avenue) of normal footage; hourly rates extrapolated from them are proxies.
-  \item \textbf{Calibration} uses two normal training videos per dataset (\calVideos).
-  \item \textbf{Single seed} for everything except A8; A8 shows that seed variation exceeds the memory effect, and
-        the video bootstrap (\cref{tab:bootstrap}) shows the test set alone is as uncertain. Each A2, A3, A6 and
-        E13 setting is one retrained run.
-  \item \textbf{Localisation boxes are partial on Avenue.} The box finds the anomaly but covers only its
-        fastest-moving part (\cref{fig:localisation-alerts-avenue}).
-  \item \textbf{Not run:} ShanghaiTech (the archive on disk lacks parts \texttt{ae} and \texttt{ag}); campus footage
-        (none recorded); Jetson deployment (no device).
+  \item \textbf{A gain needs a noise level.} A single seed showed a clear memory gain; three seeds and a bootstrap
+        showed it was inside the noise. We would not have seen this without repeating runs.
+  \item \textbf{Look inside the model.} The memory's own feature space explained the weak result: it stores the layout of
+        the scene, which is the same in normal and abnormal frames.
+  \item \textbf{The protocol is part of the result.} Per-video normalisation and the choice of label files move AUC by
+        as much as the memory does. A comparison is only valid when both are stated.
+  \item \textbf{A benchmark score is not a product.} Thresholds, persistence, false alarms, latency and the crop decide
+        whether an operator can use the system; none of them appears in AUC.
+  \item \textbf{Automate the boring parts.} Generated numbers, a pipeline lock and tests caught mistakes that a manual
+        process would have shipped (\cref{sec:quality}).
 \end{itemize}
 
-% ================================================================== 10
-\section{Conclusion and what carries over to the FYP}
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+  \item \textbf{Short budget.} Every configuration was trained for 2 epochs; only the Ped2 prediction pair was also
+        trained for 20 and for the paper's 60 (\cref{tab:a10long}), and the 60-epoch pair is a single seed.
+  \item \textbf{Scene-specific models.} Each model is trained for one camera; nothing here transfers to a new
+        scene without retraining and recalibration.
+  \item \textbf{Test-set sweeps.} A4, the E1 sweep, E2 and E12 read test labels; they are exploratory. The
+        deployed settings ($\lambda$, patch 32, $k=0.1$, EMA 0.3) were fixed before the sweeps.
+  \item \textbf{Few normal minutes.} The benchmarks contain \opPedNormalSeconds\,s (Ped2) and
+        \opAvenueNormalSeconds\,s (Avenue) of normal test footage; hourly false-alarm rates extrapolated from them are
+        proxies, not deployment estimates.
+  \item \textbf{Calibration} uses two normal training videos per dataset (\calVideos).
+  \item \textbf{Single seed} for everything except A8; each A2, A3, A6 and E13 setting is one retrained run.
+  \item \textbf{Partial boxes on Avenue.} The box finds the anomaly but covers only its fastest-moving part
+        (\cref{fig:localisation-alerts-avenue}).
+  \item \textbf{Not run:} ShanghaiTech (the archive on disk is incomplete); campus footage (none recorded); Jetson
+        deployment (no device).
+\end{itemize}
+
+\section{Ethical considerations}
+Anomaly detection is a surveillance technology, and its errors fall on real people.
+\begin{itemize}
+  \item \textbf{False alarms point at innocent people.} An alert means ``unusual'', not ``wrong''. The system is designed
+        to assist an operator, who makes every decision; it never acts on its own.
+  \item \textbf{Unusual is not suspicious.} A person in a wheelchair or a child running may be rare in the training
+        footage and so be flagged. Training data should cover the full range of normal users of a place.
+  \item \textbf{Privacy.} The browser demo processes video locally and uploads nothing. A deployment should keep only the
+        alert crops it needs, for a limited time, and follow local data-protection law.
+  \item \textbf{Consent.} We did not record campus footage, because that needs the consent of the people filmed and of
+        the institution. The public benchmarks were used for research and teaching only.
+\end{itemize}
+
+\section{Future work}
+\begin{enumerate}
+  \item Record campus footage with consent, train and calibrate on it, and measure real false alarms per hour.
+  \item Choose the alert threshold on a separate validation split instead of a fixed percentile.
+  \item Grow the localisation box to the whole moving object, or seed a person detector at its centre.
+  \item Measure speed on an embedded device (Jetson) and with an optimised runtime (TensorRT).
+  \item Repeat the 60-epoch pair with more seeds, to state the memory effect at the paper's budget with an interval.
+\end{enumerate}
+
+% ================================================================== 12 Conclusion
+\chapter{Conclusion}\label{ch:conclusion}
+
+\Glance{We rebuilt a published method, measured it more carefully than the paper did, found that its key idea helps much
+less than reported, explained why, and still turned it into a working, tested, real-time detector with a browser demo.}
+
 At a short budget our re-implementation reaches within a few points of the published MNAD numbers on both
 benchmarks, and memory improves all four matched configurations with seed 2020. The careful answer is less
 flattering: across seeds, at longer training, and in the memory's own feature space, there is no reliable
@@ -1584,14 +2224,34 @@ model reaches the published no-memory number (\sixtyNomemEnd{} against \paperPed
 stays \sixtyGapToPaperMem{} points short of the published memory number. The memory learned scene layout, its distance
 signal is weak for prediction, and the prediction PSNR does most of the work.
 
-For the FYP the useful results are the deployment ones. A causal, calibrated detector is feasible at
-\fpsEndToEnd{} frames/s on a laptop GPU; going online can cost several AUC points depending on the scene; the
-default alert threshold must be chosen on the operating curve rather than fixed at a high percentile; and the
-prediction-error map, not the memory distance, should drive the crop handed to super-resolution. The next
-steps are campus footage with consent, a validation split for threshold selection, and Jetson measurements.
+For the final-year project the useful results are the deployment ones. A causal, calibrated detector runs at
+\fpsEndToEnd{} frames/s on a laptop GPU; going online can cost several AUC points depending on the scene; the alert
+threshold must be chosen on the operating curve rather than fixed at a high percentile; and the prediction-error map,
+not the memory distance, should drive the crop handed to super-resolution.
+
+\begin{table}[H]
+\centering\small
+\caption{The objectives of \cref{tab:objectives}, checked.}
+\label{tab:objectives-met}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+ID & Objective & Status & Evidence \\
+\midrule
+O1 & re-implement MNAD, both variants, with and without memory & achieved & \Cref{ch:method,ch:impl} \\
+O2 & reproduce the paper's table on Ped2 and Avenue & achieved, short budget; 60 epochs for Ped2 prediction & \Cref{tab:headline,tab:a10long} \\
+O3 & ablations with reliability checks & achieved: ten ablations, three seeds, bootstrap & \Cref{ch:results} \\
+O4 & own extensions with stated hypotheses & achieved: six extensions & \Cref{tab:verdicts} \\
+O5 & streaming detector for the FYP & achieved & \Cref{ch:stream} \\
+O6 & engineering: versioning, tests, API, browser & achieved & \Cref{ch:system} \\
+O7 & honest, generated, verified numbers & achieved & \Cref{sec:limits} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ================================================================== references
 \begin{thebibliography}{9}\small
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{}
 \bibitem{park2020mnad} H.~Park, J.~Noh and B.~Ham. Learning memory-guided normality for anomaly detection.
   In \emph{CVPR}, 2020. arXiv:2003.13228. Official code: \url{https://github.com/cvlab-yonsei/MNAD}.
 \bibitem{liu2018future} W.~Liu, W.~Luo, D.~Lian and S.~Gao. Future frame prediction for anomaly detection --
@@ -1607,38 +2267,53 @@ steps are campus footage with consent, a validation split for threshold selectio
   scenes. In \emph{CVPR}, 2010.
 \bibitem{lu2013avenue} C.~Lu, J.~Shi and J.~Jia. Abnormal event detection at 150 FPS in MATLAB. In
   \emph{ICCV}, 2013.
+\bibitem{kingma2015adam} D.~P.~Kingma and J.~Ba. Adam: a method for stochastic optimization. In \emph{ICLR}, 2015.
+\bibitem{paszke2019pytorch} A.~Paszke et al. PyTorch: an imperative style, high-performance deep learning library.
+  In \emph{NeurIPS}, 2019.
 \end{thebibliography}
 
-% ================================================================== appendix
-\clearpage
+% ================================================================== appendices
 \appendix
-\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
-\section{Appendix}
 
-\subsection{Training runs}
+
+\chapter{Supporting material}\label{app:support}
+\section{Training runs}\label{app:runs}
 \begin{table}[H]
 \centering\small
 \caption{Every reported training run: configured epochs, learning rate, wall-clock training time and the
-code revision recorded in its \file{run\_info.json}.}\label{tab:training}
+code revision recorded with the run.}\label{tab:training}
 \input{generated/tab_training_runs.tex}
 \tabsrc{results/*/run\_info.json}
 \end{table}
 
-\subsection{Configuration (Ped2 prediction with memory)}
-\noindent\begin{minipage}{\linewidth}
-\begin{verbatim}
-dataset: ped2      variant: pred     use_memory: true   num_items: 10   fdim: 512
-tau: 1.0           t_length: 5       img_size: 256      batch_size: 4   epochs: 2
-lr: 2.0e-4         betas: [0.9, 0.999]                  lam_c: 0.1      lam_s: 0.1
-margin: 1.0        seed: 2020        score_lambda: 0.6  gamma: 0.01     amp: false
-\end{verbatim}
-\end{minipage}
-Reconstruction configurations follow the paper's reconstruction column: \texttt{variant: recon},
-\texttt{t\_length: 1}, \texttt{lr: 2.0e-5}, \texttt{lam\_c} $=$ \texttt{lam\_s} $=$ \texttt{0.01},
-\texttt{gamma: 0.015} and \texttt{score\_lambda: 0.7}. No-memory configurations set \texttt{use\_memory: false}
-and both memory-loss weights to zero; nothing else differs (checked by the test suite).
+\section{Configuration}\label{app:config}
+\begin{table}[H]
+\centering\small
+\caption{Configuration of the main model (Ped2, prediction, with memory) and how the other configurations differ.}
+\label{tab:config}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Prediction & Reconstruction (if different) \\
+\midrule
+input frames (\texttt{t\_length} $-1$) & 4 & 1 \\
+image size & $256\times256$ & \\
+memory items, feature size & 10, 512 & \\
+read temperature $\tau$ & 1 & \\
+batch size & 4 & \\
+learning rate & $2\times10^{-4}$ & $2\times10^{-5}$ \\
+Adam $\beta$ & $(0.9,0.999)$ & \\
+memory-loss weights $\lambda_c$, $\lambda_s$ & 0.1, 0.1 & 0.01, 0.01 \\
+triplet margin & 1 & \\
+score weight $\lambda$ & 0.6 & 0.7 \\
+test-time gate $\gamma$ & 0.01 & a slightly looser gate, as in the paper's reconstruction setting \\
+main seed & 2020 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+No-memory configurations switch the memory off and set both memory-loss weights to zero; nothing else differs (checked
+by the test suite).
 
-\subsection{Full operating curve}
+\section{Full operating curve}\label{app:operating}
 \begin{table}[H]
 \centering\small
 \caption{All measured operating points (offline replay of the streaming pipeline).}\label{tab:operating-full}
@@ -1646,45 +2321,61 @@ and both memory-loss weights to zero; nothing else differs (checked by the test 
 \tabsrc{results/analysis/operating\_curve.csv}
 \end{table}
 
-\subsection{Live pipeline per video (Ped2, deployed default)}
+\section{Live pipeline per video}\label{app:alerts}
 \begin{table}[H]
 \centering\small
-\caption{Alerts raised by \file{run\_on\_video.py} on each Ped2 test video at P99.5 and 0.5\,s.}\label{tab:alerts}
+\caption{Alerts raised by the live pipeline on each Ped2 test video at the deployed default (P99.5, 0.5\,s).}\label{tab:alerts}
 \input{generated/tab_alerts_per_video.tex}
 \tabsrc{results/alert\_metrics\_ped2\_e20.csv}
 \end{table}
 
-\subsection{Commands}
-\begin{verbatim}
-python -m src.train --config configs/ped2_pred_mem.yaml --run_name ped2_pred_mem_e2_s2020
-python -m src.evaluate --checkpoint checkpoints/<run>/last.pt --dataset-root dataset \
-       --labels data/frame_labels_ped2.npy [--distance l2] [--sweep-patches 16 32 64] [--amp]
-python scripts/calibrate.py --checkpoint <ckpt> --dataset-root dataset --output <json>
-python -m scripts.run_on_video --source <video> --checkpoint <ckpt> --calibration <json>
-python -m scripts.run_offline_analyses   # online price, operating curve, E1, A7, fp16
-python -m scripts.speed_table                 # speed table and end-to-end run
-python -m scripts.qualitative_figures         # localisation, failure cases, memory space
-python -m scripts.run_a5_sweep --checkpoint <ckpt>   # A5 update policy and gamma sweep
-python -m scripts.localisation_eval           # box hit rate and IoU against Ped2 masks
-python -m scripts.make_figures                # every figure in report/figures
-python -m scripts.make_report_assets          # every number and table in this report
-python -m demo.app                            # operations console
-python -m pytest                              # the test suite; see tests/README.md
-\end{verbatim}
+\section{Glossary}\label{app:glossary}
+{\small
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,itemsep=0.15em,font=\sffamily\bfseries\color{navy}]
+  \item[Ablation] an experiment that removes or changes one part of a method to see what that part contributes
+  \item[Anomaly] an event that does not fit the normal activity of a particular scene
+  \item[AUC (ROC AUC)] area under the ROC curve; the chance that a random abnormal frame scores above a random normal one
+  \item[Autoencoder] a network that compresses its input and redraws it
+  \item[Bootstrap] estimating uncertainty by recomputing a number on many resampled copies of the data
+  \item[Calibration] measuring the normal range of the scores on normal video, so that live scores can be scaled
+  \item[Causal] using only the present and the past, never future frames
+  \item[Checkpoint] the saved weights of a model at some point of training
+  \item[Cosine similarity] the dot product of two unit-length vectors; 1 means same direction
+  \item[Decoder / encoder] the half of a network that rebuilds an image / that compresses it
+  \item[DVC] Data Version Control; records which data and code produced each output
+  \item[Epoch] one pass over the whole training set
+  \item[EMA] exponential moving average; a causal way to smooth a signal
+  \item[Event recall] share of anomaly events that at least one alert overlaps
+  \item[False alarm] an alert that overlaps no real anomaly
+  \item[Frame] one still image of a video
+  \item[IoU] intersection over union; overlap of two boxes, from 0 (none) to 1 (identical)
+  \item[Memory item] one of the ten remembered normal patterns of MNAD
+  \item[Min-max normalisation] rescaling numbers so the smallest becomes 0 and the largest 1
+  \item[ONNX] a portable file format for neural networks, runnable outside PyTorch
+  \item[Operating point] one choice of threshold and persistence, with its recall and false alarms
+  \item[Persistence] raising an alert only when the score stays high for a set time
+  \item[PSNR] peak signal-to-noise ratio, in dB; how close an image is to the real one
+  \item[Query] the 512-number description of one patch of the frame inside the network
+  \item[Seed] the number that fixes the random choices of a training run
+  \item[Skip connection] a shortcut that passes detail from the encoder straight to the decoder
+  \item[Softmax] turns a list of numbers into positive weights that add up to one
+  \item[Threshold percentile] a threshold set so that a chosen share (for example 99.5\,\%) of normal scores lie below it
+  \item[U-Net] an encoder--decoder network with skip connections
+  \item[WebGPU / WebAssembly] ways for a web page to use the GPU / to run fast code on the CPU
+\end{description}}
 
-\subsection{Experiment log summary}
-\file{EXPERIMENT\_LOG.md} records, in order: environment and data checks; the one-epoch pilot (excluded from
-results); the eight Level A runs; the 20-epoch Ped2 pair, including the resume at epoch 5; seeds 2021 and
-2022; ablations A1, A4, A5, A8, A9, A10; extensions E1, E2, E4, E12; the retraining queue (A2, A3, A6,
-E13, the reconstruction learning rate) and the full E4 grid; calibration, alerts, speed and ONNX;
-the code review and refactor; the evaluator extensions and the GPU evaluations for the E1 sweep, A7 and fp16;
-the offline analyses; the speed table; the qualitative figures; the operations console; the report
-assets and their verification; and the web app. Every row names its command and output files.
+\section{Experiment log}\label{app:log}
+The project's experiment log records, in order: environment and data checks; the one-epoch pilot (excluded from
+results); the eight Level A runs; the 20-epoch Ped2 pair, including the resume at epoch 5; seeds 2021 and 2022;
+ablations A1, A4, A5, A8, A9 and A10; extensions E1, E2, E4 and E12; the retraining queue (A2, A3, A6, E13 and the
+reconstruction learning rate) and the full E4 grid; the 60-epoch Ped2 pair; calibration, alerts, speed and ONNX; the
+code review and refactor; the offline analyses; the qualitative figures; the operations console; the report assets and
+their verification; and the web app. Every entry names its inputs and output files.
 
-\subsection{Use of AI tools}
-An AI assistant (Claude, Anthropic) was used during the final phase of the project for code review and
-refactoring, the analysis and figure scripts, the operations console, and drafting this report. All numbers
-come from the project's own scripts and logged results; no number was produced by the assistant. The group
-reviewed the code and text and is responsible for, and able to explain, every part of the work.
+\section{Use of AI tools}
+An AI assistant (Claude, Anthropic) was used during the final phase of the project for code review and refactoring, the
+analysis and figure scripts, the operations console and web app, and drafting this report. All numbers come from the
+project's own scripts and logged results; no number was produced by the assistant. The group reviewed the code and text
+and is responsible for, and able to explain, every part of the work.
 
 \end{document}

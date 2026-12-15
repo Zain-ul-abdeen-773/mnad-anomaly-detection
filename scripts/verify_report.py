@@ -82,7 +82,11 @@ def check_generated_current() -> list[str]:
 
 def check_paths(text: str) -> list[str]:
     problems = []
-    for name in re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text):
+    names = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text)
+    names += re.findall(r"\\Visual\{([^}]+)\}", text)  # the viva book's figure walk-through macro
+    for name in names:
+        if name.startswith("#"):  # a macro parameter inside a definition, not a file
+            continue
         if not (FIGURES / name).is_file():
             problems.append(f"missing figure {name}")
     for raw in re.findall(r"\\tabsrc\{([^}]+)\}", text):

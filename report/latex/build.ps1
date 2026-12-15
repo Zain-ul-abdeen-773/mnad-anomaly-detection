@@ -26,7 +26,11 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "pdflatex failed on viva_guidebook.tex; see viva_guidebook.log" }
     }
     Copy-Item -Force viva_guidebook.pdf ../viva_prep_guidebook.pdf
-    Write-Host "Built report/latex/main.pdf (submission), report/MNAD-SA_report.pdf and report/viva_prep_guidebook.pdf (public)."
+    # The copy to submit: with names and IDs when authors.tex exists (gitignored folder).
+    New-Item -ItemType Directory -Force ../submission | Out-Null
+    Copy-Item -Force main.pdf ../submission/MNAD-SA_Technical_Report.pdf
+    Copy-Item -Force viva_guidebook.pdf ../submission/MNAD-SA_Viva_Book.pdf
+    Write-Host "Built report/submission/ (to submit), report/MNAD-SA_report.pdf and report/viva_prep_guidebook.pdf (public)."
 }
 finally {
     Pop-Location

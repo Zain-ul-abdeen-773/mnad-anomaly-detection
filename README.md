@@ -8,16 +8,17 @@ Detection (MNAD)** with reconstruction and future-frame prediction
 configurations, plus a training-free spatial/temporal extension called
 **MNAD-SA**. The intended benchmarks are UCSD Ped2 and CUHK Avenue.
 
-> **Status (2026-12-13): complete.** All eight Level A baselines, a matched 20-epoch Ped2 pair, three
-> seeds, seven ablations, five extensions, the streaming pipeline (MNAD-SA), the report and the viva
-> guidebook are done. ShanghaiTech (incomplete archive), campus footage and Jetson are **not run**.
+> **Status (2026-12-15): complete.** All 27 training runs (the eight Level A baselines, the 20- and 60-epoch
+> Ped2 pairs, three seeds and the retrained ablations), ten ablations, six extensions, the streaming pipeline
+> (MNAD-SA), the technical report and the viva book are done. ShanghaiTech (incomplete archive), campus footage and Jetson are **not run**.
 
 | Deliverable | Where |
 |---|---|
-| Report (PDF, 25 pages) | [`report/MNAD-SA_report.pdf`](report/MNAD-SA_report.pdf) |
-| Viva preparation guidebook (PDF) | [`report/viva_prep_guidebook.pdf`](report/viva_prep_guidebook.pdf) |
+| Technical report (PDF) | [`report/MNAD-SA_report.pdf`](report/MNAD-SA_report.pdf) |
+| Viva book, from the basics (PDF) | [`report/viva_prep_guidebook.pdf`](report/viva_prep_guidebook.pdf) |
 | Web app: the trained model running in the browser, a replay of every test video, and the full analysis | <https://zain-ul-abdeen-773.github.io/mnad-anomaly-detection/> (source in [`web/`](web/)) |
 | Earlier static site, kept as a backup | `/legacy/` on the same site (source in [`docs/`](docs/)) |
+| **Live demo on this PC** (web app, models run in the browser, no internet needed) | double-click `start_demo.bat`, or `.\start_demo.ps1` (opens http://localhost:5173) |
 | Operations console (live inference; needs checkpoints; backup) | `python -m demo.app` |
 | Every number, figure and check | `scripts/make_report_assets.py`, `scripts/make_figures.py`, `scripts/verify_report.py` |
 
