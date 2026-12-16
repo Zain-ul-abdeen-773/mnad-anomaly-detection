@@ -64,7 +64,7 @@ jobs:
           cp report/MNAD-SA_report.pdf report/viva_prep_guidebook.pdf site/legacy/downloads/
           touch site/.nojekyll
           du -sh site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
