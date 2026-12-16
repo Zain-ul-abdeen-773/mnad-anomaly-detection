@@ -1,5 +1,5 @@
 # The scoring API (serve/). PyTorch is installed separately from the CPU wheel index.
-fastapi>=0.110
+fastapi>=0.162.5
 uvicorn[standard]>=0.29
 python-multipart>=0.0.9
 numpy
