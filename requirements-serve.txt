@@ -1,6 +1,6 @@
 # The scoring API (serve/). PyTorch is installed separately from the CPU wheel index.
 fastapi>=0.110
-uvicorn[standard]>=0.29
+uvicorn[standard]>=0.54.0
 python-multipart>=0.0.9
 numpy
 opencv-python-headless
